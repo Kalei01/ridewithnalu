@@ -1,24 +1,25 @@
 # Passdown — Weekly Review (Sun 9:47 AM HST) and Repository Steward
-Last updated: 2026-11-22 (weekly review). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
+Last updated: 2026-11-29 (weekly review). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
 
 ## Decisions waiting on Josh
 - Supabase Pro ($25/mo: backups + more memory) — deferred for budget; don't push it, mention only if a risk appears.
 
 ## Open P0/P1
-- Timetable ends Dec 5 (13 days; calendar last service day 20261205); TheBus feed still last-modified Jul 24 (4 weeks). Health red since ~Nov 14; hourly health workflow emails Josh. Waiting since Nov 8 on: ask TheBus for the next feed; rider message after Dec 5; keep/lower the 21-day threshold. After a new feed appears: run `gtfs-refresh` by hand and test a trip dated after Dec 5.
+- (none open). Timetable RESOLVED Nov 29: TheBus new feed (Nov 24) loaded by the weekly job (import_log 14, 37,913 trips, last service day 2027-03-06, health green 97 days). Next expiry Mar 6, 2027.
 - Mapbox drive time shown as "Confident call"/"Moving steady"/"Easy drive" with no baseline or incident data (drive.functions.ts:571, index.tsx ~3590). 🔴 queued with MAIN, unfixed since Oct 25. Matters only while TomTom is refused (flapped Oct 21–Nov 4).
 - Planner database time still the speed limit (0065 parked); Arrive By with a car on the phone path.
 
 ## Follow-ups for next Sunday
-- Scheduled runs arrive late or not at all (Nov 1 weekly trigger reached the session a week late; Watchman Nov 2 two days late; no SEO run logged Nov 2). Ask MAIN whether routines need rebuilding. The Nov 1 first-Sunday slice (specialist audits, product ideas) never ran; do the monthly items next first Sunday (Dec 6) or sooner if code moves.
-- Overdue removals: `/welcome-classic` + `/home-preview` (Premium routine paused); prune `docs/experience` (23 MB); dependency pass (audit 18 on Nov 8).
-- Verify Mapbox `depart_at` handling and the HDOT "Full closure" match (2026-10-25 report) once code moves again.
-- BUSINESS SNAPSHOT: weekly users 18 vs 11 (Nov 22); 1 trip tried (from a guide). If code stays frozen, suggest a monthly weekly-review cadence once the timetable issue is settled.
+- Database size 131 → 225 MB (45%) after the new feed (two service periods). Re-read Dec 6 and after the Dec 6 import; WATCH at 70% (350 MB).
+- Dec 6 is the first day of the new schedule: Watchman Dec 7 should test a trip on/after Dec 6. First-Sunday monthly slice due Dec 6 (steward, transit-accuracy, security-keys, product ideas).
+- Overdue removals: `/welcome-classic` + `/home-preview`; prune `docs/experience` (23 MB); dependency pass (audit 18). Verify Mapbox `depart_at` and HDOT "Full closure" once code moves.
+- BUSINESS SNAPSHOT: weekly users 14 vs 23 (Nov 29); no trip tried by real riders in the funnel. Suggest weekly-review goes monthly after Dec 7 if code stays frozen (Josh yes/no).
 
 ## Last cleanup
-- 2026-11-22: nothing to trim (passdowns/logs within limits, dated within 90 days; 6 reports). docs/experience 23 MB (Josh to say if finished screenshots can go).
+- 2026-11-29: nothing to trim (passdowns/logs within limits, dated within 90 days; 7 reports). docs/experience 23 MB (Josh to say if finished screenshots can go).
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- 2026-11-29 R0 (quiet week; timetable resolved by the new feed; no specialists; own checks only; report docs/reviews/2026-11-29.md)
 - 2026-11-22 R0 (quiet week, 0 code commits; no specialists; own checks only; report docs/reviews/2026-11-22.md)
 - 2026-11-15 R0 (quiet week again: 0 code commits; no specialists; own checks only; report docs/reviews/2026-11-15.md)
 - 2026-11-08 R0 (quiet week: 0 code commits since Oct 25; no specialists; own checks only; report docs/reviews/2026-11-08.md)
