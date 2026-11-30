@@ -7,11 +7,12 @@ Last updated: 2026-10-14 (Skyline cap fix build session).
 - Health planner time ~5.8–6.2 s (flag line 6000 ms). Slowness is known (planner speed parked).
 
 ## Next run
-- Timetable ends Dec 5 (10 days on Nov 25, health red since Nov 14; still no answer from TheBus per Weekly Review Nov 22). Josh notified Nov 27 (8 days). On Nov 30 (5 days) log seen again; notify again only if still no decision and ≤3 days, or if trips start failing. TheBus has published no newer feed (Weekly Review Nov 15). Alert OPEN in alerts.md; log "seen again" with days left. Notify Josh only if it gets close (≤7 days, Nov 28) with no feed or if trips start failing.
+- Timetable alert CLOSED Nov 30 (new TheBus feed valid to 2027-03-06, health green). Dec 6 starts the new service period: on Dec 7 (Mon) check the trips carefully (E, 40, 42, 52, 13, 4, 6 trip counts changed — see inbox, SEO Nov 30) and DB size (225 MB of 500 MB). Watch first-try timing: Nov 30 was slow (8–21 s) for ~3 minutes.
 - TomTom alert CLOSED Nov 6 ("via TomTom" Nov 4 + Nov 6). If health says "via FALLBACK Mapbox" again, reopen in alerts.md; notify only if a Drive row says "Can't check traffic".
 - Skyline alert is CLOSED (Oct 14). Keep the SILENT FAILURES check + 60 s retry; if "No Skyline trip" returns, reopen in alerts.md and escalate to MAIN (inbox.md). Planner health 5.4–6.4 s: only flag if >6000 AND new info; known issue.
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- R+ (Mon Nov 30: slow morning — ʻEwa Beach first try Skyline "Can't check Skyline", retry ok, recovered in ~3 min; timetable alert closed, new feed to 2027-03-06; planner 6970 ms; escalated to inbox, no notification)
 - R+ (Fri Nov 27: timetable red 8 days left, no decision/feed → notified Josh; riders OK first try; Airport first-try Skyline "no trip" next to a 41-min bus (3rd time), re-run normal; planner 5741 ms)
 - R0 (Wed Nov 25: trips yes; riders OK first try; known flag: timetable red, 10 days left; HPD check failed once and recovered in 2 min; planner 3904 ms)
 - R0 (Mon Nov 23: trips yes; riders OK first try; only known flag: timetable red, 12 days left, seen again; planner 5599 ms)
@@ -37,4 +38,5 @@ Last updated: 2026-10-14 (Skyline cap fix build session).
 - R0 (Mon Oct 12: all clear, trips yes; first Skyline-OK first try since Oct 6)
 
 ## Last run
-- Fri Nov 27, 6:14 AM HST (trips: yes — known red check): planner 5741 ms, 19/19 pages OK, http→https 301. Health: "timetable" red (Dec 5, 8 days) — Josh notified (no feed/decision yet); HPD ok; drive via TomTom. Kapolei, ʻEwa Beach: Drive + Skyline + Bus first try (5.1 s / 6.6 s); retries fine. Airport first try: Skyline "no trip" beside a 41-min bus (3rd time); not re-run.
+- Mon Nov 30, 6:15 AM HST (trips: yes — Monday): health: timetable GREEN (96 days, valid to 2027-03-06); planner 6970 ms (over 6000), drive 4.6 s, HPD both feeds timed out (ok again 3 min later); 19/19 pages OK, http→https 301. FLAG: ʻEwa Beach first try Skyline "Can't check Skyline right now" (21.3 s); retry Skyline 1 hr 14 min; Kapolei 10.7/13.2 s, Airport 8.6 s (slow); re-run ʻEwa Beach 6.9 s fine. Logged in alerts.md + inbox, no notification.
+- WEEKLY: users this week 18 (previous week 22; 16 direct, 2 from home), accounts 3, new accounts 0, 0 signed in. Timetable valid until 2027-03-06 (96 days).

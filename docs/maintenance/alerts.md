@@ -2,6 +2,16 @@
 
 Every Watchman alert and what Alert Triage did about it. Newest first. Repeats within 7 days are not re-investigated.
 
+## 2026-11-30 — ʻEwa Beach → downtown first try: Skyline row "Can't check Skyline right now"; everything slow for a few minutes
+
+- **Alert (Watchman 6:15 AM HST, silent-failure check):** ʻEwa Beach first try showed Drive 47 min, Bus 1 hr 35 min and Skyline "Can't check Skyline right now" after 21.3 s; the 60 s retry showed Skyline 1 hr 14 min (14.2 s). Same slow morning for the other trips: Kapolei 10.7 s / 13.2 s and Airport 8.6 s (normally 3–6 s). Health at 6:14: planner 6970 ms (over 6000), drive check 4636 ms, place search 1802 ms, HPD police reports timed out (both feeds). Two minutes later: planner 4111 then 1925 ms, drive 1173 ms, HPD ok; a re-run of ʻEwa Beach took 6.9 s with all three rows.
+- **Reproduced?** Slowness and the one "Can't check Skyline" on the first try: yes; gone after ~3 minutes.
+- **Root cause:** not proven. The wording is the intended honest fallback when the planner runs past its grace (transit-plan.ts), so riders were told the truth, not shown a false "no trip". Likely cause is database/Workers load: the DB grew 131 → 225 MB (45% of the 500 MB Free plan) since TheBus's new feed loaded on Nov 24–29 holds two service periods (Weekly Review Nov 29), plus the shared small CPU.
+- **Class:** 🔴 (planner timing / database). No change made.
+- **Action:** recorded here and in docs/passdown/inbox.md for MAIN. No notification: transient, self-recovered in minutes, riders saw an honest message and the retry worked.
+- **Recommended next step (MAIN):** watch first-try timing on the next runs; if slow mornings repeat, check DB size/CPU (Supabase Free) before Dec 6, when the new service period starts and the Dec 7 post-switch trip check runs.
+- **Status:** WATCHING.
+
 ## 2026-11-16 — Health check "timetable" is red: TheBus timetable ends Dec 5 (19 days left, flag line 21)
 
 - **Alert (Watchman 6:17 AM HST):** health "timetable" check failed: "valid until 2026-12-05 (19 days)". Everything else ok; Kapolei, ʻEwa Beach and Airport trips showed Drive + Skyline + Bus first try (3.1–6.1 s) and the retries matched.
