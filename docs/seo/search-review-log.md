@@ -154,3 +154,21 @@ Three weekly runs (Nov 2, Nov 9, Nov 16) were queued while the session was idle;
 **Rejected / not done:** no title changes on the Oct 14 pages (still no rank-independent signal); no new pages (no demand for Pearl City or Pearl Harbor); the Dec 12 "Kalākaua Merrie Mile" (Marathon Association, roads close 4:30 to 8:30 AM) appears on the same City list without a route, so it was not added.
 
 **Backlog status:** unchanged. Next: marathon advisory each Monday until posted, then swap it in; Dec 5 TheBus feed re-check (MAIN is chasing the refresh); Nov-Dec CTR read.
+
+## 2026-11-30 (Mon) — Dec 6 timetable compared, no site changes
+
+**Evidence** (Search Console, 28 days to Nov 30): 3,637 impressions (2,834 on Nov 23), 26 clicks, position 8.8 (9.2). Gate: RUN (impressions +28% and +803; TheBus feed change). /guides/skyline-rail-guide 1,997 impr, 12 clicks (0.6%), position 8.7; /guides/skyline-park-and-ride 747 impr, 11 clicks (1.5%), position 6.8; Kapolei 126 impr, 2 clicks; UH Mānoa 161 and airport 146 impressions with no clicks (positions 9.6 and 12.3); Mililani 139 (9.3); /roadwork 70 (9.2); marathon guide 65 impr (position 7.7, 0 clicks, race Dec 13); /install 36 (1 click, 2.8%). Index: /disclaimer moved from "Discovered" to "URL is unknown to Google" (low value page, still linked from every footer; nothing to do). No guide code changes since Nov 23.
+
+**TheBus Dec 6 schedule compared with the one in force until Dec 5** (read-only database queries, weekday service; the weekly review had not compared them)
+- Skyline: unchanged. 220 trips per day type in both periods, identical first and last departures at East Kapolei and Kalihi Transit Center, so the hours and frequency in the Skyline hours, parking and late-night guides stay correct.
+- A, U and W Lines: same weekday trip counts. Routes 2, 41, 44, 46, 47, 51, 91, 91A, 92, 94, 95, 99, 416, 461 and C: same counts.
+- Changed weekday trip counts: E 82 to 78, 40 from 119 to 115, 42 from 91 to 96, 52 from 76 to 74, 13 from 134 to 133, 4 from 85 to 86, 6 from 90 to 91. Counts do not show whether quoted ride times or frequencies moved, so these are the routes to re-verify.
+- Affected guides: ʻEwa (E, 42), Mililani (52), Kapolei and airport (40, 42), UH Mānoa (4, 6, 13), late-night (40, 42). The guides are correct for the old schedule through Dec 5 and say "October 2026"; editing them now would make them wrong for six days, so the re-check is set for Monday Dec 7, when the new schedule is live.
+
+**Marathon:** the City's permit entry is unchanged ("submitted", roads close about 2:30 AM, reopen about 4:00 PM); web search still shows no 2026 advisory from the marathon itself (race Dec 13). The guide already says exactly this, so no edit. Recheck Dec 7 and Dec 11 if possible.
+
+**Changed:** nothing on the site. Docs only.
+
+**Rejected / not done:** no title or body changes; no new pages; no rewording of "October 2026" timetable labels until the new numbers are checked.
+
+**Backlog status:** added a Dec 7 re-verification of the routes above. Next: Dec 7 re-check and marathon advisory.

@@ -13,12 +13,13 @@ Last updated: 2026-10-11 (main session, seeded). Keep ≤ 60 lines; see README.m
 - Oct 14: titles/snippets and station names shipped for rail, parking, late-night guides. Next: station names on remaining guides; recheck rail table at 390px; compare CTR Nov 11.
 - Skyline station names changed in the app (English first, Hawaiian second; table in `docs/product/direction.md`). Update guide pages to match once the app change is live — check main.md.
 - Marathon guide (race Dec 13): Nov 23 added the City's permit preview (honolulu.gov/dts/2026-events/, status "submitted", roads close ~2:30 AM, reopen ~4:00 PM). Weekly until the marathon's own 2026 advisory appears: replace the preview with its times and closures, re-read the City entry (status may become approved). honolulumarathon.org is blocked from the cloud environment (403); use web search and the City page.
-- After Dec 5: TheBus feed expires; re-check guide facts, LAST_UPDATED and LAST_MODIFIED_ISO (feed refresh is MAIN's: see inbox).
+- DEC 7 TO-DO (new TheBus schedule starts Dec 6, loaded Nov 29): Skyline, A/U/W lines and most routes have identical weekday trip counts; routes E (82 to 78), 40 (119 to 115), 42 (91 to 96), 52 (76 to 74), 13, 4, 6 changed. Re-verify the quoted ride times and frequencies for those routes in the ʻEwa, Mililani, Kapolei, airport, UH Mānoa and late-night guides against the new period (calendar start 20261206), then update the text, "October 2026" labels, LAST_UPDATED and LAST_MODIFIED_ISO. Read-only DB query pattern is in the Nov 30 log entry.
 - Trust & authority pages are built by a separate Opus session (Tue Oct 13); don't duplicate.
 
 - App station names live since e3a3638; guides can now be updated (English name first, Hawaiian second; table in docs/product/direction.md).
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- R0 (Nov 30)
 - R+ (Nov 23)
 - R0 (Nov 16)
 - S (Nov 2, Nov 9: not run, session idle)
@@ -29,4 +30,4 @@ Last updated: 2026-10-11 (main session, seeded). Keep ≤ 60 lines; see README.m
 - R0 (Oct 8)
 
 ## Last run
-- Mon Nov 23: RUN OK. 2,834 impressions, 26 clicks; rail guide position 12.2 to 9.6, 8 clicks. Marathon guide now carries the City's 2026 permit details (submitted, approximate). Next: marathon advisory each Monday until posted; Dec 5 feed re-check; CTR read in December.
+- Mon Nov 30: RUN OK, review only, no site changes. 3,637 impressions, 26 clicks. Compared the Dec 6 schedule: Skyline unchanged; bus routes E, 40, 42, 52, 13, 4, 6 changed trip counts. Next: Dec 7 re-verify those routes in the guides; marathon advisory check.
