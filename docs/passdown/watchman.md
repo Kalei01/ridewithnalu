@@ -1,5 +1,5 @@
 # Passdown — Daily Watchman + Triage (weekdays 6:13 AM HST)
-Last updated: 2026-10-14 (Skyline cap fix build session).
+Last updated: 2026-12-02 (Watchman run).
 
 ## Watching
 - Airport → Waikīkī: three times now (Oct 15, Nov 13, Nov 27) the first try showed Skyline "No Skyline trip that makes sense" next to a faster direct W LINE bus (41–42 min); re-runs a minute later showed Skyline = Bus (49–50 min). Likely the "Skyline doesn't beat the direct bus" filter, not a failure (outside the Kapolei/ʻEwa silent-failure rule). Escalate only if it shows with no faster bus.
@@ -12,6 +12,7 @@ Last updated: 2026-10-14 (Skyline cap fix build session).
 - Skyline alert is CLOSED (Oct 14). Keep the SILENT FAILURES check + 60 s retry; if "No Skyline trip" returns, reopen in alerts.md and escalate to MAIN (inbox.md). Planner health 5.4–6.4 s: only flag if >6000 AND new info; known issue.
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- R+ (Wed Dec 2: slow morning again — planner 8172 ms, Kapolei 33.5 s and ʻEwa 16.2 s first try with Bus "Can't check TheBus right now", retry fine; 19 pages OK; escalated to inbox, no notification)
 - R+ (Mon Nov 30: slow morning — ʻEwa Beach first try Skyline "Can't check Skyline", retry ok, recovered in ~3 min; timetable alert closed, new feed to 2027-03-06; planner 6970 ms; escalated to inbox, no notification)
 - R+ (Fri Nov 27: timetable red 8 days left, no decision/feed → notified Josh; riders OK first try; Airport first-try Skyline "no trip" next to a 41-min bus (3rd time), re-run normal; planner 5741 ms)
 - R0 (Wed Nov 25: trips yes; riders OK first try; known flag: timetable red, 10 days left; HPD check failed once and recovered in 2 min; planner 3904 ms)
