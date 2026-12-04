@@ -11,7 +11,8 @@ Every Watchman alert and what Alert Triage did about it. Newest first. Repeats w
 - **Action:** recorded here and in docs/passdown/inbox.md for MAIN. No notification: transient, self-recovered in minutes, riders saw an honest message and the retry worked.
 - **Recommended next step (MAIN):** watch first-try timing on the next runs; if slow mornings repeat, check DB size/CPU (Supabase Free) before Dec 6, when the new service period starts and the Dec 7 post-switch trip check runs.
 - **Seen again Wed Dec 2 6:14 AM HST:** health planner 8172 ms; first try Kapolei (33.5 s) and ʻEwa (16.2 s) showed Bus "Can't check TheBus right now" (Skyline and Drive fine); 60 s retry all fine (10.2 s / 7.6 s). Honest wording, riders could retry. Second slow morning in three runs, worse than Nov 30. Still 🔴 (planner/database), no change made; escalated in inbox.md.
-- **Status:** WATCHING (2 sightings).
+- **Seen again Fri Dec 4 6:14 AM HST (3rd sighting):** health planner 6691 ms; Airport→Waikīkī first try took 43.9 s and showed Skyline AND Bus "Can't check … right now" (Drive fine); re-run ~1 min later normal (6.6 s, Skyline 49 min). Kapolei 10.6 s and ʻEwa 18.2 s fine first try. Honest wording, no false "no trip". Still 🔴, no change.
+- **Status:** WATCHING (3 sightings; slow first tries on Nov 30, Dec 2, Dec 4).
 
 ## 2026-11-16 — Health check "timetable" is red: TheBus timetable ends Dec 5 (19 days left, flag line 21)
 
