@@ -172,3 +172,28 @@ Three weekly runs (Nov 2, Nov 9, Nov 16) were queued while the session was idle;
 **Rejected / not done:** no title or body changes; no new pages; no rewording of "October 2026" timetable labels until the new numbers are checked.
 
 **Backlog status:** added a Dec 7 re-verification of the routes above. Next: Dec 7 re-check and marathon advisory.
+
+## 2026-12-05 (Sat) — guide-to-app conversion (Josh asked: what are visitors tapping, what do they want, how do we get them to use Nalu)
+
+**What the funnel shows** (funnel_counts, all history since Oct 7; counted once per phone per day, bots and the owner's device excluded)
+- 118 guide landings (38 in the week of Nov 30, up from 16), 83 intro landings, 13 app landings. Only 11 trips tried on the whole site, 7 answers shown. From a guide: **one** trip tried (Nov 16), out of 118 guide landings. The "Check your trip" and "Try this trip" buttons are essentially never used.
+- One landing came from ChatGPT (tag `openai`, Dec 2): AI answers have started to cite Nalu.
+
+**What visitors are looking for** (Search Console, 28 days to Dec 5: 4,447 impressions, 41 clicks; the named queries cover only about 615 impressions, the rest are anonymised)
+- Skyline hours and schedule, about 60% of named queries: "skyline hours" 177 impr (position 9.2, 0 clicks), "rail hours" 70, "skyline rail hours" 11, "what time does the skyline stop running".
+- Parking, about 12%: "skyline parking" 27, "kalihi transit center parking" 7, "skyline park and ride" 6, "kapolei rail station parking" 5.
+- Airport directions (31), "bus stop 4852" (10), station lookups (41), lane closures/roadwork (19).
+- These are one-fact questions. The page answers them and the visitor leaves; nothing connects the fact to Nalu's real job.
+
+**Why they don't tap:** the "Try this trip" panel on the parking and hours guides offers a fixed trip to Downtown Honolulu, which has nothing to do with why the visitor came. On the parking guide it is on the first screen and still gets no taps, so placement is not the main problem; relevance is.
+
+**Changed**
+- New one-tap panel (TripCheckPanel) replaces the Downtown-only panel on the two pages that get most of the traffic. Parking guide: "Is park-and-ride faster for your trip?" with a plain statement that Nalu cannot tell whether a lot has space, and that it compares driving all the way with driving to a station and riding Skyline. Hours guide: "Will Skyline get you there on time?" Visitors pick where they are headed (Downtown, Ala Moana, Waikīkī, UH Mānoa, airport, or somewhere else) and Nalu opens on that trip as Leave now.
+- Each page has its own link tag (`guide-parking`, `guide-hours`) so the funnel can tell which page works. Tags record the phone's first channel only, so taps show as landed_app, trip_tried and answer_shown under that tag.
+- tripHref gained optional `ref` and `when`; the old one-argument form is unchanged. Tests added.
+
+**Measure** (re-read the funnel about Dec 19 and again Jan 2): trips tried and answers shown with tag `guide-parking` or `guide-hours`, against the baseline of 1 guide tap in 118 landings. Do not judge before about 100 more guide landings. If taps stay near zero, the next step is a live answer on the page itself (a real, current Kapolei-to-downtown result, which waits for planner speed) rather than more buttons.
+
+**Reviewers:** security-keys clean; transit-accuracy confirmed both claims against the planner (it does compare drive-to-station plus Skyline with driving the whole way; it does not know whether a lot has space or count the time to park; Arrive By exists) and the parking copy now says so; mobile-design: one-line chips, shorter sentence. Found while checking: opening any destination link replaces a returning rider's saved Home and Work (pre-existing, in src/routes/index.tsx startTripToPlace; reported to NALU MAIN in the inbox, not changed here).
+
+**Not done:** no changes to the other trip guides (their panel already names their destination); no new funnel step for button taps (needs a database migration; the link tags give the same signal); airport pickup and drop-off searches stay out of scope.

@@ -6,6 +6,9 @@ The `nalu-seo` agent's to-do list (moved here from the search routine's prompt o
 
 Status words: TODO, IN PROGRESS, DONE (date, commit), DECISION (needs the owner), SKIP.
 
+## STANDING, every Monday (Josh, Dec 5, 2026): guide-to-app check
+Run the "Weekly guide-to-app check" in `.claude/agents/nalu-seo.md` on every Monday run, including after it starts working. Because this is a standing actionable item, the run gate says RUN on Mondays and the "cooling down" rule does not apply to it. Current experiment: the one-tap destination panel on the parking and hours guides (tags `guide-parking`, `guide-hours`, shipped Dec 5; judge about Dec 19 and Jan 2). Baseline: 1 trip tried from a guide in 118 guide landings.
+
 ## RUN ORDER (Oct 14, 2026; from docs/seo/strategy.md). The Mon/Thu routine works top-down, 1-2 items per run
 Statuses stay on the numbered items below; this list only sets the order.
 1. DONE Oct 14 (titles/snippets on the three pages; re-measure CTR Nov 11). Item 8, narrowed: rewrite the title and snippet of /guides/skyline-rail-guide (88 impressions, position 9, 0 clicks: skyline hours, schedule, fare), then /guides/skyline-park-and-ride (157 impressions, 4 clicks, position 7) and /guides/late-night-commuting (19, position 6). One change per page, then wait 4 weeks and compare CTR.

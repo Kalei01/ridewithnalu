@@ -6,8 +6,7 @@ import {
   type SkylineMapPin,
 } from "@/components/guides/SkylineMap";
 import { GUIDES } from "@/components/guides/guides";
-import { DOWNTOWN } from "@/components/guides/destinations";
-import { TryTripPanel } from "@/components/guides/TryTripPanel";
+import { TripCheckPanel } from "@/components/guides/TripCheckPanel";
 import { guideHead, type GuideFaq } from "@/components/guides/guide-head";
 import { B, Ext, GuideLayout, GuideList, GuideTable } from "@/components/guides/GuideLayout";
 import "@/components/guides/skyline-parking.css";
@@ -273,7 +272,10 @@ function SkylineGuidePage() {
           </ul>
         </section>
 
-        <TryTripPanel destination={DOWNTOWN} />
+        <TripCheckPanel heading="Will Skyline get you there on time?" refTag="guide-hours">
+          Pick where you are going. Nalu compares Skyline, TheBus and driving for your trip right
+          now, and can work backward from the time you need to arrive. Free, no account.
+        </TripCheckPanel>
 
         <Sg id="open-now" title="What is open now">
           <div className={CARD_TEXT}>

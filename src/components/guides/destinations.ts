@@ -13,9 +13,18 @@ export const DOWNTOWN: GuideDestination = { name: "Downtown Honolulu", lat: 21.3
 export const UH_MANOA: GuideDestination = { name: "UH Mānoa", lat: 21.301841, lon: -157.820555 }; // Maile Way + University Ave
 export const HNL_AIRPORT: GuideDestination = { name: "Honolulu airport (HNL)", lat: 21.333777, lon: -157.920954 }; // Lelepaua station
 
-/** A link that opens Nalu with the trip to `destination` started (see parseSharedDestination). */
-export function tripHref(destination: GuideDestination): string {
+/**
+ * A link that opens Nalu with the trip to `destination` started (see parseSharedDestination).
+ * `ref` tags which page sent the visitor (lowercase letters, digits, - and _, up to 32
+ * characters, see normalizeRef); `when: "now"` starts the trip as Leave now.
+ */
+export function tripHref(
+  destination: GuideDestination,
+  options: { ref?: string; when?: "now" } = {},
+): string {
   const params = new URLSearchParams({ to: `${destination.lat},${destination.lon}`, name: destination.name });
+  if (options.when) params.set("when", options.when);
+  if (options.ref) params.set("ref", options.ref);
   return `/?${params.toString()}`;
 }
 

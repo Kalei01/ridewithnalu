@@ -7,8 +7,7 @@ import {
   type SkylineMapPin,
 } from "@/components/guides/SkylineMap";
 import { GUIDES } from "@/components/guides/guides";
-import { DOWNTOWN } from "@/components/guides/destinations";
-import { TryTripPanel } from "@/components/guides/TryTripPanel";
+import { TripCheckPanel } from "@/components/guides/TripCheckPanel";
 import { guideHead, type GuideFaq } from "@/components/guides/guide-head";
 import { B, Ext, GuideLayout } from "@/components/guides/GuideLayout";
 import "@/components/guides/skyline-parking.css";
@@ -170,7 +169,10 @@ function SkylineParkAndRidePage() {
       }
     >
       <div className="nh sg grid grid-cols-[minmax(0,1fr)] gap-10">
-        <TryTripPanel destination={DOWNTOWN} />
+        <TripCheckPanel heading="Is park-and-ride faster for your trip?" refTag="guide-parking">
+          Nalu can't tell whether a lot has space or count the time to park. It does compare driving
+          the whole way with driving to a station and riding Skyline, using live traffic. Where to?
+        </TripCheckPanel>
 
         <section aria-labelledby="lots" className="grid gap-4">
           <h2 id="lots" className="text-2xl font-bold">
