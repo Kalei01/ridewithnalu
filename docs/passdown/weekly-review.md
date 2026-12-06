@@ -1,24 +1,26 @@
 # Passdown — Weekly Review (Sun 9:47 AM HST) and Repository Steward
-Last updated: 2026-11-29 (weekly review). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
+Last updated: 2026-12-06 (weekly review). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
 
 ## Decisions waiting on Josh
 - Supabase Pro ($25/mo: backups + more memory) — deferred for budget; don't push it, mention only if a risk appears.
 
 ## Open P0/P1
-- (none open). Timetable RESOLVED Nov 29: TheBus new feed (Nov 24) loaded by the weekly job (import_log 14, 37,913 trips, last service day 2027-03-06, health green 97 days). Next expiry Mar 6, 2027.
-- Mapbox drive time shown as "Confident call"/"Moving steady"/"Easy drive" with no baseline or incident data (drive.functions.ts:571, index.tsx ~3590). 🔴 queued with MAIN, unfixed since Oct 25. Matters only while TomTom is refused (flapped Oct 21–Nov 4).
-- Planner database time still the speed limit (0065 parked); Arrive By with a car on the phone path.
+- Cross-major dependency upgrades left (audit 6: zod 3→4 direct dep, minimatch, esbuild via drizzle-kit, vitest mocker). Dec 6 in-range pass done (57deeef, 42→6).
+- Mapbox drive time shown as "Confident call"/"Moving steady" with no baseline or incident data (drive.functions.ts:571, VerdictDomain.tsx:143). 🔴 with MAIN since Oct 25; matters only when TomTom is refused.
+- Planner database time still the speed limit; slow first tries Nov 30, Dec 2, Dec 4 (queueing/cold cache, not the doubled data); watch Dec 7/9. Arrive By with a car on the phone path.
+- ed3ba71 sat undeployed ~36 h (cause unknown; Cloudflare build log needed; lockfile still resolves most packages from Lovable's npm mirror — hypothesis).
 
 ## Follow-ups for next Sunday
-- Database size 131 → 225 MB (45%) after the new feed (two service periods). Re-read Dec 6 and after the Dec 6 import; WATCH at 70% (350 MB).
-- Dec 6 is the first day of the new schedule: Watchman Dec 7 should test a trip on/after Dec 6. First-Sunday monthly slice due Dec 6 (steward, transit-accuracy, security-keys, product ideas).
-- Overdue removals: `/welcome-classic` + `/home-preview`; prune `docs/experience` (23 MB); dependency pass (audit 18). Verify Mapbox `depart_at` and HDOT "Full closure" once code moves.
-- BUSINESS SNAPSHOT: weekly users 14 vs 23 (Nov 29); no trip tried by real riders in the funnel. Suggest weekly-review goes monthly after Dec 7 if code stays frozen (Josh yes/no).
+- Watchman Dec 7/9: first-try speed; a trip dated on/after Dec 6. Check the guide chips lift the guide→app rate (0 trips from 54 guide landings this week; panel live only Dec 6).
+- Standing P2 each week until done: overdue removals `/welcome-classic` + `/home-preview` + `components/welcome/*` (46 days late); prune `docs/experience` (23 MB); `main` triggers in quality.yml/nalu-ci.yml; Nalu CI verify fails at Lint on every push since Nov 29.
+- HDOT "on your route" matching (hdot-lane-closures.functions.ts:319-325) and Skyline hours/holidays (nalu-ai.server.ts ~609: Dec 24, 25, 31, Jan 1) once code moves.
+- BUSINESS SNAPSHOT: weekly users 56 vs 20 (Dec 6; guide landings 54); first openai referral.
 
 ## Last cleanup
-- 2026-11-29: nothing to trim (passdowns/logs within limits, dated within 90 days; 7 reports). docs/experience 23 MB (Josh to say if finished screenshots can go).
+- 2026-12-06: nothing to trim (passdowns within limits, premium.md 58/60; logs dated within 90 days, oldest Oct 5–7; 8 reports). docs/experience 23 MB (Josh to say if finished screenshots can go).
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- 2026-12-06 R+ (5 specialists + pre-push review ran; 1 🟡 fix: dependencies 42→6, 57deeef; 4 escalated; report docs/reviews/2026-12-06.md)
 - 2026-11-29 R0 (quiet week; timetable resolved by the new feed; no specialists; own checks only; report docs/reviews/2026-11-29.md)
 - 2026-11-22 R0 (quiet week, 0 code commits; no specialists; own checks only; report docs/reviews/2026-11-22.md)
 - 2026-11-15 R0 (quiet week again: 0 code commits; no specialists; own checks only; report docs/reviews/2026-11-15.md)

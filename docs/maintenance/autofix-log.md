@@ -5,6 +5,15 @@ Every fix an agent makes without Josh's approval, under the Autonomous Fix Safet
 Entry format:
 
 ```
+### 2026-12-06 HST — Dependency security update: audit 42 -> 6 (P1 from the monthly security audit)
+- Class: 🟡 (lockfile plus one exact patch pin; in-range only; runtime packages touched)
+- Issue: `bun audit` 42 advisories (2 critical, 19 high, 17 moderate, 4 low); most newly published since the Oct 18 pass (undici, zod 4.6.x, DOMPurify, re2js, websocket-driver, cross-spawn; seroval no longer critical).
+- Root cause: transitive packages pinned to older patch versions in `bun.lock`; no code issue.
+- Fix: `bun audit fix` (in-range): `package.json` vite 8.1.5 -> 8.1.6; lockfile zod 4.6.6, seroval 1.6.11, undici 7.30.1, dompurify 3.5.0, re2js 2.8.7, websocket-driver 0.8.3, websocket-extensions 0.3.0, ws 8.23.0, cross-spawn 7.1.1, launch-editor 2.14.2, picomatch. No direct dependency added or removed. Remaining 6 (1 high, 5 moderate) need cross-major upgrades: zod 3 -> 4 (direct dep), minimatch, esbuild via drizzle-kit, @vitest/mocker.
+- Validation: baseline typecheck 0 and 990 tests; after: typecheck 0, 116 files / 990 tests, build 0; security-keys reviewed the diff (no new packages or registries; sha512 matched `npm view`); pushed as 57deeef; live: version 57deeefc2c77, health ok, 7 pages 200, live trip rows in 4.0 s, `bun audit` 6.
+- Confidence: high
+- Rollback: `git revert 57deeef` (restores `bun.lock` and `package.json`; it does not undo the earlier ed3ba71 guide commit that deployed in the same build)
+
 ### 2026-10-25 HST — Weekly review: ignore test-output folders; repair doubled alerts log
 - Class: 🟢 (ignore-file lines and docs only; no code, no behavior)
 - Issue: `.gitignore` had no `playwright-report/`, `test-results/` or `coverage/` (nothing of that kind is tracked today). `docs/maintenance/alerts.md` had grown to 191 lines: commit 1c391d3 (Oct 21) doubled the whole file and spliced two stray fragments into the Oct 7 line.
