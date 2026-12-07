@@ -197,3 +197,24 @@ Three weekly runs (Nov 2, Nov 9, Nov 16) were queued while the session was idle;
 **Reviewers:** security-keys clean; transit-accuracy confirmed both claims against the planner (it does compare drive-to-station plus Skyline with driving the whole way; it does not know whether a lot has space or count the time to park; Arrive By exists) and the parking copy now says so; mobile-design: one-line chips, shorter sentence. Found while checking: opening any destination link replaces a returning rider's saved Home and Work (pre-existing, in src/routes/index.tsx startTripToPlace; reported to NALU MAIN in the inbox, not changed here).
 
 **Not done:** no changes to the other trip guides (their panel already names their destination); no new funnel step for button taps (needs a database migration; the link tags give the same signal); airport pickup and drop-off searches stay out of scope.
+
+## 2026-12-07 (Mon) — weekly guide-to-app check, Dec 6 schedule re-check, ʻEwa guide fixed
+
+**Evidence** (Search Console, 28 days to Dec 7): 4,862 impressions (4,447 on Dec 5), 44 clicks (41), position 8.9. Gate: RUN (standing weekly check, new schedule). Pages: /guides/skyline-rail-guide 2,742 impr, 16 clicks (0.6%), position 8.9; /guides/skyline-park-and-ride 875 impr, 18 clicks (2.1%), position 6.7; airport 219 impr, 1 click (0.5%, position 12.1); Mililani 177 (2 clicks); Kapolei 160 (3); marathon guide 90 impr, 2 clicks (2.2%, position 7.1, race is Sunday); /install 48 impr, 2 clicks (4.2%). Index: 18 of 19; /disclaimer still "unknown to Google".
+
+**What visitors look for** (named queries, 684 of the 4,862 impressions; the rest are anonymised by Google): hours and schedule 406 (59%: "skyline hours" 190 at position 9.0, "rail hours" 73 at 7.7), parking 77 ("skyline parking" 30 at 8.6, "kalihi transit center parking" 9), airport directions 35 ("how to get to honolulu airport" 22 at 9.1), stations and stops 45 ("bus stop 4852" 12), roadwork and closures 23. Same shape as last week: one-fact questions, mostly about Skyline.
+
+**Do they use the app** (funnel_counts)
+- Guide landings: 59 in the 8 days Nov 30 to Dec 7, about 10 a day (2 to 5 a day in early November). One trip tried from a guide (tag `guide`, Dec 6, answer shown within 5 seconds); none yet under `guide-parking` or `guide-hours`. All time: 2 trips tried in about 177 guide landings (1.1%).
+- The new one-tap panel went live on Dec 5 or 6 (the Dec 5 live check was too early), so only about 20 guide landings have seen it. Too early to judge; rule is about 100 landings and 14 days. Next read about Dec 19, then Jan 2. Live check at 390 px: both pages, all six links 48 to 50 px tall, no page errors, no sideways scroll.
+- One landing from an AI assistant (tag `openai`, Dec 2).
+
+**TheBus schedule that started Dec 6, checked against the guides** (read-only database queries, weekday; the old period's times are no longer in the database, so this is "do the guides match the new schedule", not before/after)
+- Skyline hours and frequency: unchanged (Nov 30). Route 52 Mililani Transit Center to King + Alakea: 46 to 56 min, trips toward town about every 30 to 38 minutes, matches the guide. Route E ʻEwa Beach to downtown: 52 to 81 min (median 63), "about 1 hr to 1 hr 20 min" still fair; route 91 (unchanged) 56 to 79. Route 42 overnight claims hold (last trips start about 1:20 AM, first about 4 AM; Route 40 hourly after midnight; E first trip toward town 3:45 AM).
+- Fixed in the ʻEwa guide: Route 42 to downtown was "1 hr 40 min to 2 hr 10 min", now "1 hr 35 min to 2 hr" (96 to 120 min on weekday mornings); Route 42 to Waipahu Transit Center was "about 35 to 60 minutes", now "about 25 to 55 minutes on weekday mornings, shorter later in the day" (26 to 53 at 6 to 9 AM, 16 to 53 all day); the Route 42 card now says weekday mornings; the "1 hr 5 min to 1 hr 20 min" low end for routes 91 and E (an older figure) is now "1 hr to 1 hr 20 min" (91 56 to 79, E 52 to 81 at 6 to 9 AM); "latest changes took effect on August 23" now "December 6, 2026"; its Last updated label and schema date are December 7. The UH Mānoa claims about routes 4, 6 and 13 have no numbers, so nothing to change; A and U Line ride times not re-measured (trip counts unchanged).
+
+**Marathon:** still no official 2026 advisory found (web search; last year's local news coverage came the day before the race). The City's permit entry (submitted, roads close about 2:30 AM, reopen about 4:00 PM) and the 2025 pattern are on the guide, with the link to the official site. The next Monday run is the day after the race.
+
+**Decision:** change nothing else this week. The guide-to-app experiment needs more landings; titles stay put (Oct 14 changes still not separable from the redesign).
+
+**Rejected / not done:** no new pages; no extra check before race day (a one-off mid-week check would cost an extra run; mention in the summary).

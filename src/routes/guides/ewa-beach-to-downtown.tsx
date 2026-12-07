@@ -10,12 +10,16 @@ import type { SkylineMapPin } from "@/components/guides/SkylineMap";
 // (routes serving Fort Weaver Road, scheduled times, frequencies, weekday-only express
 // service, Skyline minutes); thebus.org route list and August 23, 2026 service change
 // notices; thebus.org fares.
+// Updated December 7, 2026 against TheBus's schedule that starts Dec 6, 2026 (read-only database
+// queries, weekday service, Fort Weaver Rd + Kuhina St to downtown stops): Route E 52 to 81 min
+// (6 to 9 AM, median 63); Route 91 56 to 79; Route 42 to King + Alakea 96 to 120 (6 to 9 AM);
+// Route 42 to Waipahu Transit Center 26 to 53 (6 to 9 AM, median 39), 16 to 53 all day. Medians vary by a few minutes with how repeat stop matches are counted; ranges are stable.
 const META = GUIDES.ewa;
 
 const FAQS: GuideFaq[] = [
   {
     q: "What is the fastest bus from ʻEwa Beach to downtown Honolulu?",
-    a: "On weekday mornings, the 91 ʻEwa Beach Express and the CountryExpress E are the quickest direct buses in TheBus's timetable, scheduled at roughly 1 hr 5 min to 1 hr 20 min from Fort Weaver Road to downtown. Route 42 also goes downtown but makes many more stops and takes longer.",
+    a: "On weekday mornings, the 91 ʻEwa Beach Express and the CountryExpress E are the quickest direct buses in TheBus's timetable, scheduled at roughly 1 hr to 1 hr 20 min from Fort Weaver Road to downtown. Route 42 also goes downtown but makes many more stops and takes longer.",
   },
   {
     q: "Is there a Skyline station in ʻEwa Beach?",
@@ -32,7 +36,7 @@ const FAQS: GuideFaq[] = [
 ];
 
 export const Route = createFileRoute("/guides/ewa-beach-to-downtown")({
-  head: () => guideHead({ ...META, faqs: FAQS }),
+  head: () => guideHead({ ...META, faqs: FAQS, modified: "2026-12-07" }),
   component: EwaGuidePage,
 });
 
@@ -67,6 +71,7 @@ function EwaGuidePage() {
       }
       take="There is no station in ʻEwa Beach itself. The 91 and the CountryExpress E are the direct buses, scheduled at roughly 1 hr to 1 hr 20 min on weekday mornings. If you would rather ride the train, Routes 47 and 44 connect ʻEwa with UH West Oʻahu (Keoneʻae). I compare all of it against H-1 for your exact trip."
       breadcrumb="ʻEwa Beach to downtown"
+      lastUpdated="December 2026"
       title="ʻEwa Beach to downtown Honolulu: bus, rail or drive"
       faqs={FAQS}
       related={["kapolei", "skyline", "lateNight"]}
@@ -85,12 +90,12 @@ function EwaGuidePage() {
           Scheduled times below are from TheBus's official timetable for weekday mornings, from Fort
           Weaver Road near Kuhina Street. They do not include waiting, and traffic can change them.
         </p>
-        <p className="sr-only">ʻEwa Beach to downtown by bus (timetable, October 2026)</p>
+        <p className="sr-only">ʻEwa Beach to downtown by bus (timetable from December 6, 2026)</p>
         <OptionCards
           options={[
             {
               title: "91 ʻEwa Beach Express",
-              big: "1 hr 5 min to 1 hr 20 min",
+              big: "1 hr to 1 hr 20 min",
               detail: "Weekdays, morning trips about 4:20 to 7:10 AM; afternoon return.",
             },
             {
@@ -105,8 +110,8 @@ function EwaGuidePage() {
             },
             {
               title: "Route 42",
-              big: "1 hr 40 min to 2 hr 10 min",
-              detail: "Every day, into the night.",
+              big: "1 hr 35 min to 2 hr",
+              detail: "Weekday mornings, shorter later in the day. Runs every day, into the night.",
             },
           ]}
         />
@@ -140,9 +145,9 @@ function EwaGuidePage() {
               ʻEwa. The train from West Loch to Lagoon Drive is about 25 minutes.
             </>,
             <>
-              <B>Route 42 to Waipahu Transit Center (Pouhala):</B> about 35 to 60 minutes from ʻEwa
-              Beach depending on the time of day. The train from Waipahu Transit Center to Lagoon
-              Drive is about 22 minutes.
+              <B>Route 42 to Waipahu Transit Center (Pouhala):</B> about 25 to 55 minutes from ʻEwa
+              Beach on weekday mornings, shorter later in the day. The train from Waipahu Transit
+              Center to Lagoon Drive is about 22 minutes.
             </>,
           ]}
         />
@@ -171,7 +176,7 @@ function EwaGuidePage() {
           right now.
         </p>
         <p>
-          Timetables change a few times a year; the latest changes took effect on August 23, 2026.
+          Timetables change a few times a year; the latest changes took effect on December 6, 2026.
           Check <Ext href="https://www.thebus.org/">thebus.org</Ext> for current schedules.
         </p>
       </GuideSection>

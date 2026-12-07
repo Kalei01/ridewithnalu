@@ -61,7 +61,7 @@ SKIP from that prompt: an "airport to Waikīkī" page (duplicates /guides/honolu
 Comparison-keyword pages, live traffic pages, ZipperLane hours (unverified), best-bus-app page, windward highway choice.
 
 ## Standing date checks
-- DEC 7 (new TheBus schedule starts Dec 6): re-verify guide figures for routes E, 40, 42, 52, 13, 4, 6 against the new schedule period; Skyline and A/U/W are unchanged (Nov 30 log).
+- DONE Dec 7: guide figures for routes E, 40, 42, 52 re-verified against the schedule that started Dec 6 (ʻEwa Route 42 figures fixed); 13, 4, 6 have no numbers on the guides. Next schedule ends 2027-03-06.
 - November 2026: update /guides/honolulu-marathon-traffic-2026 when official 2026 closures are published.
 - After Dec 5, 2026: TheBus GTFS feed (valid Sept 28–Dec 5) expires; re-check guide facts and LAST_UPDATED.
 
