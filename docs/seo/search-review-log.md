@@ -217,4 +217,6 @@ Three weekly runs (Nov 2, Nov 9, Nov 16) were queued while the session was idle;
 
 **Decision:** change nothing else this week. The guide-to-app experiment needs more landings; titles stay put (Oct 14 changes still not separable from the redesign).
 
+**Live check note:** the first load of the parking guide right after the ʻEwa deploy showed React error #520 and an aborted download of the new panel's script chunk. 20 fresh loads of the parking and hours guides afterwards: 0 page errors, 0 aborted assets. Treat it as the short window after a deploy when old HTML can meet new script files; if it ever shows up outside a deploy, look at the TripCheckPanel chunk first.
+
 **Rejected / not done:** no new pages; no extra check before race day (a one-off mid-week check would cost an extra run; mention in the summary).
