@@ -2,6 +2,16 @@
 
 Every Watchman alert and what Alert Triage did about it. Newest first. Repeats within 7 days are not re-investigated.
 
+## 2026-12-09 — Health: police reports (HPD) feed failed (both queries timed out)
+
+- **Alert (Watchman 6:14 AM HST):** health "police reports (HPD)" red, 10 s: "query: TimeoutError; plain: TimeoutError". Re-checked 2.5 min later: same. Earlier HPD timeouts (Nov 6, Nov 18, Nov 30, Dec 7) always had the plain feed succeed; today neither did.
+- **Reproduced?** Yes, twice. Everything else green: planner 5844 ms, TomTom ok, 19 pages OK, trips fine (Kapolei 9.2 s, ʻEwa 9.3 s, Airport 9.6 s; retries 7.6 s / 5.6 s).
+- **Root cause:** not investigated further: data.honolulu.gov (outside provider) is slow or down. HPD reports are display-only and not part of any verdict.
+- **Class:** 🔴 (outside data provider / timeouts). No change made.
+- **Action:** recorded here and in docs/passdown/inbox.md. No notification: riders see no breakage.
+- **Recommended next step (MAIN):** confirm the Drive details card degrades quietly (no error shown) while HPD is down; reopen if it persists past Fri.
+- **Status:** WATCHING.
+
 ## 2026-11-30 — ʻEwa Beach → downtown first try: Skyline row "Can't check Skyline right now"; everything slow for a few minutes
 
 - **Alert (Watchman 6:15 AM HST, silent-failure check):** ʻEwa Beach first try showed Drive 47 min, Bus 1 hr 35 min and Skyline "Can't check Skyline right now" after 21.3 s; the 60 s retry showed Skyline 1 hr 14 min (14.2 s). Same slow morning for the other trips: Kapolei 10.7 s / 13.2 s and Airport 8.6 s (normally 3–6 s). Health at 6:14: planner 6970 ms (over 6000), drive check 4636 ms, place search 1802 ms, HPD police reports timed out (both feeds). Two minutes later: planner 4111 then 1925 ms, drive 1173 ms, HPD ok; a re-run of ʻEwa Beach took 6.9 s with all three rows.
@@ -13,7 +23,8 @@ Every Watchman alert and what Alert Triage did about it. Newest first. Repeats w
 - **Seen again Wed Dec 2 6:14 AM HST:** health planner 8172 ms; first try Kapolei (33.5 s) and ʻEwa (16.2 s) showed Bus "Can't check TheBus right now" (Skyline and Drive fine); 60 s retry all fine (10.2 s / 7.6 s). Honest wording, riders could retry. Second slow morning in three runs, worse than Nov 30. Still 🔴 (planner/database), no change made; escalated in inbox.md.
 - **Seen again Fri Dec 4 6:14 AM HST (3rd sighting):** health planner 6691 ms; Airport→Waikīkī first try took 43.9 s and showed Skyline AND Bus "Can't check … right now" (Drive fine); re-run ~1 min later normal (6.6 s, Skyline 49 min). Kapolei 10.6 s and ʻEwa 18.2 s fine first try. Honest wording, no false "no trip". Still 🔴, no change.
 - **Mon Dec 7 6:14 AM HST (post–Dec 6 service change):** planner 6480 ms; all three trips fast first try (Kapolei 4.6 s, ʻEwa 3.6 s, Airport 2.1 s), Skyline rows fine on Kapolei/ʻEwa, retry same. DB now 134 MB (old service period dropped; was 225 MB). No slow first try today. Airport: Skyline "No Skyline trip that makes sense" beside a faster 42-min W LINE bus (4th sighting of that known dominance-filter note, not a failure).
-- **Status:** WATCHING (3 slow mornings Nov 30, Dec 2, Dec 4; clean Dec 7 after DB shrank to 134 MB — close if Wed/Fri also clean).
+- **Wed Dec 9 6:14 AM HST:** second clean morning (first tries 9.2–9.6 s, no "Can't check" rows; planner 5844 ms). Airport Skyline "no trip" beside 42-min bus = 5th known note.
+- **Status:** WATCHING (3 slow mornings Nov 30, Dec 2, Dec 4; clean Dec 7 and Dec 9 — close if Fri also clean).
 
 ## 2026-11-16 — Health check "timetable" is red: TheBus timetable ends Dec 5 (19 days left, flag line 21)
 
