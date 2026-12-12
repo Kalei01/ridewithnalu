@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { RiderNote } from "@/components/RiderNote";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   BellRing,
@@ -266,7 +267,8 @@ export function HomeLanding({
               </a>
             ))}
           </nav>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <RiderNote className="mt-4" />
+          <p className="mt-3 text-sm text-muted-foreground">
             Free, no account needed.{" "}
             <Link
               to="/install"
