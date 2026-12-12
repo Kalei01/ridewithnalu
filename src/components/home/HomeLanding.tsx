@@ -251,7 +251,14 @@ export function HomeLanding({
             fastest way and when to leave.
           </p>
 
-          <div className="mt-6">
+          <p className="mt-5 flex items-center gap-2 text-base font-bold text-primary">
+            <span className="nh-live-dot" aria-hidden="true" />
+            Try it live: where to?
+          </p>
+          <p className="mt-1 text-base leading-6 text-muted-foreground">
+            Pick a place to see drive, TheBus and Skyline side by side.
+          </p>
+          <div className="mt-3">
             <WhereToSearch inputRef={searchRef} />
           </div>
           <nav aria-label="Popular places" className="nh-rail-scroll mt-3">
