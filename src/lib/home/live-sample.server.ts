@@ -1,6 +1,7 @@
 import { KAPOLEI_POINT } from "@/lib/commute-model";
 import { honoluluParts } from "@/lib/commute-formatting";
 import { DOWNTOWN } from "@/components/guides/destinations";
+import { plannerClient } from "@/lib/transit-plan.server";
 import { checkTripNow } from "./home-race.server";
 import { readShared, sharedAnswer, writeShared } from "./shared-cache.server";
 import {
@@ -24,11 +25,15 @@ const MISS_TTL_S = 120;
 export async function buildLiveSample(now: Date = new Date()): Promise<LiveSample | null> {
   const { drive, plan, nowSeconds } = await checkTripNow(SAMPLE_FROM, SAMPLE_TO, now);
   if (plan.failed) return null;
+  // The same expiry the app reads (gtfs_data_expiry): an expired timetable hides the card.
+  const { data: expiry } = await plannerClient().rpc("gtfs_data_expiry");
+  const feedExpired = Number((expiry ?? [])[0]?.days_remaining ?? 0) < 0;
   return composeLiveSample({
     drive,
     options: plan.options,
     skylineUnchecked: plan.unchecked.skyline,
     busUnchecked: plan.unchecked.bus,
+    feedExpired,
     from: SAMPLE_FROM,
     to: SAMPLE_TO,
     nowMs: now.getTime(),

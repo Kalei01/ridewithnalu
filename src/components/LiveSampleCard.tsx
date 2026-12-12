@@ -70,7 +70,7 @@ export function LiveSampleCard({
   if (!shown) {
     // Reserve the card's height while the first answer loads so nothing below it jumps.
     return !ready || isLoading ? (
-      <div aria-hidden="true" className={`nh-card min-h-[24rem] ${className}`} />
+      <div aria-hidden="true" className={`nh-card min-h-[27rem] ${className}`} />
     ) : null;
   }
 
@@ -79,17 +79,17 @@ export function LiveSampleCard({
     <a
       href={tripHref(destination, { ref: refTag, when: "now" })}
       onClick={onOpen}
-      className={`nh-card nh-fade-in block px-4 py-4 transition active:scale-[0.99] ${className}`}
+      className={`nh-card nh-fade-in block min-h-[27rem] px-4 py-4 transition active:scale-[0.99] ${className}`}
       aria-label={`Live example, ${shown.from} to ${shown.to}. Open this trip in Nalu.`}
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground">
           <span className="nh-live-dot" aria-hidden="true" />
-          Right now: Kapolei → Downtown
+          Live answer · Kapolei → Downtown
         </h2>
       </div>
       <p className="mt-0.5 text-xs text-muted-foreground">
-        A live example · {agoText(sampleAgeMinutes(shown, now))}
+        {agoText(sampleAgeMinutes(shown, now))}
       </p>
 
       {confident ? (
@@ -103,8 +103,8 @@ export function LiveSampleCard({
         </p>
       ) : (
         <p className="mt-3 text-base leading-6 text-muted-foreground">
-          {shown.driveSource === "mapbox"
-            ? "Drive time is only a rough estimate right now, so Nalu isn’t making a call."
+          {shown.driveSource === "mapbox" || shown.rows.some((r) => r.empty === "unchecked")
+            ? "Traffic data is thin right now, so Nalu won’t pick."
             : (shown.reason ?? "Too close to call right now.") + " Here is how they compare."}
         </p>
       )}
@@ -121,7 +121,10 @@ export function LiveSampleCard({
               }`}
             >
               <Icon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-              <span className="flex-1 text-base font-bold">{TITLES[row.key]}</span>
+              <span className="flex-1 text-base font-bold">
+                {TITLES[row.key]}
+                {row.withBus ? " + bus" : ""}
+              </span>
               <span className="text-base font-bold tabular-nums">
                 {row.minutes !== null
                   ? formatDriveMinutes(row.minutes)
@@ -137,7 +140,7 @@ export function LiveSampleCard({
         Drive is live road time (parking not included). Skyline and bus follow the timetable.
       </p>
       <p className="mt-2 flex min-h-11 items-center gap-1 text-base font-semibold text-primary">
-        Try your own trip
+        Open this trip in Nalu
         <ChevronRight aria-hidden="true" className="size-4" />
       </p>
     </a>

@@ -12,6 +12,8 @@ import { transitChoices, usesSkyline } from "@/lib/trip-choices";
  */
 export type LiveSampleRow = {
   key: "drive" | "skyline" | "bus";
+  /** Skyline row only: the trip also rides a bus ("Skyline + bus"). */
+  withBus?: boolean;
   /** Minutes from now to arriving (drive: live road time, parking not included); null with no trip. */
   minutes: number | null;
   /** Why there is no number: "none" = no trip right now, "unchecked" = the search failed. */
@@ -63,13 +65,15 @@ export function composeLiveSample(input: {
   options: Option[];
   skylineUnchecked: boolean;
   busUnchecked: boolean;
+  /** The timetable's service dates have run out: nothing from it can be trusted. */
+  feedExpired?: boolean;
   from: { name: string; lat: number; lon: number };
   to: { name: string; lat: number; lon: number };
   nowMs: number;
   nowSeconds: number;
 }): LiveSample | null {
   const { drive, options, nowMs, nowSeconds } = input;
-  if (!drive || drive.trafficBasis !== "live") return null;
+  if (!drive || drive.trafficBasis !== "live" || input.feedExpired) return null;
   const picks = transitChoices(options, null);
   if (!picks.skyline.option && !picks.bus.option) return null;
 
@@ -160,20 +164,29 @@ export function composeLiveSample(input: {
   const source = drive.provider === "mapbox" ? "mapbox" : "tomtom";
   const transitKey = earliest && usesSkyline(earliest) ? "skyline" : "bus";
   // A pick is only offered when the engine made a call AND the drive time is a live TomTom reading.
+  // A search that failed means a way may be missing, so no winner is named.
+  const complete = !input.skylineUnchecked && !input.busUnchecked;
   const pick =
-    source === "tomtom"
+    source === "tomtom" && complete
       ? verdict.decisionState === "drive"
         ? "drive"
         : verdict.decisionState === "transit"
           ? transitKey
           : null
       : null;
-  const reason = source === "tomtom" ? (verdict.reasons[0]?.text ?? null) : null;
+  const reason = source === "tomtom" && complete ? (verdict.reasons[0]?.text ?? null) : null;
 
   const transitRow = (key: "skyline" | "bus", unchecked: boolean): LiveSampleRow => {
     const option = picks[key].option;
     return option
-      ? { key, minutes: minutesUntil(option.arrive_seconds, nowSeconds), empty: null }
+      ? {
+          key,
+          ...(key === "skyline" && option.legs.some((leg) => leg.mode === "bus")
+            ? { withBus: true }
+            : {}),
+          minutes: minutesUntil(option.arrive_seconds, nowSeconds),
+          empty: null,
+        }
       : { key, minutes: null, empty: unchecked ? "unchecked" : "none" };
   };
   return {
@@ -182,7 +195,12 @@ export function composeLiveSample(input: {
     from: input.from.name,
     to: input.to.name,
     rows: [
-      { key: "drive", minutes: drive.trafficMinutes, empty: null },
+      // Door to door, the same number the verdict compares (road time plus any parking/walk-in).
+      {
+        key: "drive",
+        minutes: Math.round(driveEst.doorToDoorMinutes ?? drive.trafficMinutes),
+        empty: null,
+      },
       transitRow("skyline", input.skylineUnchecked),
       transitRow("bus", input.busUnchecked),
     ],

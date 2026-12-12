@@ -275,13 +275,13 @@ export function HomeLanding({
               </a>
             ))}
           </nav>
-          <RiderNote className="mt-4" />
           <LiveSampleCard
             destination={DOWNTOWN}
             refTag="home-sample"
             onOpen={markWelcomeSeen}
             className="mt-4"
           />
+          <RiderNote className="mt-4" />
           <p className="mt-3 text-sm text-muted-foreground">
             Free, no account needed.{" "}
             <Link

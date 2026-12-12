@@ -93,6 +93,31 @@ describe("composeLiveSample", () => {
     expect(none.rows[1]?.empty).toBe("none");
   });
 
+  it("names no winner when a search failed (a way may be missing)", () => {
+    const sample = composeLiveSample({
+      ...base,
+      drive: drive(30),
+      options: [bus],
+      skylineUnchecked: true,
+    })!;
+    expect(sample.pick).toBeNull();
+    expect(sample.reason).toBeNull();
+  });
+
+  it("hides the card when the timetable has expired", () => {
+    expect(composeLiveSample({ ...base, drive: drive(30), feedExpired: true })).toBeNull();
+  });
+
+  it("flags a Skyline trip that includes a bus", () => {
+    const mixed = opt([
+      leg("rail", NOW_S + 600, NOW_S + 3000),
+      leg("bus", NOW_S + 3100, NOW_S + 3600),
+    ]);
+    const sample = composeLiveSample({ ...base, drive: drive(75), options: [mixed, bus] })!;
+    expect(sample.rows[1]?.withBus).toBe(true);
+    expect(sample.rows[2]?.withBus).toBeUndefined();
+  });
+
   it("reports the older of the drive and timetable readings", () => {
     const sample = composeLiveSample({
       ...base,
