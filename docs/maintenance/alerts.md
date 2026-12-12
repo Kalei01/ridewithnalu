@@ -2,6 +2,15 @@
 
 Every Watchman alert and what Alert Triage did about it. Newest first. Repeats within 7 days are not re-investigated.
 
+## 2026-12-12 — Browser error report: React #418 (text mismatch) once on /guides/honolulu-marathon-traffic-2026
+
+- **Alert:** one reported page error, "Minified React error #418" (server HTML text differed from what the browser rendered), on the marathon guide, "once".
+- **Reproduced?** No. 20 fresh loads of the live page (iPhone SE, desktop, French/Paris locale, Tokyo timezone; 5 each) gave 0 page or console errors.
+- **Root cause:** not proven. The route and guide components have no date, locale, random or browser-only text (checked the route file and src/components/guides), so a code mismatch is unlikely. Likely a one-off from the visitor's side (translation or dark-mode extension rewriting text, or an old cached page meeting a newer script). Same pattern as the Dec 7 SEO note on the parking guide. No deploy touched guide code since Dec 7 (only docs commits since).
+- **Class:** 🟢-observation only. No change made.
+- **Action:** recorded. Reopen if it repeats on the same page or from several visitors.
+- **Status:** WATCHING (1 sighting).
+
 ## 2026-12-09 — Health: police reports (HPD) feed failed (both queries timed out)
 
 - **Alert (Watchman 6:14 AM HST):** health "police reports (HPD)" red, 10 s: "query: TimeoutError; plain: TimeoutError". Re-checked 2.5 min later: same. Earlier HPD timeouts (Nov 6, Nov 18, Nov 30, Dec 7) always had the plain feed succeed; today neither did.
