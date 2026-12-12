@@ -8,6 +8,7 @@ Status words: TODO, IN PROGRESS, DONE (date, commit), DECISION (needs the owner)
 
 ## STANDING, every Monday (Josh, Dec 5, 2026): guide-to-app check
 Run the "Weekly guide-to-app check" in `.claude/agents/nalu-seo.md` on every Monday run, including after it starts working. Because this is a standing actionable item, the run gate says RUN on Mondays and the "cooling down" rule does not apply to it. Current experiment: the one-tap destination panel on the parking and hours guides (tags `guide-parking`, `guide-hours`, shipped Dec 5; judge about Dec 19 and Jan 2). Baseline: 1 trip tried from a guide in 118 guide landings.
+Added Dec 12 (NALU MAIN, Josh's "proof at the point of choice"): also report (a) home trips tried before vs after the rider quote + "Try it live" label (shipped Dec 12, ff6b305/324b5b2) and (b) taps on the live sample card, tag `home-sample`, once it ships. Same query, no extra runs; judge Dec 26 and Jan 9.
 
 ## RUN ORDER (Oct 14, 2026; from docs/seo/strategy.md). The Mon/Thu routine works top-down, 1-2 items per run
 Statuses stay on the numbered items below; this list only sets the order.
