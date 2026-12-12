@@ -93,22 +93,30 @@ async function stopPoints(options: Option[]): Promise<Map<string, { lat: number;
   return points;
 }
 
-/** One real check of the race trip: live traffic for the car, one planner search for Skyline and the bus. */
-export async function buildHomeRace(): Promise<HomeRace | null> {
-  const now = new Date();
+/**
+ * One real check of a trip between two points: live traffic for the car and one
+ * planner search for Skyline and the bus, exactly what the trip screen asks for
+ * with "Include driving" and Leave now. Shared by the home race and the live
+ * sample card so neither grows a second planning path.
+ */
+export async function checkTripNow(
+  from: { lat: number; lon: number },
+  to: { name: string; lat: number; lon: number },
+  now: Date,
+) {
   const nowSeconds = honoluluSeconds(now);
   const db = plannerClient();
   const [drive, stationReply, destReply, stationsReply] = await Promise.all([
     freshDrive({
-      fromLat: RACE_FROM.lat,
-      fromLon: RACE_FROM.lon,
-      toLat: RACE_TO.lat,
-      toLon: RACE_TO.lon,
+      fromLat: from.lat,
+      fromLon: from.lon,
+      toLat: to.lat,
+      toLon: to.lon,
     }).catch(() => null),
-    db.rpc("nearest_stop", { p_lat: RACE_FROM.lat, p_lon: RACE_FROM.lon, p_rail_only: true }),
+    db.rpc("nearest_stop", { p_lat: from.lat, p_lon: from.lon, p_rail_only: true }),
     db.rpc("directional_dest_stop", {
-      p_lat: RACE_TO.lat,
-      p_lon: RACE_TO.lon,
+      p_lat: to.lat,
+      p_lon: to.lon,
       p_toward_rail: false,
     }),
     db.rpc("rail_stations"),
@@ -120,24 +128,23 @@ export async function buildHomeRace(): Promise<HomeRace | null> {
     allowDrive: true,
     homeStopId: station?.stop_id ?? "",
     homeStopName: station?.stop_name ?? "",
-    homeLat: RACE_FROM.lat,
-    homeLon: RACE_FROM.lon,
-    destinationName: RACE_TO.name,
-    destinationAddress: RACE_TO.name,
-    destLat: RACE_TO.lat,
-    destLon: RACE_TO.lon,
+    homeLat: from.lat,
+    homeLon: from.lon,
+    destinationName: to.name,
+    destinationAddress: to.name,
+    destLat: to.lat,
+    destLon: to.lon,
     destStopId: destStop?.stop_id ?? "",
     destStopName: destStop?.stop_name ?? "",
     destStopWalkM: Number(destStop?.distance_m ?? 0),
   };
   const tripDirection = resolveTripDirection({
-    origin: { lat: RACE_FROM.lat, lon: RACE_FROM.lon },
-    destination: { lat: RACE_TO.lat, lon: RACE_TO.lon },
+    origin: { lat: from.lat, lon: from.lon },
+    destination: { lat: to.lat, lon: to.lon },
     savedHome: null,
     manualInbound: null,
   });
   const afterSeconds = Math.floor(nowSeconds / 60) * 60;
-  // Exactly what the trip screen asks for this trip with "Include driving" and Leave now.
   const plan = await planTripOnServer({
     arrivalStationId: setup.homeStopId,
     arriveByTarget: null,
@@ -151,6 +158,13 @@ export async function buildHomeRace(): Promise<HomeRace | null> {
     setup,
     tripDirection,
   });
+  return { drive, plan, nowSeconds };
+}
+
+/** One real check of the race trip: live traffic for the car, one planner search for Skyline and the bus. */
+export async function buildHomeRace(): Promise<HomeRace | null> {
+  const now = new Date();
+  const { drive, plan, nowSeconds } = await checkTripNow(RACE_FROM, RACE_TO, now);
 
   const entrants: HomeRaceEntrant[] = [];
   if (drive && drive.trafficBasis === "live")

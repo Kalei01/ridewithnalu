@@ -6,6 +6,10 @@ Last updated: 2026-10-22 (Browse sheet phase 3 preview). Keep ≤ 60 lines; see 
 - Station names: being built by "NALU — Skyline station names in app (Sonnet)" (English name, Hawaiian name smaller and muted underneath). Review it live on your next run if shipped.
 - "Tell Nalu something" form polish: done Oct 11 (visible off checkbox, "Your note" label).
 
+## Live sample card (Dec 12, Sonnet build for MAIN, local commit, not pushed)
+- "Right now: Kapolei → Downtown" card on the home page under the RiderNote (`LiveSampleCard`, ref tag `home-sample`, link = tripHref(DOWNTOWN, when=now)). Server: `src/lib/home/live-sample.ts` (pure: composes the real estimate builders + `createNaluVerdict`, same as index.tsx), `live-sample.server.ts` (15-min shared cache via shared-cache.server, 5 AM–9 PM HST only, null when a reading is >15 min old, failure = no card, 2-min miss lock), route `/api/public/home-sample`. `checkTripNow()` was extracted from home-race.server.ts (race unchanged in behavior) so the race and the card share one planning path.
+- Mapbox drive fallback = times shown, no pick, plain "rough estimate" line. Needs live drive + at least one transit trip, else hidden. Skyline/bus rows use the planner's best trips; transit side of the verdict is `options[0]` as on the trip screen. Not checked live (local dev has no provider keys); screenshots 390×844 with a mocked answer, light=dark. Reviewers still needed: transit-accuracy, mobile-design.
+
 ## Browse sheet PHASE 3 (Oct 22, local commit, not pushed): see backlog.md Browse Phase 3 line. New: RightNow.tsx, OnTheRoad.tsx, MapControls.tsx, browse-demo.ts (dev ?demo=), browse-flag.ts; lib browse-right-now.ts / browse-corridors.ts (+tests). Old Browse untouched.
 - Browse sheet round 5 (Oct 23, local commit): place chips at peek, Home button (-> /welcome) in brand pill, tap a traffic segment -> Traffic card, distinct incident icons (crash red, police amber, closure orange, roadwork yellow) + Layers legend. Dev demo `?demo=incident-kinds`.
 

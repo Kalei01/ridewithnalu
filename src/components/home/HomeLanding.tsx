@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { RiderNote } from "@/components/RiderNote";
+import { LiveSampleCard } from "@/components/LiveSampleCard";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   BellRing,
@@ -275,6 +276,12 @@ export function HomeLanding({
             ))}
           </nav>
           <RiderNote className="mt-4" />
+          <LiveSampleCard
+            destination={DOWNTOWN}
+            refTag="home-sample"
+            onOpen={markWelcomeSeen}
+            className="mt-4"
+          />
           <p className="mt-3 text-sm text-muted-foreground">
             Free, no account needed.{" "}
             <Link
