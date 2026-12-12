@@ -26,8 +26,10 @@ export async function buildLiveSample(now: Date = new Date()): Promise<LiveSampl
   const { drive, plan, nowSeconds } = await checkTripNow(SAMPLE_FROM, SAMPLE_TO, now);
   if (plan.failed) return null;
   // The same expiry the app reads (gtfs_data_expiry): an expired timetable hides the card.
-  const { data: expiry } = await plannerClient().rpc("gtfs_data_expiry");
-  const feedExpired = Number((expiry ?? [])[0]?.days_remaining ?? 0) < 0;
+  // If the expiry can't be read, treat it as expired: never vouch for a timetable we can't date.
+  const { data: expiry, error: expiryError } = await plannerClient().rpc("gtfs_data_expiry");
+  const daysRemaining = Number((expiry ?? [])[0]?.days_remaining);
+  const feedExpired = Boolean(expiryError) || !Number.isFinite(daysRemaining) || daysRemaining < 0;
   return composeLiveSample({
     drive,
     options: plan.options,
