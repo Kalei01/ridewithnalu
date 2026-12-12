@@ -77,7 +77,7 @@ export function dedupeRoadVariants(text: string): string {
     const key = plainRoadKey(part);
     const at = kept.findIndex((k) => plainRoadKey(k) === key);
     if (at === -1) kept.push(part);
-    else if (/[^\x00-\x7f]/.test(part) && !/[^\x00-\x7f]/.test(kept[at]!)) kept[at] = part;
+    else if (/[\u0080-\uffff]/.test(part) && !/[\u0080-\uffff]/.test(kept[at]!)) kept[at] = part;
   }
   return kept.join("; ");
 }

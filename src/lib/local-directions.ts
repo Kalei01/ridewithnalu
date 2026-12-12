@@ -89,7 +89,7 @@ export function tidyVariantSlashes(text: string): string {
         const a = leftWords.slice(-k).join(" ");
         const b = rightWords.slice(0, k).join(" ");
         if (plainRoadKey(a) !== plainRoadKey(b)) continue;
-        const keep = /[^\x00-\x7f]/.test(b) && !/[^\x00-\x7f]/.test(a) ? b : a;
+        const keep = /[\u0080-\uffff]/.test(b) && !/[\u0080-\uffff]/.test(a) ? b : a;
         const lead = leftWords.slice(0, -k).join(" ");
         const tail = rightWords.slice(k).join(" ");
         return [lead, keep, tail].filter(Boolean).join(" ");

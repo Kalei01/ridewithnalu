@@ -1,6 +1,6 @@
 # Nalu — main passdown (everyone)
 
-Read first, every session. Rules for keeping it current and small: `docs/passdown/README.md`. Each scheduled agent also has its own file in this folder. Last updated: 2026-10-24 (lead handover to MAIN (5) for cost; reduced routine schedule — see lead.md "Cost rules").
+Read first, every session. Rules for keeping it current and small: `docs/passdown/README.md`. Each scheduled agent also has its own file in this folder. Last updated: 2026-12-12 (CI lint + lockfile mirror fix).
 
 ## Owner and ground rules
 - Josh, not a developer: plain English, real evidence only, never invent numbers.
@@ -36,7 +36,7 @@ Read first, every session. Rules for keeping it current and small: `docs/passdow
 ## Agents and sessions
 - Routines (CLAUDE.md): Daily Watchman + Triage (weekdays 6:13 AM HST), SEO Discovery (Mon/Thu), Premium UX Review (Wed), Weekly Review (Sun), monthly AI-visibility reminder for Josh.
 - "NALU — Ask Nalu (Haiku, questions only)": Josh's cheap Q&A session; read-only. It answers from this file and the docs below.
-- Main session: **NALU — MAIN COMMAND (4)** (session_01RaHbdcHV5NWx2c4yog64Z9; Opus; since Oct 15, replacing (3) session_01JUpKU1VHoS7rkFjoAghuEG). Decisions, leading the agents, hand-offs; memory in `lead.md` + `lead-memory.md`; agent reports in `inbox.md`.
+- Main session: **NALU — MAIN COMMAND (5)** (session_01UMtVvcTCVWeiZH6Aye65C3; since Oct 24, replacing (4) session_01RaHbdcHV5NWx2c4yog64Z9). Decisions, leading the agents, hand-offs; memory in `lead.md` + `lead-memory.md`; agent reports in `inbox.md`.
 
 ## Where things are recorded
 Alerts `docs/maintenance/alerts.md` · autonomous fixes `docs/maintenance/autofix-log.md` · weekly reports `docs/reviews/` · UX backlog `docs/experience/backlog.md` · SEO backlog/log `docs/seo/` · proposals `docs/product/proposals.md` · service limits `docs/maintenance/service-limits.md` · cities `docs/cities/`.
