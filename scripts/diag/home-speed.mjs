@@ -1,7 +1,7 @@
 // Home page speed at iPhone size: LCP, CLS and script weight, median of N cold loads.
 // Run: node scripts/diag/home-speed.mjs [url] [runs]
 //   e.g. node scripts/diag/home-speed.mjs https://ridenalu.com/ 5
-//        node scripts/diag/home-speed.mjs https://ridenalu.com/home-preview 5
+//        node scripts/diag/home-speed.mjs https://ridenalu.com/welcome 5
 // Network is throttled to a "fast 4G" phone (≈9 Mbps down, 150 ms RTT, 4× CPU slowdown).
 import { chromium } from "/opt/node22/lib/node_modules/playwright/index.mjs";
 

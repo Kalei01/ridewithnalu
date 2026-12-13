@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BrowsePreviewRouteImport } from './routes/browse-preview'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
-import { Route as HomePreviewRouteImport } from './routes/home-preview'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as OahuCommuteRouteImport } from './routes/oahu-commute'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -20,7 +19,6 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RoadworkRouteImport } from './routes/roadwork'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
-import { Route as WelcomeClassicRouteImport } from './routes/welcome-classic'
 import { Route as GuidesIndexRouteImport } from './routes/guides/index'
 import { Route as GuidesAboutNaluRouteImport } from './routes/guides/about-nalu'
 import { Route as GuidesEwaBeachToDowntownRouteImport } from './routes/guides/ewa-beach-to-downtown'
@@ -61,11 +59,6 @@ const DisclaimerRoute = DisclaimerRouteImport.update({
   path: '/disclaimer',
   getParentRoute: () => rootRouteImport,
 } as any)
-const HomePreviewRoute = HomePreviewRouteImport.update({
-  id: '/home-preview',
-  path: '/home-preview',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const InstallRoute = InstallRouteImport.update({
   id: '/install',
   path: '/install',
@@ -99,11 +92,6 @@ const TermsRoute = TermsRouteImport.update({
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WelcomeClassicRoute = WelcomeClassicRouteImport.update({
-  id: '/welcome-classic',
-  path: '/welcome-classic',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuidesIndexRoute = GuidesIndexRouteImport.update({
@@ -237,7 +225,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/browse-preview': typeof BrowsePreviewRoute
   '/disclaimer': typeof DisclaimerRoute
-  '/home-preview': typeof HomePreviewRoute
   '/install': typeof InstallRoute
   '/oahu-commute': typeof OahuCommuteRoute
   '/privacy': typeof PrivacyRoute
@@ -245,7 +232,6 @@ export interface FileRoutesByFullPath {
   '/roadwork': typeof RoadworkRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
-  '/welcome-classic': typeof WelcomeClassicRoute
   '/guides/about-nalu': typeof GuidesAboutNaluRoute
   '/guides/ewa-beach-to-downtown': typeof GuidesEwaBeachToDowntownRoute
   '/guides/honolulu-airport-without-driving': typeof GuidesHonoluluAirportWithoutDrivingRoute
@@ -275,7 +261,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/browse-preview': typeof BrowsePreviewRoute
   '/disclaimer': typeof DisclaimerRoute
-  '/home-preview': typeof HomePreviewRoute
   '/install': typeof InstallRoute
   '/oahu-commute': typeof OahuCommuteRoute
   '/privacy': typeof PrivacyRoute
@@ -283,7 +268,6 @@ export interface FileRoutesByTo {
   '/roadwork': typeof RoadworkRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
-  '/welcome-classic': typeof WelcomeClassicRoute
   '/guides/about-nalu': typeof GuidesAboutNaluRoute
   '/guides/ewa-beach-to-downtown': typeof GuidesEwaBeachToDowntownRoute
   '/guides/honolulu-airport-without-driving': typeof GuidesHonoluluAirportWithoutDrivingRoute
@@ -314,7 +298,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/browse-preview': typeof BrowsePreviewRoute
   '/disclaimer': typeof DisclaimerRoute
-  '/home-preview': typeof HomePreviewRoute
   '/install': typeof InstallRoute
   '/oahu-commute': typeof OahuCommuteRoute
   '/privacy': typeof PrivacyRoute
@@ -322,7 +305,6 @@ export interface FileRoutesById {
   '/roadwork': typeof RoadworkRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
-  '/welcome-classic': typeof WelcomeClassicRoute
   '/guides/about-nalu': typeof GuidesAboutNaluRoute
   '/guides/ewa-beach-to-downtown': typeof GuidesEwaBeachToDowntownRoute
   '/guides/honolulu-airport-without-driving': typeof GuidesHonoluluAirportWithoutDrivingRoute
@@ -354,7 +336,6 @@ export interface FileRouteTypes {
     | '/'
     | '/browse-preview'
     | '/disclaimer'
-    | '/home-preview'
     | '/install'
     | '/oahu-commute'
     | '/privacy'
@@ -362,7 +343,6 @@ export interface FileRouteTypes {
     | '/roadwork'
     | '/terms'
     | '/welcome'
-    | '/welcome-classic'
     | '/guides/about-nalu'
     | '/guides/ewa-beach-to-downtown'
     | '/guides/honolulu-airport-without-driving'
@@ -392,7 +372,6 @@ export interface FileRouteTypes {
     | '/'
     | '/browse-preview'
     | '/disclaimer'
-    | '/home-preview'
     | '/install'
     | '/oahu-commute'
     | '/privacy'
@@ -400,7 +379,6 @@ export interface FileRouteTypes {
     | '/roadwork'
     | '/terms'
     | '/welcome'
-    | '/welcome-classic'
     | '/guides/about-nalu'
     | '/guides/ewa-beach-to-downtown'
     | '/guides/honolulu-airport-without-driving'
@@ -430,7 +408,6 @@ export interface FileRouteTypes {
     | '/'
     | '/browse-preview'
     | '/disclaimer'
-    | '/home-preview'
     | '/install'
     | '/oahu-commute'
     | '/privacy'
@@ -438,7 +415,6 @@ export interface FileRouteTypes {
     | '/roadwork'
     | '/terms'
     | '/welcome'
-    | '/welcome-classic'
     | '/guides/about-nalu'
     | '/guides/ewa-beach-to-downtown'
     | '/guides/honolulu-airport-without-driving'
@@ -469,7 +445,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BrowsePreviewRoute: typeof BrowsePreviewRoute
   DisclaimerRoute: typeof DisclaimerRoute
-  HomePreviewRoute: typeof HomePreviewRoute
   InstallRoute: typeof InstallRoute
   OahuCommuteRoute: typeof OahuCommuteRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -477,7 +452,6 @@ export interface RootRouteChildren {
   RoadworkRoute: typeof RoadworkRoute
   TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
-  WelcomeClassicRoute: typeof WelcomeClassicRoute
   GuidesAboutNaluRoute: typeof GuidesAboutNaluRoute
   GuidesEwaBeachToDowntownRoute: typeof GuidesEwaBeachToDowntownRoute
   GuidesHonoluluAirportWithoutDrivingRoute: typeof GuidesHonoluluAirportWithoutDrivingRoute
@@ -527,13 +501,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DisclaimerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/home-preview': {
-      id: '/home-preview'
-      path: '/home-preview'
-      fullPath: '/home-preview'
-      preLoaderRoute: typeof HomePreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/install': {
       id: '/install'
       path: '/install'
@@ -581,13 +548,6 @@ declare module '@tanstack/react-router' {
       path: '/welcome'
       fullPath: '/welcome'
       preLoaderRoute: typeof WelcomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/welcome-classic': {
-      id: '/welcome-classic'
-      path: '/welcome-classic'
-      fullPath: '/welcome-classic'
-      preLoaderRoute: typeof WelcomeClassicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guides/': {
@@ -765,7 +725,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BrowsePreviewRoute: BrowsePreviewRoute,
   DisclaimerRoute: DisclaimerRoute,
-  HomePreviewRoute: HomePreviewRoute,
   InstallRoute: InstallRoute,
   OahuCommuteRoute: OahuCommuteRoute,
   PrivacyRoute: PrivacyRoute,
@@ -773,7 +732,6 @@ const rootRouteChildren: RootRouteChildren = {
   RoadworkRoute: RoadworkRoute,
   TermsRoute: TermsRoute,
   WelcomeRoute: WelcomeRoute,
-  WelcomeClassicRoute: WelcomeClassicRoute,
   GuidesAboutNaluRoute: GuidesAboutNaluRoute,
   GuidesEwaBeachToDowntownRoute: GuidesEwaBeachToDowntownRoute,
   GuidesHonoluluAirportWithoutDrivingRoute:

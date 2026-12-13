@@ -30,7 +30,7 @@ Last updated: 2026-12-13 (weekly review cleanup; trimmed from 83 lines — finis
 - Phases 1–3 + rounds 5–6 built (PEEK/HALF/FULL sheet, layers, traffic/incident pins, station card, drive times on place chips). Real Browse on "/" untouched; waiting on Josh's "switch it" (see main.md). Code: `src/components/commute/browse/`.
 
 ## Home / Browse / Commute redesigns — LIVE since Oct 14 (8e78842, 31648e8). Guides redesign complete Oct 15.
-- Overdue removal (53 days): `/welcome-classic` (`src/routes/welcome-classic.tsx`), `/home-preview`, `src/components/welcome/*` (WelcomeLanding, WelcomeScene, M2 css), their PUBLIC_PAGES / `public-paths.test.ts` entries, `routeTree.gen.ts` (regenerate), two `scripts/diag` defaults. Confirm `/welcome` shares no component first.
+- Overdue removal DONE Dec 13 (cloudflare): `/welcome-classic`, `/home-preview`, `src/components/welcome/*`, their PUBLIC_PAGES / `public-paths.test.ts` entries, routeTree regenerated, `scripts/diag` defaults now `/welcome`. `/welcome` and "/" use only `components/home/*`.
 - Known, not ours: "ala moana" search ranks shops above the mall (shared geocoder). Re-run `scripts/home/bake-island.mts` when TheBus changes Skyline run times (new feed ends 2027-03-06).
 
 ## Don't touch

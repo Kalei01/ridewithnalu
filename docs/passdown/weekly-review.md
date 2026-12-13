@@ -11,7 +11,7 @@ Last updated: 2026-12-13 (weekly review). Keep ≤ 60 lines; see README.md. Gate
 
 ## Follow-ups for next Sunday
 - Before Dec 24: Skyline hours text/holidays (nalu-ai.server.ts:613; SkylineNowCard "every day"). Funnel rate limit; quote-consent rule in nalu-lead.md. HDOT "on your route" matching.
-- Standing P2 each week until done: overdue removals `/welcome-classic` + `/home-preview` + `components/welcome/*` (53 days late); prune `docs/experience` (23 MB); `main` triggers in quality.yml/nalu-ci.yml; index.tsx 5,030 lines (split stalled).
+- Standing P2 each week until done: prune `docs/experience` (23 MB); index.tsx 5,030 lines (split stalled).
 - Check Dec 14 / Dec 21 Monday SEO guide→app read: this week 102 guide landings → 5 `guide-hours` app landings, 6 trips total. Confirm this Sunday's timetable import (import_log id 16) ran; valid to 2027-03-06.
 - First-Sunday monthly slice due Jan 3 (steward full, transit-accuracy, security-keys, product ideas).
 

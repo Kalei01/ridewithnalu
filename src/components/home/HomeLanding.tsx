@@ -169,7 +169,7 @@ function HowItWorks() {
 }
 
 /**
- * Nalu's new public home page (preview at /home-preview until Josh approves
+ * Nalu's new public home page (now live at "/"
  * it for "/"). The app first: a big "Where to?" box and one-tap places, then
  * what's happening on Oʻahu right now, the live island and the race demo.
  * Everything a search engine needs (the h1, FAQ text, guide links) is

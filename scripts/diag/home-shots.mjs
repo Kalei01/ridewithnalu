@@ -4,7 +4,7 @@
 import { chromium } from "/opt/node22/lib/node_modules/playwright/index.mjs";
 import { mkdirSync } from "node:fs";
 
-const [url = "http://127.0.0.1:5173/home-preview", out = "docs/experience/home-redesign"] =
+const [url = "http://127.0.0.1:5173/welcome", out = "docs/experience/home-redesign"] =
   process.argv.slice(2);
 const race = process.argv.includes("--race");
 mkdirSync(out, { recursive: true });
