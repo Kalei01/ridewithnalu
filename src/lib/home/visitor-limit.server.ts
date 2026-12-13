@@ -8,7 +8,7 @@ export function visitorLimit(max: number, windowMs = 60_000) {
   const allow = createRateLimiter(max, windowMs);
   return (request: Request): boolean => {
     const ip =
-      request.headers.get("cf-connecting-ip") ??
+      request.headers.get("cf-connecting-ip")?.trim() ||
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
     // No address to tell visitors apart (local dev, odd proxies): one shared bucket would lock
     // everyone out together, so these requests are not limited.
