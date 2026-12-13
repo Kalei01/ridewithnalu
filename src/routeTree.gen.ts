@@ -33,10 +33,10 @@ import { Route as GuidesNaluVsGoogleMapsRouteImport } from './routes/guides/nalu
 import { Route as GuidesSkylineParkAndRideRouteImport } from './routes/guides/skyline-park-and-ride'
 import { Route as GuidesSkylineRailGuideRouteImport } from './routes/guides/skyline-rail-guide'
 import { Route as GuidesUhManoaWithoutParkingRouteImport } from './routes/guides/uh-manoa-without-parking'
+import { Route as ApiPublicCommuteNowRouteImport } from './routes/api/public/commute-now'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicHomeLiveRouteImport } from './routes/api/public/home-live'
 import { Route as ApiPublicHomeRaceRouteImport } from './routes/api/public/home-race'
-import { Route as ApiPublicHomeSampleRouteImport } from './routes/api/public/home-sample'
 import { Route as ApiPublicHomeUsageRouteImport } from './routes/api/public/home-usage'
 import { Route as ApiPublicImportGtfsRouteImport } from './routes/api/public/import-gtfs'
 import { Route as ApiPublicLeaveAlertsRouteImport } from './routes/api/public/leave-alerts'
@@ -172,6 +172,11 @@ const GuidesUhManoaWithoutParkingRoute =
     path: '/guides/uh-manoa-without-parking',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCommuteNowRoute = ApiPublicCommuteNowRouteImport.update({
+  id: '/api/public/commute-now',
+  path: '/api/public/commute-now',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
   id: '/api/public/health',
   path: '/api/public/health',
@@ -185,11 +190,6 @@ const ApiPublicHomeLiveRoute = ApiPublicHomeLiveRouteImport.update({
 const ApiPublicHomeRaceRoute = ApiPublicHomeRaceRouteImport.update({
   id: '/api/public/home-race',
   path: '/api/public/home-race',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicHomeSampleRoute = ApiPublicHomeSampleRouteImport.update({
-  id: '/api/public/home-sample',
-  path: '/api/public/home-sample',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicHomeUsageRoute = ApiPublicHomeUsageRouteImport.update({
@@ -258,10 +258,10 @@ export interface FileRoutesByFullPath {
   '/guides/skyline-rail-guide': typeof GuidesSkylineRailGuideRoute
   '/guides/uh-manoa-without-parking': typeof GuidesUhManoaWithoutParkingRoute
   '/guides/': typeof GuidesIndexRoute
+  '/api/public/commute-now': typeof ApiPublicCommuteNowRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/home-live': typeof ApiPublicHomeLiveRoute
   '/api/public/home-race': typeof ApiPublicHomeRaceRoute
-  '/api/public/home-sample': typeof ApiPublicHomeSampleRoute
   '/api/public/home-usage': typeof ApiPublicHomeUsageRoute
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
@@ -296,10 +296,10 @@ export interface FileRoutesByTo {
   '/guides/skyline-rail-guide': typeof GuidesSkylineRailGuideRoute
   '/guides/uh-manoa-without-parking': typeof GuidesUhManoaWithoutParkingRoute
   '/guides': typeof GuidesIndexRoute
+  '/api/public/commute-now': typeof ApiPublicCommuteNowRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/home-live': typeof ApiPublicHomeLiveRoute
   '/api/public/home-race': typeof ApiPublicHomeRaceRoute
-  '/api/public/home-sample': typeof ApiPublicHomeSampleRoute
   '/api/public/home-usage': typeof ApiPublicHomeUsageRoute
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
@@ -335,10 +335,10 @@ export interface FileRoutesById {
   '/guides/skyline-rail-guide': typeof GuidesSkylineRailGuideRoute
   '/guides/uh-manoa-without-parking': typeof GuidesUhManoaWithoutParkingRoute
   '/guides/': typeof GuidesIndexRoute
+  '/api/public/commute-now': typeof ApiPublicCommuteNowRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/home-live': typeof ApiPublicHomeLiveRoute
   '/api/public/home-race': typeof ApiPublicHomeRaceRoute
-  '/api/public/home-sample': typeof ApiPublicHomeSampleRoute
   '/api/public/home-usage': typeof ApiPublicHomeUsageRoute
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
@@ -375,10 +375,10 @@ export interface FileRouteTypes {
     | '/guides/skyline-rail-guide'
     | '/guides/uh-manoa-without-parking'
     | '/guides/'
+    | '/api/public/commute-now'
     | '/api/public/health'
     | '/api/public/home-live'
     | '/api/public/home-race'
-    | '/api/public/home-sample'
     | '/api/public/home-usage'
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
@@ -413,10 +413,10 @@ export interface FileRouteTypes {
     | '/guides/skyline-rail-guide'
     | '/guides/uh-manoa-without-parking'
     | '/guides'
+    | '/api/public/commute-now'
     | '/api/public/health'
     | '/api/public/home-live'
     | '/api/public/home-race'
-    | '/api/public/home-sample'
     | '/api/public/home-usage'
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
@@ -451,10 +451,10 @@ export interface FileRouteTypes {
     | '/guides/skyline-rail-guide'
     | '/guides/uh-manoa-without-parking'
     | '/guides/'
+    | '/api/public/commute-now'
     | '/api/public/health'
     | '/api/public/home-live'
     | '/api/public/home-race'
-    | '/api/public/home-sample'
     | '/api/public/home-usage'
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
@@ -490,10 +490,10 @@ export interface RootRouteChildren {
   GuidesSkylineRailGuideRoute: typeof GuidesSkylineRailGuideRoute
   GuidesUhManoaWithoutParkingRoute: typeof GuidesUhManoaWithoutParkingRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
+  ApiPublicCommuteNowRoute: typeof ApiPublicCommuteNowRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicHomeLiveRoute: typeof ApiPublicHomeLiveRoute
   ApiPublicHomeRaceRoute: typeof ApiPublicHomeRaceRoute
-  ApiPublicHomeSampleRoute: typeof ApiPublicHomeSampleRoute
   ApiPublicHomeUsageRoute: typeof ApiPublicHomeUsageRoute
   ApiPublicImportGtfsRoute: typeof ApiPublicImportGtfsRoute
   ApiPublicLeaveAlertsRoute: typeof ApiPublicLeaveAlertsRoute
@@ -674,6 +674,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesUhManoaWithoutParkingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/commute-now': {
+      id: '/api/public/commute-now'
+      path: '/api/public/commute-now'
+      fullPath: '/api/public/commute-now'
+      preLoaderRoute: typeof ApiPublicCommuteNowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/health': {
       id: '/api/public/health'
       path: '/api/public/health'
@@ -693,13 +700,6 @@ declare module '@tanstack/react-router' {
       path: '/api/public/home-race'
       fullPath: '/api/public/home-race'
       preLoaderRoute: typeof ApiPublicHomeRaceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/home-sample': {
-      id: '/api/public/home-sample'
-      path: '/api/public/home-sample'
-      fullPath: '/api/public/home-sample'
-      preLoaderRoute: typeof ApiPublicHomeSampleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/home-usage': {
@@ -788,10 +788,10 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesSkylineRailGuideRoute: GuidesSkylineRailGuideRoute,
   GuidesUhManoaWithoutParkingRoute: GuidesUhManoaWithoutParkingRoute,
   GuidesIndexRoute: GuidesIndexRoute,
+  ApiPublicCommuteNowRoute: ApiPublicCommuteNowRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicHomeLiveRoute: ApiPublicHomeLiveRoute,
   ApiPublicHomeRaceRoute: ApiPublicHomeRaceRoute,
-  ApiPublicHomeSampleRoute: ApiPublicHomeSampleRoute,
   ApiPublicHomeUsageRoute: ApiPublicHomeUsageRoute,
   ApiPublicImportGtfsRoute: ApiPublicImportGtfsRoute,
   ApiPublicLeaveAlertsRoute: ApiPublicLeaveAlertsRoute,

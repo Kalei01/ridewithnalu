@@ -9,7 +9,7 @@ type Entry<T> = { at: number; value: T };
 
 const memory = new Map<string, Entry<unknown>>();
 const inflight = new Map<string, Promise<unknown>>();
-const MAX_ENTRIES = 32;
+const MAX_ENTRIES = 96;
 
 function edgeCache(): Cache | null {
   const store = (globalThis as { caches?: { default?: Cache } }).caches;

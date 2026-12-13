@@ -7,8 +7,7 @@ import {
   type SkylineMapPin,
 } from "@/components/guides/SkylineMap";
 import { GUIDES } from "@/components/guides/guides";
-import { LiveSampleCard } from "@/components/LiveSampleCard";
-import { DOWNTOWN } from "@/components/guides/destinations";
+import { CommutePicker } from "@/components/CommutePicker";
 import { TripCheckPanel } from "@/components/guides/TripCheckPanel";
 import { guideHead, type GuideFaq } from "@/components/guides/guide-head";
 import { B, Ext, GuideLayout } from "@/components/guides/GuideLayout";
@@ -171,11 +170,9 @@ function SkylineParkAndRidePage() {
       }
     >
       <div className="nh sg grid grid-cols-[minmax(0,1fr)] gap-10">
-        <LiveSampleCard
-          destination={DOWNTOWN}
-          refTag="guide-parking-live"
-          heading="Right now: Kapolei → Downtown"
-          intro="A real answer Nalu gave a few minutes ago."
+        <CommutePicker
+          refTag="picker-guide-parking"
+          suggestedDestination="downtown"
           parkRideNote="The Skyline row includes driving to a station (parking time not included)."
         />
 

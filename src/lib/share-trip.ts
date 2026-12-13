@@ -60,6 +60,21 @@ export function parseSharedDestination(search: string): SharedDestination | null
   return { lat, lon, name };
 }
 
+/**
+ * A start point on a link (`from=lat,lon&fromname=…`), used by the home and guide picker so the
+ * trip opens from the spot the visitor chose. Same checks as the destination; null if absent.
+ */
+export function parseSharedStart(search: string): SharedDestination | null {
+  const params = new URLSearchParams(search);
+  const match = params.get("from")?.match(/^(-?\d{1,3}\.\d{1,6}),(-?\d{1,3}\.\d{1,6})$/);
+  if (!match) return null;
+  const lat = Number(match[1]);
+  const lon = Number(match[2]);
+  if (lat < OAHU.south || lat > OAHU.north || lon < OAHU.west || lon > OAHU.east) return null;
+  const name = (params.get("fromname") ?? "").replace(/[<>]/g, "").trim().slice(0, 80) || "Start";
+  return { lat, lon, name };
+}
+
 export type SharedTiming = { mode: "leave-now" } | { mode: "arrive-by"; time: string };
 
 /** Optional timing on a guide link: `when=now`, or `when=arrive&time=HH:MM`. Anything else is ignored. */

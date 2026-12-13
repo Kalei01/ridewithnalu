@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { RiderNote } from "@/components/RiderNote";
-import { LiveSampleCard } from "@/components/LiveSampleCard";
+import { CommutePicker } from "@/components/CommutePicker";
 import { UsageCount } from "@/components/UsageCount";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
@@ -276,12 +276,7 @@ export function HomeLanding({
               </a>
             ))}
           </nav>
-          <LiveSampleCard
-            destination={DOWNTOWN}
-            refTag="home-sample"
-            onOpen={markWelcomeSeen}
-            className="mt-4"
-          />
+          <CommutePicker refTag="picker-home" onOpen={markWelcomeSeen} className="mt-4" />
           <UsageCount className="mt-3" />
           <RiderNote className="mt-4" />
           <p className="mt-3 text-sm text-muted-foreground">

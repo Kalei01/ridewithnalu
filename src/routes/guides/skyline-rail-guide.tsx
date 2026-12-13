@@ -6,8 +6,7 @@ import {
   type SkylineMapPin,
 } from "@/components/guides/SkylineMap";
 import { GUIDES } from "@/components/guides/guides";
-import { LiveSampleCard } from "@/components/LiveSampleCard";
-import { DOWNTOWN } from "@/components/guides/destinations";
+import { CommutePicker } from "@/components/CommutePicker";
 import { SkylineNowCard } from "@/components/guides/SkylineNowCard";
 import { TripCheckPanel } from "@/components/guides/TripCheckPanel";
 import { guideHead, type GuideFaq } from "@/components/guides/guide-head";
@@ -277,12 +276,7 @@ function SkylineGuidePage() {
           </ul>
         </section>
 
-        <LiveSampleCard
-          destination={DOWNTOWN}
-          refTag="guide-hours-live"
-          heading="Right now: Kapolei → Downtown"
-          intro="A real answer Nalu gave a few minutes ago."
-        />
+        <CommutePicker refTag="picker-guide-hours" suggestedDestination="downtown" />
 
         <TripCheckPanel heading="Will Skyline get you there on time?" refTag="guide-hours">
           Pick where you are going. Nalu compares Skyline, TheBus and driving for your trip right

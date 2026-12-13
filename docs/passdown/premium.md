@@ -5,6 +5,13 @@ Last updated: 2026-12-13 (weekly review cleanup; trimmed from 83 lines — finis
 - Backlog: `docs/experience/backlog.md`; seasons: `docs/experience/seasonal.md`; direction: `docs/product/direction.md`.
 - The Premium UX routine is PAUSED (cost, Oct 24). Builds run as sessions for NALU MAIN.
 
+## Two-tap commute picker (Dec 13, built for MAIN, committed locally, NOT pushed or live)
+- `CommutePicker` ("Your commute, right now") replaces the Kapolei→Downtown LiveSampleCard on home (`picker-home`) and both Skyline guides (`picker-guide-hours`, `picker-guide-parking`; Downtown chip suggested). LiveSampleCard and /api/public/home-sample removed; `liveSample()` kept (it serves the Kapolei→Downtown pair).
+- Lists + sources: `src/lib/home/commute-picker.ts` (7 areas: Nalu's Kapolei point + GTFS stops 4202, 4420, 4418, 10053, 4523, 2288; 5 destinations = destinations.ts constants). Endpoint `/api/public/commute-now?from&to` (`commute-now.server.ts`, 400 on unknown ids, 15-min pair cache, 120-s miss cache, 5 AM–9 PM HST).
+- Links now accept `from=lat,lon&fromname=` (`parseSharedStart`, handled in index.tsx link effect) so the trip opens from the picked start with no location. "Use my location" sends no start.
+- No Save button in the picker: every area is a generic spot. The app's own KeepCommuteCard still offers a named start as Home after the answer (existing reviewer note).
+- Funnel: counted only through the ref tags on Open in Nalu (trip_tried/answer_shown); chip taps themselves are not counted (no new step).
+
 ## Conversion push (Dec 12–13, Sonnet builds for MAIN) — LIVE (build 8b3e563)
 - Home "Right now: Kapolei → Downtown" live sample card; live answer cards on /guides/skyline-rail-guide and /guides/skyline-park-and-ride (pick only from `createNaluVerdict`; hidden when stale, expired timetable or Mapbox/unchecked mode). Funnel: newest link tag per visit (`visitRef()`).
 - Link-opened trips answer first: no trip question, car included by default with "Planned with a car. No car?" one-tap switch, "Where are you starting?" picker when location is denied (`src/lib/link-trip.ts`, `LinkTripStart.tsx`).

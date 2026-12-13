@@ -147,6 +147,7 @@ import { finishTripLog, startTripLog } from "@/lib/trip-log";
 import { TellNaluLink } from "@/components/TellNalu";
 import {
   parseSharedDestination,
+  parseSharedStart,
   parseSharedTiming,
   sharedTripPreview,
   type SharedDestination,
@@ -4264,9 +4265,10 @@ function Index() {
   }
 
   /** A link trip when location isn't available: the rider picked or searched a start. */
-  async function startLinkTripFrom(place: StartPick) {
-    if (!linkTrip) return;
-    if (isSamePlace(place, linkTrip)) {
+  async function startLinkTripFrom(place: StartPick, destinationOverride?: SharedDestination) {
+    const dest = destinationOverride ?? linkTrip;
+    if (!dest) return;
+    if (isSamePlace(place, dest)) {
       toast(`That’s where you’re going. Pick a different start.`);
       return;
     }
@@ -4275,7 +4277,7 @@ function Index() {
     try {
       await buildTripFrom(
         { lat: place.lat, lon: place.lon, name: place.name },
-        { name: linkTrip.name, address: linkTrip.name, lat: linkTrip.lat, lon: linkTrip.lon },
+        { name: dest.name, address: dest.name, lat: dest.lat, lon: dest.lon },
         { quiet: true },
       );
       setLinkStatus((status) => nextLinkStatus(status, "built", true));
@@ -4469,11 +4471,14 @@ function Index() {
     const shared = parseSharedDestination(window.location.search);
     if (!shared) return;
     const timing = parseSharedTiming(window.location.search);
+    const sharedStart = parseSharedStart(window.location.search);
     const url = new URL(window.location.href);
     url.searchParams.delete("to");
     url.searchParams.delete("name");
     url.searchParams.delete("when");
     url.searchParams.delete("time");
+    url.searchParams.delete("from");
+    url.searchParams.delete("fromname");
     window.history.replaceState(
       window.history.state,
       "",
@@ -4496,6 +4501,19 @@ function Index() {
     // screen still shows "Based on: …" with Change for anyone who needs no car.
     setAccessAnswer("vehicle");
     setAccessFromLink(accessIsLinkDefault("link-default"));
+    // The home / guide picker names the start too: plan from there, no location needed.
+    if (sharedStart && !isSamePlace(sharedStart, shared)) {
+      void startLinkTripFrom(
+        {
+          name: sharedStart.name,
+          address: sharedStart.name,
+          lat: sharedStart.lat,
+          lon: sharedStart.lon,
+        },
+        shared,
+      );
+      return;
+    }
     startTripToPlace(
       {
         label: shared.name,
