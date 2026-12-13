@@ -1,10 +1,15 @@
 # Passdown — Premium UX Review (Wed 10:47 AM HST)
-Last updated: 2026-10-22 (Browse sheet phase 3 preview). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
+Last updated: 2026-12-13 (link trips answer first). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
 
 ## Current focus
 - Backlog: `docs/experience/backlog.md`; seasons: `docs/experience/seasonal.md`; direction: `docs/product/direction.md`.
 - Station names: being built by "NALU — Skyline station names in app (Sonnet)" (English name, Hawaiian name smaller and muted underneath). Review it live on your next run if shipped.
 - "Tell Nalu something" form polish: done Oct 11 (visible off checkbox, "Your note" label).
+
+## Link-opened trips: answer first (Dec 13, Sonnet build for MAIN, local commit, not pushed)
+- Audit (live, 390x844, fresh visitor, /?to=Downtown&when=now&ref=guide-hours): location granted: Browse screen 2-7 s (map, stops, "Finding the quickest trip" toast), then "How should Nalu plan your trip?" (needs a tap), then Drive 31 min at ~7.8 s total (tapped at 3.7 s). Denied: red "Share your location" toast on top of Browse, then the full WHERE TO? setup dialog (From = Current location + big "Location is blocked" help; no quick picks) at ~3.8 s. No welcome, sign-in nudge, install banner or email prompt for a new visitor; alerts/email prompts only show for signed-in or installed-app riders, and could land mid-trip.
+- Changed: `src/lib/link-trip.ts` (+test) decides the screen (locating / pick-start); `LinkTripStart.tsx` shows the destination + Drive/Skyline/Bus "Checking…" rows at once (and "Starting somewhere else?"), or "Where are you starting?" with 7 quick picks + search when location fails. Link trips pre-answer the trip question as "Include driving or drop-off" (Change still on the trip screen), skip the notification/sound unlock in saveSetup (`quiet`), and hold NotificationPrompt/EmailPrompt for the visit (sessionStorage `nalu-link-trip-visit`, asks next open). Auth-loading screen now names the destination. startTripToPlace shares `buildTripFrom` with the picker. Saved places and verdict/planner untouched; link trips still only write the trip `setup`.
+- Not checked live (needs deploy). Local dev only (no provider keys, so no real answer rows).
 
 ## Guide live card + funnel ref carry (Dec 13, Sonnet build for MAIN, local commit, not pushed)
 - `LiveSampleCard` got props `heading`, `intro`, `parkRideNote` (home unchanged). On /guides/skyline-rail-guide (ref `guide-hours-live`, after the "What to know" strip, card y~1045 at 390x844) and /guides/skyline-park-and-ride (ref `guide-parking-live`, before the trip panel, y~597). Same endpoint/cache as home; client-only (SSR has only an aria-hidden spacer, no text). Sample rows gained optional `withCar` (Skyline trip starts with a drive); the P&R note shows only then.

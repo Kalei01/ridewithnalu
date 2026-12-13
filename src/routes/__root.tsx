@@ -5,6 +5,8 @@ import { UsagePing } from "@/components/UsagePing";
 import { funnelLanding, funnelStep } from "@/lib/funnel";
 import { landingStep } from "@/lib/funnel-steps";
 import { WeeklyStatsSync } from "@/components/WeeklyStatsSync";
+import { parseSharedDestination } from "@/lib/share-trip";
+import { markLinkTripVisit } from "@/lib/link-trip";
 import { EmailPrompt } from "@/components/EmailPrompt";
 import { startErrorReporting } from "@/lib/sentry-client";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
@@ -173,7 +175,23 @@ export function isPublicContentPath(pathname: string): boolean {
   return PUBLIC_PAGES.has(path) || path === "/guides" || path.startsWith("/guides/");
 }
 
-function LoadingScreen() {
+function LoadingScreen({ destination }: { destination?: string | null }) {
+  // A trip link shows where it is going straight away instead of a blank wait.
+  if (destination)
+    return (
+      <main className="min-h-[100dvh] bg-background text-foreground" aria-label="Loading your trip">
+        <div className="mx-auto flex min-h-[100dvh] max-w-5xl items-center justify-center px-5">
+          <div className="max-w-sm text-center">
+            <p className="text-2xl font-black tracking-tight">Nalu</p>
+            <p className="mt-3 text-xs font-semibold text-muted-foreground">To</p>
+            <p className="text-xl font-bold">{destination}</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Checking Drive, TheBus and Skyline…
+            </p>
+          </div>
+        </div>
+      </main>
+    );
   return (
     <main className="min-h-[100dvh] bg-background text-foreground" aria-label="Loading Nalu">
       <div className="mx-auto flex min-h-[100dvh] max-w-5xl items-center justify-center px-5">
@@ -197,8 +215,15 @@ function AppRouteGate() {
   // link from the address bar right after. The head script hides the
   // introduction for these links until then.
   const [sharedTrip, setSharedTrip] = useState(false);
+  const [sharedName, setSharedName] = useState<string | null>(null);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("to")) setSharedTrip(true);
+    if (new URLSearchParams(window.location.search).has("to")) {
+      setSharedTrip(true);
+      const shared = parseSharedDestination(window.location.search);
+      setSharedName(shared?.name ?? null);
+      // Other questions (alerts, email) wait for a later visit; the answer comes first.
+      if (shared) markLinkTripVisit();
+    }
   }, []);
   // null = not yet read from storage (avoids hydration mismatch)
   const [welcomeSeen, setWelcomeSeen] = useState<boolean | null>(null);
@@ -261,7 +286,7 @@ function AppRouteGate() {
     );
   }
 
-  if (loading) return <LoadingScreen />;
+  if (loading) return <LoadingScreen destination={sharedName} />;
 
   return <Outlet />;
 }

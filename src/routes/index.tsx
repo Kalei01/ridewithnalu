@@ -144,7 +144,14 @@ import {
 import { rescueAdvice } from "@/lib/nalu-ai.functions";
 import { finishTripLog, startTripLog } from "@/lib/trip-log";
 import { TellNaluLink } from "@/components/TellNalu";
-import { parseSharedDestination, parseSharedTiming, sharedTripPreview } from "@/lib/share-trip";
+import {
+  parseSharedDestination,
+  parseSharedTiming,
+  sharedTripPreview,
+  type SharedDestination,
+} from "@/lib/share-trip";
+import { LinkTripStart } from "@/components/commute/LinkTripStart";
+import { linkTripScreen, type LinkTripStatus, type StartPick } from "@/lib/link-trip";
 import { nearestRailStation } from "@/lib/rail/park-and-ride";
 import { airLine, type WeatherLine } from "@/components/commute/H1ConditionsCard";
 import {
@@ -330,6 +337,11 @@ function Index() {
     };
   }, []);
   const [hydrated, setHydrated] = useState(false);
+  // A trip opened from a link: its destination, and how far finding the start has got.
+  const [linkTrip, setLinkTrip] = useState<SharedDestination | null>(null);
+  const [linkStatus, setLinkStatus] = useState<LinkTripStatus>("pending");
+  // Set once a start point is being used, so a late location reading can't replace a typed one.
+  const linkStartTakenRef = useRef(false);
   const [pageView, setPageView] = useState<"browse" | "commute">("browse");
   const initialPageViewSetRef = useRef(false);
   const [setup, setSetup] = useState<Setup>(emptySetup);
@@ -453,6 +465,9 @@ function Index() {
     const storedMode = window.localStorage.getItem(PLAN_MODE_KEY);
     if (storedMode === "arrive-by" || storedMode === "leave-now") setPlanMode(storedMode);
     setArriveByInput(window.localStorage.getItem(ARRIVE_BY_KEY) ?? "");
+    // A trip link is read here, in the same pass that marks the screen ready, so the
+    // first screen is the link's destination and never a flash of Browse.
+    setLinkTrip(parseSharedDestination(window.location.search));
     setHydrated(true);
   }, []);
   // Browse/inspection mode does not need a 30s root render. Keep the clock
@@ -4065,11 +4080,14 @@ function Index() {
     setSettingsOpen(false);
   }
 
-  function saveSetup(next: Setup) {
+  function saveSetup(next: Setup, options: { quiet?: boolean } = {}) {
     if (!gate.tripCheck()) return;
-    // Unlock audio inside this tap so iOS Safari allows the arrival chime later.
-    if (alertPrefs.sound) primeChimeAudio();
-    requestCommuteNotificationPermission();
+    // A trip opened from a link asks nothing first: no sound unlock, no alerts question.
+    if (!options.quiet) {
+      // Unlock audio inside this tap so iOS Safari allows the arrival chime later.
+      if (alertPrefs.sound) primeChimeAudio();
+      requestCommuteNotificationPermission();
+    }
     void refreshTrafficNow();
     // A direction chosen for a previous destination cannot override the new
     // trip's actual coordinates or saved Home shortcut.
@@ -4188,11 +4206,67 @@ function Index() {
     startTripToPlace(destination, options);
   }
 
+  /** Build the trip from a start point to a destination and open it. Shared by the one-tap and link flows. */
+  async function buildTripFrom(
+    origin: { lat: number; lon: number },
+    destination: { name: string; address: string; lat: number; lon: number },
+    options: { quiet?: boolean } = {},
+  ) {
+    const stops = await findTripStops(origin, destination);
+    const { rail, out, back } = stops;
+    saveSetup(
+      {
+        ...emptySetup,
+        // Door-to-door driving must always be weighed for a one-tap trip.
+        allowDrive: true,
+        homeStopId: rail?.stop_id ?? "",
+        homeStopName: rail?.stop_name ?? "",
+        homeLat: origin.lat,
+        homeLon: origin.lon,
+        destinationName: destination.name,
+        destinationAddress: destination.address,
+        destLat: destination.lat,
+        destLon: destination.lon,
+        destStopId: out?.stop_id ?? "",
+        destStopName: out?.stop_name ?? "",
+        destStopWalkM: Number(out?.distance_m ?? 0),
+        destReturnStopId: back?.stop_id ?? "",
+        destReturnStopName: back?.stop_name ?? "",
+        destReturnWalkM: Number(back?.distance_m ?? 0),
+      },
+      options,
+    );
+  }
+
+  /** A link trip when location isn't available: the rider picked or searched a start. */
+  async function startLinkTripFrom(place: StartPick) {
+    if (!linkTrip) return;
+    linkStartTakenRef.current = true;
+    setLinkStatus("pending");
+    try {
+      await buildTripFrom(
+        { lat: place.lat, lon: place.lon },
+        { name: linkTrip.name, address: linkTrip.name, lat: linkTrip.lat, lon: linkTrip.lon },
+        { quiet: true },
+      );
+      setLinkStatus("done");
+    } catch (error) {
+      console.error("Link trip failed", error);
+      linkStartTakenRef.current = false;
+      toast.error("Nalu couldn’t build that trip right now.", {
+        description: "Try another start.",
+      });
+      setLinkStatus("needs-start");
+    }
+  }
+
   /** One-tap trip from where you are now to a place (saved, or from a shared link). */
   function startTripToPlace(
     destination: { label: string; name: string; address: string; lat: number; lon: number },
-    options: { auto?: boolean } = {},
+    options: { auto?: boolean; link?: boolean } = {},
   ) {
+    // A link-opened trip asks nothing first: no sound unlock, no alerts question, no toasts.
+    const link = Boolean(options.link);
     // Sound and the notification question need a tap; an automatic open has none.
     if (!options.auto) {
       if (alertPrefs.sound) primeChimeAudio();
@@ -4201,6 +4275,10 @@ function Index() {
     void refreshTrafficNow();
     // Keep the destination: open the planner with "To" filled in and ask only for the start.
     const askForStart = () => {
+      if (link) {
+        setLinkStatus("needs-start");
+        return;
+      }
       setMapSetupDraft({
         ...emptySetup,
         allowDrive: true,
@@ -4212,16 +4290,23 @@ function Index() {
       setOnboardingOpen(true);
     };
     if (!navigator.geolocation) {
-      toast("Your location isn’t available on this device.", {
-        description: `Choose where you're starting from to go to ${destination.label}.`,
-      });
+      if (!link)
+        toast("Your location isn’t available on this device.", {
+          description: `Choose where you're starting from to go to ${destination.label}.`,
+        });
       askForStart();
       return;
     }
 
-    const toastId = toast.loading(`Finding the quickest trip to ${destination.label}…`);
+    const toastId = link
+      ? undefined
+      : toast.loading(`Finding the quickest trip to ${destination.label}…`);
+    const toastOptions = <T extends object>(extra?: T) =>
+      toastId === undefined ? { ...extra } : { id: toastId, ...extra };
     navigator.geolocation.getCurrentPosition(
       async (position) => {
+        // Someone typed a start while location was still loading: theirs wins.
+        if (link && linkStartTakenRef.current) return;
         const origin = { lat: position.coords.latitude, lon: position.coords.longitude };
         try {
           const apart = Math.hypot(
@@ -4229,59 +4314,57 @@ function Index() {
             (origin.lon - destination.lon) * 111_000 * Math.cos((origin.lat * Math.PI) / 180),
           );
           if (apart < 150) {
-            toast.success(`You’re already at ${destination.label}.`, { id: toastId });
+            if (link) setLinkStatus("done");
+            toast.success(`You’re already at ${destination.label}.`, toastOptions());
             return;
           }
-          const stops = await findTripStops(origin, destination);
-          const { rail, out, back } = stops;
-
-          saveSetup({
-            ...emptySetup,
-            // Door-to-door driving must always be weighed for a one-tap trip.
-            allowDrive: true,
-            homeStopId: rail?.stop_id ?? "",
-            homeStopName: rail?.stop_name ?? "",
-            homeLat: origin.lat,
-            homeLon: origin.lon,
-            destinationName: destination.name,
-            destinationAddress: destination.address,
-            destLat: destination.lat,
-            destLon: destination.lon,
-            destStopId: out?.stop_id ?? "",
-            destStopName: out?.stop_name ?? "",
-            destStopWalkM: Number(out?.distance_m ?? 0),
-            destReturnStopId: back?.stop_id ?? "",
-            destReturnStopName: back?.stop_name ?? "",
-            destReturnWalkM: Number(back?.distance_m ?? 0),
-          });
+          if (link) linkStartTakenRef.current = true;
+          await buildTripFrom(origin, destination, { quiet: link });
+          if (link) setLinkStatus("done");
           const accuracy = position.coords.accuracy;
           const precision = Number.isFinite(accuracy)
             ? `Accurate to about ${formatDistance(accuracy)}`
             : "";
-          const address = await lookupOriginAddress({
-            data: { lat: origin.lat, lon: origin.lon },
-          }).catch(() => null);
-          toast.success(`Trip to ${destination.label} is ready.`, {
-            id: toastId,
-            description:
-              [address?.label ? `Starting at ${address.label}` : null, precision || null]
-                .filter(Boolean)
-                .join(" · ") || undefined,
-          });
+          const address = link
+            ? null
+            : await lookupOriginAddress({
+                data: { lat: origin.lat, lon: origin.lon },
+              }).catch(() => null);
+          if (!link)
+            toast.success(
+              `Trip to ${destination.label} is ready.`,
+              toastOptions({
+                description:
+                  [address?.label ? `Starting at ${address.label}` : null, precision || null]
+                    .filter(Boolean)
+                    .join(" · ") || undefined,
+              }),
+            );
         } catch (error) {
           console.error("Quick trip failed", error);
-          toast.error("Nalu couldn’t build that trip right now.", {
-            id: toastId,
-            description: "Try again or use WHERE TO?.",
-          });
+          if (link) {
+            linkStartTakenRef.current = false;
+            setLinkStatus("needs-start");
+            return;
+          }
+          toast.error(
+            "Nalu couldn’t build that trip right now.",
+            toastOptions({ description: "Try again or use WHERE TO?." }),
+          );
         }
       },
       (error) => {
         if (isPermissionDeniedError(error)) recordLocationDenied();
-        toast.error("Share your location to start in one tap.", {
-          id: toastId,
-          description: `Or choose where you're starting from to go to ${destination.label}.`,
-        });
+        if (link) {
+          if (!linkStartTakenRef.current) setLinkStatus("needs-start");
+          return;
+        }
+        toast.error(
+          "Share your location to start in one tap.",
+          toastOptions({
+            description: `Or choose where you're starting from to go to ${destination.label}.`,
+          }),
+        );
         askForStart();
       },
       { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 },
@@ -4372,6 +4455,10 @@ function Index() {
     } else if (timing) {
       choosePlanMode("leave-now");
     }
+    // A link trip asks nothing first, so the "How should Nalu plan your trip?"
+    // question is answered with the usual default (a car may be used). The trip
+    // screen still shows "Based on: …" with Change for anyone who needs no car.
+    setAccessAnswer("vehicle");
     startTripToPlace(
       {
         label: shared.name,
@@ -4380,7 +4467,7 @@ function Index() {
         lat: shared.lat,
         lon: shared.lon,
       },
-      { auto: true },
+      { auto: true, link: true },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, commitment]);
@@ -4438,6 +4525,28 @@ function Index() {
       .catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, authLoading, user?.id, configured, onboardingOpen, commitment, savedPlaces.length]);
+
+  // A trip opened from a link: the destination and the three rows right away, or
+  // "Where are you starting?" when location isn't available. Never Browse, never a question.
+  const linkScreen = linkTripScreen({
+    hasLink: hydrated && linkTrip !== null,
+    tripUnderWay: Boolean(commitment),
+    status: linkStatus,
+  });
+  if (linkTrip && linkScreen !== "none") {
+    return (
+      <>
+        <LinkTripStart
+          destination={linkTrip.name}
+          mode={linkScreen}
+          onPickStart={(place) => void startLinkTripFrom(place)}
+          onChooseStart={() => {
+            if (!linkStartTakenRef.current) setLinkStatus("needs-start");
+          }}
+        />
+      </>
+    );
+  }
 
   if (browseActive) {
     return (

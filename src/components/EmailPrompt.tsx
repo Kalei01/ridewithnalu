@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
+import { isLinkTripVisit } from "@/lib/link-trip";
 import { getEmailOptIn, setEmailOptIn } from "@/lib/email.functions";
 
 const ASKED = "nalu-email-asked-v1";
@@ -23,6 +24,8 @@ export function EmailPrompt() {
 
   useEffect(() => {
     if (!user?.email) return;
+    // Opened from a trip link: the answer comes first, this asks on a later open.
+    if (isLinkTripVisit()) return;
     const askedKey = `${ASKED}:${user.id}`;
     try {
       if (window.localStorage.getItem(askedKey) || window.localStorage.getItem(ON_A_TRIP)) return;

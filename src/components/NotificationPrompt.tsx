@@ -11,6 +11,7 @@ import {
   readPushPrefs,
   writePushPrefs,
 } from "@/lib/push-client";
+import { isLinkTripVisit } from "@/lib/link-trip";
 import { openNotificationHelp } from "@/components/NotificationHelp";
 import { savePushSubscription, sendTestPush } from "@/lib/push.functions";
 
@@ -83,6 +84,8 @@ export function NotificationPrompt() {
     // Not on a plain browser visit: the public pages shouldn't open with a
     // permission question, and iPhones can't get alerts there anyway.
     if (!user && !isInstalled()) return;
+    // Opened from a trip link: the answer comes first, this asks on a later open.
+    if (isLinkTripVisit()) return;
     // Already allowed on this phone: sign it up quietly, or, if it's signed up,
     // check its token is still current. Phones renew tokens from time to time,
     // and a stale one would make alerts stop arriving.
