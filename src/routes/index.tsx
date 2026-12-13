@@ -4184,6 +4184,7 @@ function Index() {
         destStopId: stop.stopId,
         destStopName: stop.stopName,
         destStopWalkM: 0,
+        destIsStopTap: true,
         destReturnStopId: back?.stop_id ?? "",
         destReturnStopName: back?.stop_name ?? "",
         destReturnWalkM: Number(back?.distance_m ?? 0),
@@ -4854,7 +4855,7 @@ function Index() {
           weather={weather}
           persistPlaces={persistPlaces}
           start={{ name: setup.startName, accuracyM: setup.startAccuracyM }}
-          destIsTappedStop={Boolean(setup.destStopId) && setup.destStopWalkM === 0}
+          destIsTappedStop={setup.destIsStopTap === true}
           placesSyncReady={!authLoading && (!user || (syncReadyUser === user.id && placesSyncStatus !== "loading"))}
         />
 

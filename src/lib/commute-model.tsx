@@ -35,6 +35,8 @@ export type Setup = {
   startName?: string;
   /** GPS fix accuracy in metres when the start is the phone's location; null for a named start. */
   startAccuracyM?: number | null;
+  /** The destination is a transit stop the rider tapped on the map (a stop, not a workplace). */
+  destIsStopTap?: boolean;
 };
 
 export type Leg = {
