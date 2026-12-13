@@ -2,8 +2,9 @@ name: Quality
 
 on:
   pull_request:
+    branches: [cloudflare]
   push:
-    branches: [main, cloudflare]
+    branches: [cloudflare]
 
 jobs:
   quality:
