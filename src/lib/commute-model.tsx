@@ -37,6 +37,10 @@ export type Setup = {
   startAccuracyM?: number | null;
   /** The destination is a transit stop the rider tapped on the map (a stop, not a workplace). */
   destIsStopTap?: boolean;
+  /** The start is a stand-in from a link or picker (a transit center), not the rider's own place: never saved as Home. */
+  startStandIn?: boolean;
+  /** The destination came from a link or picker as a generic point: never saved as Work. */
+  destStandIn?: boolean;
 };
 
 export type Leg = {

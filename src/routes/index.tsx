@@ -4234,7 +4234,7 @@ function Index() {
   async function buildTripFrom(
     origin: { lat: number; lon: number; name?: string; accuracyM?: number | null },
     destination: { name: string; address: string; lat: number; lon: number },
-    options: { quiet?: boolean } = {},
+    options: { quiet?: boolean; startStandIn?: boolean; destStandIn?: boolean } = {},
   ) {
     const stops = await findTripStops(origin, destination);
     const { rail, out, back } = stops;
@@ -4249,6 +4249,8 @@ function Index() {
         homeLon: origin.lon,
         ...(origin.name ? { startName: origin.name } : {}),
         startAccuracyM: origin.name ? null : (origin.accuracyM ?? null),
+        ...(options.startStandIn ? { startStandIn: true } : {}),
+        ...(options.destStandIn ? { destStandIn: true } : {}),
         destinationName: destination.name,
         destinationAddress: destination.address,
         destLat: destination.lat,
@@ -4260,7 +4262,7 @@ function Index() {
         destReturnStopName: back?.stop_name ?? "",
         destReturnWalkM: Number(back?.distance_m ?? 0),
       },
-      options,
+      { quiet: options.quiet ?? false },
     );
   }
 
@@ -4278,7 +4280,7 @@ function Index() {
       await buildTripFrom(
         { lat: place.lat, lon: place.lon, name: place.name },
         { name: dest.name, address: dest.name, lat: dest.lat, lon: dest.lon },
-        { quiet: true },
+        { quiet: true, startStandIn: Boolean(destinationOverride), destStandIn: true },
       );
       setLinkStatus((status) => nextLinkStatus(status, "built", true));
     } catch (error) {
@@ -4355,6 +4357,7 @@ function Index() {
           if (link) linkStartTakenRef.current = true;
           await buildTripFrom({ ...origin, accuracyM: position.coords.accuracy }, destination, {
             quiet: link,
+            destStandIn: link,
           });
           if (link) setLinkStatus((status) => nextLinkStatus(status, "built", true));
           const accuracy = position.coords.accuracy;
@@ -4890,8 +4893,12 @@ function Index() {
           verdict={verdict}
           weather={weather}
           persistPlaces={persistPlaces}
-          start={{ name: setup.startName, accuracyM: setup.startAccuracyM }}
-          destIsTappedStop={setup.destIsStopTap === true}
+          start={
+            setup.startStandIn
+              ? { standIn: true }
+              : { name: setup.startName, accuracyM: setup.startAccuracyM }
+          }
+          destIsTappedStop={setup.destIsStopTap === true || setup.destStandIn === true}
           placesSyncReady={!authLoading && (!user || (syncReadyUser === user.id && placesSyncStatus !== "loading"))}
         />
 

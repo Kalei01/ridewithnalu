@@ -10,6 +10,7 @@ Last updated: 2026-12-13 (weekly review cleanup; trimmed from 83 lines — finis
 - Lists + sources: `src/lib/home/commute-picker.ts` (7 areas: Nalu's Kapolei point + GTFS stops 4202, 4420, 4418, 10053, 4523, 2288; 5 destinations = destinations.ts constants). Endpoint `/api/public/commute-now?from&to` (`commute-now.server.ts`, 400 on unknown ids, 15-min pair cache, 120-s miss cache, 5 AM–9 PM HST).
 - Links now accept `from=lat,lon&fromname=` (`parseSharedStart`, handled in index.tsx link effect) so the trip opens from the picked start with no location. "Use my location" sends no start.
 - No Save button in the picker: every area is a generic spot. The app's own KeepCommuteCard still offers a named start as Home after the answer (existing reviewer note).
+- Review fixes (same day): stand-in start/destination flags (`startStandIn`/`destStandIn`) block Save; disclosure line; chip labels name the real spot; picker replaces the home "Try it live" block ("Somewhere else…" chip opens WhereToSearch); solid Open button; only idle height reserved.
 - Funnel: counted only through the ref tags on Open in Nalu (trip_tried/answer_shown); chip taps themselves are not counted (no new step).
 
 ## Conversion push (Dec 12–13, Sonnet builds for MAIN) — LIVE (build 8b3e563)

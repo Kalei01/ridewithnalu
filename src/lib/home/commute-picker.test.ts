@@ -11,15 +11,24 @@ import { parseSharedDestination, parseSharedStart } from "@/lib/share-trip";
 import { PICKER_AREAS, PICKER_DESTINATIONS, parsePickerPair, pickerHref } from "./commute-picker";
 
 describe("picker lists are exact", () => {
-  it("areas are exactly the verified points (Nalu's Kapolei point and GTFS stops)", () => {
-    expect(PICKER_AREAS.map((a) => [a.id, a.spot, a.lat, a.lon])).toEqual([
-      ["kapolei", "Kapolei", KAPOLEI_POINT.lat, KAPOLEI_POINT.lon],
-      ["ewa-beach", "ʻEwa Beach Transit Center", 21.315235, -158.011918],
-      ["waipahu", "Waipahu Transit Center", 21.384941, -158.004413],
-      ["mililani", "Mililani Transit Center", 21.453461, -158.007639],
-      ["pearl-highlands", "Pearl Highlands station", 21.39669, -157.979855],
-      ["kalihi", "Kalihi Transit Center", 21.334465, -157.887741],
-      ["town", "Alapai Transit Center", 21.304159, -157.853321],
+  it("areas are exactly this table (GTFS stop id, real spot, coordinates read from the stops table)", () => {
+    expect(
+      PICKER_AREAS.map((a) => [a.id, a.stopId ?? null, a.label, a.spot, a.lat, a.lon]),
+    ).toEqual([
+      ["kapolei", null, "Kapolei", "Kapolei", KAPOLEI_POINT.lat, KAPOLEI_POINT.lon],
+      ["ewa-beach", "4202", "ʻEwa Beach TC", "ʻEwa Beach Transit Center", 21.315235, -158.011918],
+      ["waipahu", "4420", "Waipahu TC", "Waipahu Transit Center", 21.384941, -158.004413],
+      ["mililani", "4418", "Mililani TC", "Mililani Transit Center", 21.453461, -158.007639],
+      [
+        "pearl-highlands",
+        "10053",
+        "Pearl Highlands",
+        "Pearl Highlands station",
+        21.39669,
+        -157.979855,
+      ],
+      ["kalihi", "4523", "Kalihi TC", "Kalihi Transit Center", 21.334465, -157.887741],
+      ["town", "2288", "Alapai (Town)", "Alapai Transit Center", 21.304159, -157.853321],
     ]);
   });
   it("destinations reuse the existing constants and nothing else", () => {

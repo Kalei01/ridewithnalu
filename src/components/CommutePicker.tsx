@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bus, Car, ChevronRight, MapPin, TrainFront } from "lucide-react";
+import { WhereToSearch } from "@/components/home/WhereToSearch";
 import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
 import { honoluluParts } from "@/lib/commute-formatting";
 import { isSamePlace } from "@/lib/link-trip";
@@ -14,8 +15,11 @@ import {
 } from "@/lib/home/commute-picker";
 import { inSampleHours, sampleAgeMinutes, sampleIsCurrent } from "@/lib/home/live-sample";
 
-/** Tallest state, so the answer arriving (or a new pick) never moves anything below the card. */
-const ANSWER_MIN_HEIGHT = "min-h-[22.5rem]";
+/** Only the idle card's height is reserved; an answer may grow the card after the visitor's own tap. */
+const BODY_MIN_HEIGHT = "min-h-[4.5rem]";
+const ELSE = "else";
+const OPEN_BUTTON =
+  "mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full bg-primary px-5 text-base font-bold text-primary-foreground transition active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const ICONS = { drive: Car, skyline: TrainFront, bus: Bus } as const;
 const TITLES = { drive: "Drive", skyline: "Skyline", bus: "Bus" } as const;
 const GPS = "gps";
@@ -73,11 +77,7 @@ function Fallback({
     <div>
       <p className="text-base leading-6 text-muted-foreground">{children}</p>
       {href ? (
-        <a
-          href={href}
-          onClick={onOpen}
-          className="mt-3 flex min-h-11 items-center gap-1 text-base font-semibold text-primary"
-        >
+        <a href={href} onClick={onOpen} className={OPEN_BUTTON}>
           Open in Nalu
           <ChevronRight aria-hidden="true" className="size-4" />
         </a>
@@ -133,7 +133,16 @@ export function CommutePicker({
   const closed = ready && (!hoursOpen || answer.data?.state === "closed");
 
   let body: React.ReactNode;
-  if (!destination || (!area && !gps)) {
+  if (toId === ELSE) {
+    body = (
+      <div>
+        <WhereToSearch />
+        <p className="mt-2 text-xs leading-5 text-muted-foreground">
+          Nalu plans from where you are.
+        </p>
+      </div>
+    );
+  } else if (!destination || (!area && !gps)) {
     body = (
       <p className="text-base leading-6 text-muted-foreground">
         Tap where you are and where you’re going. Nalu checks drive, TheBus and Skyline live.
@@ -154,7 +163,7 @@ export function CommutePicker({
   } else if (closed) {
     body = (
       <Fallback href={href} onOpen={onOpen}>
-        Live drive checks run 5 AM–9 PM. Open in Nalu for your trip.
+        Nalu’s quick check pauses 9 PM–5 AM. Open in Nalu for your trip and the schedule.
       </Fallback>
     );
   } else if (answer.isLoading) {
@@ -183,6 +192,11 @@ export function CommutePicker({
         <p className="text-xs text-muted-foreground">
           {shown.from} → {shown.to} · {agoText(sampleAgeMinutes(shown, now))}
         </p>
+        {area ? (
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            From {area.spot}, standing in for your area. Open in Nalu for your own start.
+          </p>
+        ) : null}
         {confident ? (
           <p className="mt-2 text-lg font-black leading-6">
             Nalu says: {TITLES[shown.pick as keyof typeof TITLES]}
@@ -234,11 +248,7 @@ export function CommutePicker({
           Drive is live road time (parking not included). Skyline and bus follow the timetable.
         </p>
         {href ? (
-          <a
-            href={href}
-            onClick={onOpen}
-            className="mt-2 flex min-h-11 items-center gap-1 text-base font-semibold text-primary"
-          >
+          <a href={href} onClick={onOpen} className={OPEN_BUTTON}>
             Open in Nalu
             <ChevronRight aria-hidden="true" className="size-4" />
           </a>
@@ -254,20 +264,28 @@ export function CommutePicker({
     >
       <h2
         id="commute-picker-title"
-        className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground"
+        className="text-2xl font-black leading-tight tracking-tight sm:text-3xl"
       >
-        <span className="nh-live-dot" aria-hidden="true" />
-        Your commute, right now
+        Where are you? Where are you going?
       </h2>
 
-      <p id="picker-from" className="mt-3 text-sm font-semibold text-muted-foreground">
-        Where are you?
+      <p id="picker-from" className="mt-4 text-sm font-semibold text-muted-foreground">
+        I’m at
       </p>
       <div
         role="group"
         aria-labelledby="picker-from"
         className="-mx-4 mt-1.5 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
+        <button
+          type="button"
+          aria-pressed={gps}
+          onClick={() => setFromId(GPS)}
+          className={chipClass(gps)}
+        >
+          <MapPin aria-hidden="true" className="size-4" />
+          Use my location
+        </button>
         {PICKER_AREAS.map((item) => (
           <button
             key={item.id}
@@ -280,22 +298,13 @@ export function CommutePicker({
             {item.label}
           </button>
         ))}
-        <button
-          type="button"
-          aria-pressed={gps}
-          onClick={() => setFromId(GPS)}
-          className={chipClass(gps)}
-        >
-          <MapPin aria-hidden="true" className="size-4" />
-          Use my location
-        </button>
       </div>
       <p className="mt-1 min-h-4 text-xs leading-4 text-muted-foreground">
         {area && area.spot !== area.label ? `Starting at ${area.spot}` : ""}
       </p>
 
       <p id="picker-to" className="mt-3 text-sm font-semibold text-muted-foreground">
-        Going to?
+        Going to
       </p>
       <div
         role="group"
@@ -316,9 +325,17 @@ export function CommutePicker({
             </button>
           );
         })}
+        <button
+          type="button"
+          aria-pressed={toId === ELSE}
+          onClick={() => setToId(ELSE)}
+          className={chipClass(toId === ELSE)}
+        >
+          Somewhere else…
+        </button>
       </div>
 
-      <div className={`mt-4 ${ANSWER_MIN_HEIGHT}`} aria-live="polite">
+      <div className={`mt-4 ${BODY_MIN_HEIGHT}`} aria-live="polite">
         {body}
       </div>
     </section>

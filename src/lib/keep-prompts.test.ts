@@ -75,6 +75,13 @@ describe("start label and GPS accuracy", () => {
     expect(canOfferSave({ ...base, start: { accuracyM: 30 } })).toBe(true);
     expect(canOfferSave({ ...base, start: { accuracyM: 120 } })).toBe(false);
   });
+  it("never offers a stand-in start (picker or link), however named or exact", () => {
+    expect(
+      canOfferSave({ ...base, start: { standIn: true, name: "Waipahu Transit Center" } }),
+    ).toBe(false);
+    expect(canOfferSave({ ...base, start: { standIn: true, accuracyM: 10 } })).toBe(false);
+    expect(startLabel({ standIn: true, name: "Pearl Highlands station" })).toBeNull();
+  });
   it("hides for a tapped transit stop and while places are syncing", () => {
     const named = { ...base, start: { name: "Home St" } };
     expect(canOfferSave({ ...named, destIsTappedStop: true })).toBe(false);

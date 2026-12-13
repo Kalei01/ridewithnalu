@@ -18,6 +18,8 @@ import { isSamePlace } from "@/lib/link-trip";
  */
 export type PickerArea = {
   id: string;
+  /** The GTFS stop id the point is read from (absent for Nalu's own Kapolei point). */
+  stopId?: string;
   /** Short chip text. */
   label: string;
   /** The real spot the point is (small text under the chip label, and the start's name on the trip). */
@@ -30,40 +32,52 @@ export const PICKER_AREAS: readonly PickerArea[] = [
   { id: "kapolei", label: "Kapolei", spot: "Kapolei", ...KAPOLEI_POINT }, // Nalu's Kapolei point (the home check's start)
   {
     id: "ewa-beach",
-    label: "ʻEwa Beach",
+    stopId: "4202",
+    label: "ʻEwa Beach TC",
     spot: "ʻEwa Beach Transit Center",
     lat: 21.315235,
     lon: -158.011918,
   }, // GTFS 4202
   {
     id: "waipahu",
-    label: "Waipahu",
+    stopId: "4420",
+    label: "Waipahu TC",
     spot: "Waipahu Transit Center",
     lat: 21.384941,
     lon: -158.004413,
   }, // GTFS 4420
   {
     id: "mililani",
-    label: "Mililani",
+    stopId: "4418",
+    label: "Mililani TC",
     spot: "Mililani Transit Center",
     lat: 21.453461,
     lon: -158.007639,
   }, // GTFS 4418
   {
     id: "pearl-highlands",
-    label: "Pearl City",
+    stopId: "10053",
+    label: "Pearl Highlands",
     spot: "Pearl Highlands station",
     lat: 21.39669,
     lon: -157.979855,
   }, // GTFS 10053
   {
     id: "kalihi",
-    label: "Kalihi",
+    stopId: "4523",
+    label: "Kalihi TC",
     spot: "Kalihi Transit Center",
     lat: 21.334465,
     lon: -157.887741,
   }, // GTFS 4523
-  { id: "town", label: "Town", spot: "Alapai Transit Center", lat: 21.304159, lon: -157.853321 }, // GTFS 2288
+  {
+    id: "town",
+    stopId: "2288",
+    label: "Alapai (Town)",
+    spot: "Alapai Transit Center",
+    lat: 21.304159,
+    lon: -157.853321,
+  }, // GTFS 2288
 ];
 
 export type PickerDestination = GuideDestination & { id: string; label: string };

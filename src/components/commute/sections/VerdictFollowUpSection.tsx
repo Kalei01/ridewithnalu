@@ -51,7 +51,11 @@ export type VerdictFollowUpSectionProps = {
   tripDirection: import("@/lib/trip-direction").ResolvedTripDirection;
   verdict: import("@/lib/commute-model").UiDecisionState;
   weather: NoInfer<import("@/lib/weather.functions").WeatherResult> | undefined;
-  start: { name?: string | undefined; accuracyM?: number | null | undefined };
+  start: {
+    name?: string | undefined;
+    accuracyM?: number | null | undefined;
+    standIn?: boolean | undefined;
+  };
   destIsTappedStop: boolean;
   placesSyncReady: boolean;
   persistPlaces: (next: import("@/lib/places/saved-places").SavedPlace[]) => void;

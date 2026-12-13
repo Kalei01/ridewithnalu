@@ -34,6 +34,8 @@ type Point = { lat: number | null; lon: number | null };
 export const MAX_START_ACCURACY_M = 50;
 
 export type StartInfo = {
+  /** The start is a stand-in from a link or picker, not the rider's own place. */
+  standIn?: boolean | undefined;
   name?: string | null | undefined;
   accuracyM?: number | null | undefined;
 };
@@ -44,6 +46,7 @@ export type StartInfo = {
  * fix (a number, 50 m or better). Anything else (no name, no accuracy) is not offered.
  */
 export function startLabel(start: StartInfo): { label: string; gps: boolean } | null {
+  if (start.standIn) return null;
   const name = start.name?.trim();
   if (name) return { label: name, gps: false };
   const accuracy = start.accuracyM;
@@ -71,6 +74,8 @@ export function canOfferSave(input: {
   now: number;
 }): boolean {
   if (!input.placesSyncReady || input.destIsTappedStop) return false;
+  // A picker or link start is a stand-in (a transit center), never the rider's Home.
+  if (input.start.standIn) return false;
   if (!startLabel(input.start)) return false;
   if (findByKind(input.places, "home") || findByKind(input.places, "work")) return false;
   if (input.reversed) return false;

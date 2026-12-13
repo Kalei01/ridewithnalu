@@ -170,17 +170,6 @@ function SkylineParkAndRidePage() {
       }
     >
       <div className="nh sg grid grid-cols-[minmax(0,1fr)] gap-10">
-        <CommutePicker
-          refTag="picker-guide-parking"
-          suggestedDestination="downtown"
-          parkRideNote="The Skyline row includes driving to a station (parking time not included)."
-        />
-
-        <TripCheckPanel heading="Is park-and-ride faster for your trip?" refTag="guide-parking">
-          Nalu can't tell whether a lot has space or count the time to park. It does compare driving
-          the whole way with driving to a station and riding Skyline, using live traffic. Where to?
-        </TripCheckPanel>
-
         <section aria-labelledby="lots" className="grid gap-4">
           <h2 id="lots" className="text-2xl font-bold">
             The four lots
@@ -260,6 +249,17 @@ function SkylineParkAndRidePage() {
             Lots are listed by the City and County of Honolulu (October 2026).
           </p>
         </section>
+
+        <CommutePicker
+          refTag="picker-guide-parking"
+          suggestedDestination="downtown"
+          parkRideNote="The Skyline row includes driving to a station (parking time not included)."
+        />
+
+        <TripCheckPanel heading="Is park-and-ride faster for your trip?" refTag="guide-parking">
+          Nalu can't tell whether a lot has space or count the time to park. It does compare driving
+          the whole way with driving to a station and riding Skyline, using live traffic. Where to?
+        </TripCheckPanel>
 
         <section aria-labelledby="which-lot" className="grid gap-4">
           <h2 id="which-lot" className="text-2xl font-bold">

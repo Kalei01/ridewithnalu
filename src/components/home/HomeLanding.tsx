@@ -10,40 +10,20 @@ import {
   ChevronDown,
   ChevronRight,
   Construction,
-  MapPin,
   Navigation,
-  Plane,
   TrainFront,
 } from "lucide-react";
 import { AccountSection } from "@/components/account/AccountSection";
 import { LegalFooter } from "@/components/LegalFooter";
 import { GUIDES, TRIP_GUIDES } from "@/components/guides/guides";
-import {
-  ALA_MOANA,
-  DOWNTOWN,
-  HNL_AIRPORT,
-  UH_MANOA,
-  WAIKIKI,
-} from "@/components/guides/destinations";
 import { useReveal } from "@/hooks/use-reveal";
 import { introductionHidden, markWelcomeSeen } from "@/lib/welcome-seen";
 import { LiveStrip } from "./LiveStrip";
-import { plannerHref } from "@/lib/home/planner-link";
-import { WhereToSearch } from "./WhereToSearch";
 import { Waves } from "./Waves";
 import { SeasonGreeting } from "@/components/seasonal/SeasonGreeting";
 import "./home.css";
 
 const LiveIsland = lazy(() => import("./LiveIsland"));
-
-/** One-tap destinations: each opens the real planner with the trip started from where you are. */
-const CHIPS = [
-  { place: DOWNTOWN, label: "Downtown", icon: MapPin },
-  { place: HNL_AIRPORT, label: "Airport", icon: Plane },
-  { place: WAIKIKI, label: "Waikīkī", icon: MapPin },
-  { place: ALA_MOANA, label: "Ala Moana", icon: MapPin },
-  { place: UH_MANOA, label: "UH Mānoa", icon: MapPin },
-] as const;
 
 const FEATURES = [
   { icon: BellRing, title: "Time-to-leave alerts", body: "One nudge when it’s time to go." },
@@ -210,7 +190,6 @@ export function HomeLanding({
   useEffect(() => {
     if (markSeenOnMount && !introductionHidden()) markWelcomeSeen();
   }, [markSeenOnMount]);
-  const searchRef = useRef<HTMLInputElement | null>(null);
 
   return (
     <main className="nh min-h-[100dvh] overflow-x-clip text-foreground">
@@ -253,30 +232,7 @@ export function HomeLanding({
             fastest way and when to leave.
           </p>
 
-          <p className="mt-5 flex items-center gap-2 text-base font-bold text-primary">
-            <span className="nh-live-dot" aria-hidden="true" />
-            Try it live: where to?
-          </p>
-          <p className="mt-1 text-base leading-6 text-muted-foreground">
-            Pick a place to see drive, TheBus and Skyline side by side.
-          </p>
-          <div className="mt-3">
-            <WhereToSearch inputRef={searchRef} />
-          </div>
-          <nav aria-label="Popular places" className="nh-rail-scroll mt-3">
-            {CHIPS.map(({ place, label, icon: Icon }) => (
-              <a
-                key={label}
-                href={plannerHref(place)}
-                onClick={markWelcomeSeen}
-                className="nh-chip"
-              >
-                <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
-                {label}
-              </a>
-            ))}
-          </nav>
-          <CommutePicker refTag="picker-home" onOpen={markWelcomeSeen} className="mt-4" />
+          <CommutePicker refTag="picker-home" onOpen={markWelcomeSeen} className="mt-6" />
           <UsageCount className="mt-3" />
           <RiderNote className="mt-4" />
           <p className="mt-3 text-sm text-muted-foreground">
