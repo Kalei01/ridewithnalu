@@ -154,7 +154,8 @@ export function ModeDetailsSection(props: ModeDetailsSectionProps) {
                       : "—"}
                   </p>
                 </div>
-                {driveAvailable && driveDoorToDoorMinutes !== null && (
+                {/* When Drive is the pick, the answer card already says "Live driving time". */}
+                {verdict !== "drive" && driveAvailable && driveDoorToDoorMinutes !== null && (
                   <p className="mt-2 text-sm text-muted-foreground">
                     Live driving time (parking not included)
                   </p>

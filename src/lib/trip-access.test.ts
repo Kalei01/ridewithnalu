@@ -50,6 +50,24 @@ describe("the answer during a trip under way", () => {
     });
   });
 
+  it("keeps the 'assumed by link' flag for the car answer only", () => {
+    const raw = (access: string, flag?: unknown) =>
+      JSON.stringify({ mode: "drive", at: 1, access, accessFromLink: flag });
+    expect(parseCommitment(raw("vehicle", true))).toEqual({
+      mode: "drive",
+      at: 1,
+      access: "vehicle",
+      accessFromLink: true,
+    });
+    expect(parseCommitment(raw("vehicle"))).toEqual({ mode: "drive", at: 1, access: "vehicle" });
+    expect(parseCommitment(raw("vehicle", "yes"))).toEqual({
+      mode: "drive",
+      at: 1,
+      access: "vehicle",
+    });
+    expect(parseCommitment(raw("bus", true))).toEqual({ mode: "drive", at: 1, access: "bus" });
+  });
+
   it("is left out when missing or unrecognized", () => {
     expect(parseCommitment(JSON.stringify({ mode: "drive", at: 1 }))).toEqual({
       mode: "drive",

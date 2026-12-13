@@ -267,7 +267,11 @@ export function extractCorridor(
         list.findIndex((o) => plainRoadKey(o) === plainRoadKey(name)) === index,
     );
 
-  return { label: `Via ${roads.join(" → ")}`, roads, allRoads: [...spans.keys()] };
+  // Riders read "H-1 eastbound"; `roads` keeps the feed's "H-1 East" for matching.
+  const spoken = roads.map((road) =>
+    road.replace(/\s+(East|West|North|South)$/, (_m, d: string) => ` ${d.toLowerCase()}bound`),
+  );
+  return { label: `Via ${spoken.join(" → ")}`, roads, allRoads: [...spans.keys()] };
 }
 
 /**

@@ -216,7 +216,13 @@ export const LIVE_ROUTE_CACHE_KEY = "nalu-live-route-v1";
  * trip question's answer, kept with the trip so reopening the app mid-trip
  * still plans the same way; it goes when the trip ends.
  */
-export type Commitment = { mode: "transit" | "drive"; at: number; access?: TripAccess };
+export type Commitment = {
+  mode: "transit" | "drive";
+  at: number;
+  access?: TripAccess;
+  /** The car answer was the link's default, not the rider's choice. */
+  accessFromLink?: boolean;
+};
 
 export type UiDecisionState = "drive" | "transit" | "same" | "none" | "uncertain";
 export type DecisionSnapshot = {
@@ -243,13 +249,16 @@ export function parseCommitment(raw: string | null): Commitment | null {
       mode?: "rail" | "transit" | "drive";
       at?: number;
       access?: unknown;
+      accessFromLink?: unknown;
     };
     const mode = value.mode === "rail" ? "transit" : value.mode;
     if (mode !== "transit" && mode !== "drive") return null;
     const at = typeof value.at === "number" ? value.at : Date.now();
-    return value.access === "vehicle" || value.access === "bus"
-      ? { mode, at, access: value.access }
-      : { mode, at };
+    if (value.access !== "vehicle" && value.access !== "bus") return { mode, at };
+    // The "assumed by link" flag only means something for the car answer.
+    return value.access === "vehicle" && value.accessFromLink === true
+      ? { mode, at, access: value.access, accessFromLink: true }
+      : { mode, at, access: value.access };
   } catch {
     return null;
   }

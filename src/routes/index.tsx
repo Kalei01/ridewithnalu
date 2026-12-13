@@ -468,7 +468,10 @@ function Index() {
     if (storedCommitment) {
       setCommitment(storedCommitment);
       setSelectedMode(storedCommitment.mode);
-      if (storedCommitment.access) setAccessAnswer(storedCommitment.access);
+      if (storedCommitment.access) {
+        setAccessAnswer(storedCommitment.access);
+        setAccessFromLink(storedCommitment.accessFromLink === true);
+      }
       if (storedCommitment.mode === "transit")
         lockedOptionRef.current = parseLockedItinerary(
           window.localStorage.getItem(LOCKED_OPTION_KEY),
@@ -700,6 +703,7 @@ function Index() {
       mode: next,
       at: Date.now(),
       ...(tripAccess ? { access: tripAccess } : {}),
+      ...(tripAccess === "vehicle" && accessFromLink ? { accessFromLink: true } : {}),
     };
     const driveEst = driveTripEstimate.expectedDurationMinutes;
     startTripLog({
@@ -4603,6 +4607,20 @@ function Index() {
               nextLinkStatus(status, "location-unavailable", linkStartTakenRef.current),
             );
           }}
+          onRetryLocation={() => {
+            linkStartTakenRef.current = false;
+            setLinkStatus((status) => nextLinkStatus(status, "start-chosen", false));
+            startTripToPlace(
+              {
+                label: linkTrip.name,
+                name: linkTrip.name,
+                address: linkTrip.name,
+                lat: linkTrip.lat,
+                lon: linkTrip.lon,
+              },
+              { auto: true, link: true },
+            );
+          }}
         />
       </>
     );
@@ -4861,6 +4879,7 @@ function Index() {
           transitTripEstimate={transitTripEstimate}
           transitWindow={transitWindow}
           tripAccess={tripAccess}
+          accessAssumed={tripAccess === "vehicle" && accessFromLink}
           tripArrivalLabel={tripArrivalLabel}
           tripChoices={tripChoices}
           tripDirection={tripDirection}

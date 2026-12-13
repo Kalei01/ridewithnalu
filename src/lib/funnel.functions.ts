@@ -2,6 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { isAutomatedVisitor } from "@/lib/automated-visitor";
 import { FUNNEL_STEPS } from "@/lib/funnel-steps";
+import { rateLimit } from "./rate-limit.server";
+
+// Per visitor: a person fires a few steps a visit; this stops a loop inflating the weekly count.
+const funnelLimit = rateLimit("funnel", 60, 60_000);
 
 /**
  * Adds one to today's count for a visitor-funnel step. Nothing identifying is
@@ -9,6 +13,7 @@ import { FUNNEL_STEPS } from "@/lib/funnel-steps";
  * If the database table isn't there yet this quietly does nothing.
  */
 export const recordFunnelStep = createServerFn({ method: "POST" })
+  .middleware([funnelLimit])
   .inputValidator((input) =>
     z
       .object({

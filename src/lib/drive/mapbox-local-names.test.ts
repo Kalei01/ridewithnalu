@@ -112,7 +112,7 @@ describe("local road names for Mapbox routes", () => {
       { n: "North King Street", d: 900, text: "Turn left onto North King Street." },
     ]);
     const c = corridorOf(r, [-158.079, -157.8618])!;
-    expect(c.label).toBe("Via H-1 East → Moanalua Fwy East → North King Street");
+    expect(c.label).toBe("Via H-1 eastbound → Moanalua Fwy eastbound → North King Street");
     expect(c.label).not.toMatch(/H-3|Burns/);
   });
 
@@ -135,7 +135,7 @@ describe("local road names for Mapbox routes", () => {
     ]);
     const c = corridorOf(r, [-157.921, -157.8292])!;
     expect(c.label).toBe(
-      "Via Rodgers Boulevard → H-1 East → South Beretania Street → Kalākaua Avenue",
+      "Via Rodgers Boulevard → H-1 eastbound → South Beretania Street → Kalākaua Avenue",
     );
     expect(r.instructions[3]!.instructionMessage).toBe("Turn left onto Kalākaua Avenue.");
   });
@@ -148,7 +148,7 @@ describe("local road names for Mapbox routes", () => {
       { n: "North King Street", d: 900, text: "Turn left onto North King Street." },
     ]);
     expect(corridorOf(r, [-158.0153, -157.8618])!.label).toBe(
-      "Via H-2 South → Moanalua Fwy East → North King Street",
+      "Via H-2 southbound → Moanalua Fwy eastbound → North King Street",
     );
   });
 

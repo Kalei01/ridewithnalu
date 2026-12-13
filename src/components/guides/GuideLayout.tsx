@@ -66,9 +66,12 @@ export function GuideLayout({
     <main className="nh sg min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-14">
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-muted-foreground">
+          <ol className="flex flex-wrap items-center gap-x-2 text-base text-muted-foreground">
             <li>
-              <Link to="/" className="underline-offset-4 hover:text-foreground hover:underline">
+              <Link
+                to="/"
+                className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline"
+              >
                 Nalu
               </Link>
             </li>
@@ -78,7 +81,7 @@ export function GuideLayout({
                 <li>
                   <Link
                     to="/guides"
-                    className="underline-offset-4 hover:text-foreground hover:underline"
+                    className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline"
                   >
                     Guides
                   </Link>

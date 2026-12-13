@@ -200,7 +200,7 @@ export function HomeLanding({
             <Link
               to="/"
               onClick={start}
-              className="flex items-center gap-2.5"
+              className="flex min-h-11 items-center gap-2.5"
               aria-label="Open Nalu"
             >
               <img

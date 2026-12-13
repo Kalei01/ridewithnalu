@@ -35,11 +35,11 @@
 .nalu-map-control-button,
 .nalu-map-icon-button {
   box-sizing: border-box;
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
-  flex: 0 0 40px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex: 0 0 44px !important;
   aspect-ratio: 1 / 1 !important;
   padding: 0 !important;
   border: 1px solid rgba(255,255,255,.15) !important;
@@ -224,11 +224,11 @@
 
   .nalu-map-control-button,
   .nalu-map-icon-button {
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
-    flex-basis: 40px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    flex-basis: 44px !important;
   }
 
   .nalu-map-control-cluster {

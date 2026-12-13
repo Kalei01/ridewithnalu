@@ -19,12 +19,15 @@ export function LinkTripStart({
   mode,
   onPickStart,
   onChooseStart,
+  onRetryLocation,
 }: {
   destination: string;
   mode: "locating" | "pick-start";
   onPickStart: (place: StartPick) => void;
   /** From the locating screen: skip waiting for location and type a start instead. */
   onChooseStart: () => void;
+  /** From the picker: ask for the rider's location again. */
+  onRetryLocation?: () => void;
 }) {
   return (
     <main className="nh nh-commute nh-pad-x min-h-dvh bg-page-gradient pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-foreground">
@@ -46,7 +49,7 @@ export function LinkTripStart({
           {mode === "locating" ? (
             <Locating onChooseStart={onChooseStart} />
           ) : (
-            <PickStart onPickStart={onPickStart} />
+            <PickStart onPickStart={onPickStart} onRetryLocation={onRetryLocation} />
           )}
         </section>
       </div>
@@ -99,7 +102,13 @@ function Locating({ onChooseStart }: { onChooseStart: () => void }) {
   );
 }
 
-function PickStart({ onPickStart }: { onPickStart: (place: StartPick) => void }) {
+function PickStart({
+  onPickStart,
+  onRetryLocation,
+}: {
+  onPickStart: (place: StartPick) => void;
+  onRetryLocation?: (() => void) | undefined;
+}) {
   const findPlaces = useServerFn(searchPlaces);
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -121,6 +130,15 @@ function PickStart({ onPickStart }: { onPickStart: (place: StartPick) => void })
         Pick a spot or type one, and Nalu does the rest.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
+        {onRetryLocation && (
+          <button
+            type="button"
+            onClick={onRetryLocation}
+            className="min-h-11 rounded-full border border-border bg-surface-raised px-4 text-sm font-semibold text-foreground transition duration-[120ms] active:scale-[0.98] active:bg-recommended/20"
+          >
+            Try my location again
+          </button>
+        )}
         {START_PICKS.map((pick) => (
           <button
             key={pick.name}

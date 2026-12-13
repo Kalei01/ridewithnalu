@@ -4,7 +4,6 @@ import { VerdictDomain } from "@/components/commute/VerdictDomain";
 import { TripChoiceCards } from "@/components/commute/TripChoiceCards";
 import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
 import { tripAccessLabel } from "@/lib/trip-access";
-import { RouteCorridor } from "@/components/commute/RouteCorridor";
 import { sourceFreshnessLabel } from "@/lib/commute-model";
 
 export type VerdictSectionProps = {
@@ -68,6 +67,8 @@ export type VerdictSectionProps = {
   transitTripEstimate: import("@/lib/decision/trip-estimate").TripEstimate;
   transitWindow: string | null;
   tripAccess: import("@/lib/trip-access").TripAccess | null;
+  /** The car answer is the link's default, not the rider's choice. */
+  accessAssumed?: boolean;
   tripArrivalLabel: string;
   tripChoices: import("@/components/commute/TripChoiceCards").TripChoice[];
   tripDirection: import("@/lib/trip-direction").ResolvedTripDirection;
@@ -113,6 +114,7 @@ export function VerdictSection(props: VerdictSectionProps) {
     transitTripEstimate,
     transitWindow,
     tripAccess,
+    accessAssumed,
     tripArrivalLabel,
     tripChoices,
     tripDirection,
@@ -174,7 +176,10 @@ export function VerdictSection(props: VerdictSectionProps) {
               onRetry={onRetry}
               access={
                 tripAccess
-                  ? { label: tripAccessLabel(tripAccess), onChange: () => chooseTripAccess(null) }
+                  ? {
+                      label: `${tripAccessLabel(tripAccess)}${accessAssumed ? " (assumed)" : ""}`,
+                      onChange: () => chooseTripAccess(null),
+                    }
                   : null
               }
             />
@@ -182,7 +187,7 @@ export function VerdictSection(props: VerdictSectionProps) {
         }
       >
         <>
-          {verdict === "drive" && drive && <RouteCorridor label={drive.corridorLabel} />}
+          {/* The Drive row above already names the roads, so no second copy here. */}
           {/* No reason line until both searches finish, so a pending search never reads as "no trip". */}
           {configured &&
             !optionsLoading &&

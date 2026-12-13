@@ -13,7 +13,7 @@ describe("extractCorridor", () => {
       26000,
       { fromLon: -158.02, toLon: -157.86 },
     );
-    expect(corridor?.label).toBe("Via Kualakaʻi Pkwy → H-1 East → Nimitz Hwy");
+    expect(corridor?.label).toBe("Via Kualakaʻi Pkwy → H-1 eastbound → Nimitz Hwy");
   });
 
   it("uses a westbound suffix for the return trip", () => {
@@ -81,7 +81,7 @@ describe("extractCorridor", () => {
       33000,
       { fromLon: -158.02, toLon: -157.86 },
     );
-    expect(corridor?.label).toBe("Via Fort Weaver Rd → H-1 East → Nimitz Hwy");
+    expect(corridor?.label).toBe("Via Fort Weaver Rd → H-1 eastbound → Nimitz Hwy");
   });
 
   it("keeps actual major highways and drops a brief signposted freeway", () => {
@@ -101,7 +101,9 @@ describe("extractCorridor", () => {
       28000,
       { fromLon: -158.02, toLon: -157.86 },
     );
-    expect(corridor?.label).toBe("Via Renton Rd → H-1 East → Moanalua Fwy East → Nimitz Hwy");
+    expect(corridor?.label).toBe(
+      "Via Renton Rd → H-1 eastbound → Moanalua Fwy eastbound → Nimitz Hwy",
+    );
   });
 
   it("includes Moanalua Freeway and the final cutoff on a town-bound route", () => {
@@ -120,7 +122,9 @@ describe("extractCorridor", () => {
       34000,
       { fromLon: -158.02, toLon: -157.86 },
     );
-    expect(corridor?.label).toBe("Via Fort Weaver Rd → H-1 East → Moanalua Fwy East → Nimitz Hwy");
+    expect(corridor?.label).toBe(
+      "Via Fort Weaver Rd → H-1 eastbound → Moanalua Fwy eastbound → Nimitz Hwy",
+    );
   });
 
   it("replaces TomTom's exit ID with the familiar road named immediately after it", () => {
@@ -134,7 +138,7 @@ describe("extractCorridor", () => {
       31000,
       { fromLon: -157.86, toLon: -158.02 },
     );
-    expect(corridor?.label).toBe("Via H-1 West → Fort Weaver Rd → Farrington Hwy");
+    expect(corridor?.label).toBe("Via H-1 westbound → Fort Weaver Rd → Farrington Hwy");
     expect(corridor?.allRoads).not.toContain("Exit 5");
   });
 
@@ -152,7 +156,7 @@ describe("extractCorridor", () => {
       { fromLon: -157.86, toLon: -158.02 },
     );
     expect(corridor?.label).toBe(
-      "Via Nimitz Hwy → Moanalua Fwy West → H-1 West → Fort Weaver Rd → Renton Rd",
+      "Via Nimitz Hwy → Moanalua Fwy westbound → H-1 westbound → Fort Weaver Rd → Renton Rd",
     );
   });
 
@@ -167,7 +171,7 @@ describe("extractCorridor", () => {
       34000,
       { fromLon: -158.03, toLon: -157.8 },
     );
-    expect(corridor?.label).toBe("Via Kamakana St → H-1 East → Pali Hwy");
+    expect(corridor?.label).toBe("Via Kamakana St → H-1 eastbound → Pali Hwy");
   });
 
   it("returns null without guidance", () => {

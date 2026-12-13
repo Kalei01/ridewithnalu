@@ -128,6 +128,8 @@ export function VerdictDomain({
         </p>
       )}
       {pending && pendingSteps && <CheckingSteps steps={pendingSteps} />}
+      {/* Holds the room the confidence chip and Leave / Arrive / From now row take once the answer lands, so the rows below don't jump. */}
+      {pending && <div aria-hidden="true" className="h-40" />}
       {configured && verdict !== "none" && !optionsLoading && !driveLoading && (
         <div className="nalu-value-in mt-3 flex flex-wrap items-center gap-2">
           <span

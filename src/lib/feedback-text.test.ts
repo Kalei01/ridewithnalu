@@ -28,4 +28,10 @@ describe("quote consent", () => {
     expect(noteWithQuoteConsent(forged, false)).toBe("Love it");
     expect(noteWithQuoteConsent(forged, true)).toBe(`Love it\n${QUOTE_OK_LINE}`);
   });
+  it("strips unbracketed and any-case typed phrases", async () => {
+    const { noteWithQuoteConsent } = await import("./feedback-text");
+    expect(noteWithQuoteConsent("Nice\nok to quote me", false)).toBe("Nice");
+    expect(noteWithQuoteConsent("OK TO QUOTE: yes", false)).toBe("");
+    expect(noteWithQuoteConsent("Fine [ok to quote", false)).toBe("Fine");
+  });
 });

@@ -34,7 +34,7 @@ export const QUOTE_OK_LINE = "[OK to quote on ridenalu.com: first name or initia
 
 export function noteWithQuoteConsent(message: string, quoteOk: boolean): string {
   // Only the checkbox adds the consent line: a typed copy is removed so it can't pass as consent.
-  const clean = cleanFeedbackText(message, FEEDBACK_MAX).replace(/\[\s*OK to quote[^\]]*\]?/gi, "").trim();
+  const clean = cleanFeedbackText(message, FEEDBACK_MAX).replace(/\[?\s*OK to quote[^\]\n]*\]?/gi, "").trim();
   if (!quoteOk) return clean;
   const room = FEEDBACK_MAX - QUOTE_OK_LINE.length - 1;
   return `${clean.slice(0, room).trim()}\n${QUOTE_OK_LINE}`;
