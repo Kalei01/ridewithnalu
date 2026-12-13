@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { clockFromSeconds, honoluluSeconds } from "@/lib/commute-formatting";
+import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
 import { markWelcomeSeen } from "@/lib/welcome-seen";
 import {
   SKYLINE_CENTRAL_NAME,
@@ -12,7 +13,8 @@ import {
   type SkylineTrain,
 } from "@/lib/skyline/skyline-now";
 
-const MIN_HEIGHT = "min-h-[16rem]";
+/** Tallest real state (running: two direction rows, note, alerts link, button) so the answer arriving never moves what is below. */
+const MIN_HEIGHT = "min-h-[27rem]";
 
 function useSkylineNow(enabled: boolean) {
   return useQuery({
@@ -55,29 +57,30 @@ function Headline({ answer }: { answer: SkylineNowAnswer }) {
         <>
           <p className="text-2xl font-black leading-8">Yes, Skyline is running.</p>
           <p className="mt-1 text-base leading-7 text-muted-foreground">
-            {answer.nextMinutes <= 0
-              ? "A train leaves Pearl Highlands now."
-              : `Next train from Pearl Highlands in ${answer.nextMinutes} min.`}
+            {answer.nextMinutes === null
+              ? "No more trains leave Pearl Highlands today; the last ones are still on the line."
+              : answer.nextMinutes <= 0
+                ? "A train leaves Pearl Highlands now."
+                : `Next train from Pearl Highlands in ${formatDriveMinutes(answer.nextMinutes)}.`}
           </p>
         </>
       );
     case "not-yet":
       return (
         <>
-          <p className="text-2xl font-black leading-8">Not yet. Skyline has not started today.</p>
+          <p className="text-2xl font-black leading-8">Not yet.</p>
           <p className="mt-1 text-base leading-7 text-muted-foreground">
-            The first train reaches Pearl Highlands at {clockFromSeconds(answer.firstSeconds)}, in{" "}
-            {answer.minutesUntil} min.
+            The first train leaves an end station at {clockFromSeconds(answer.startSeconds)}, in{" "}
+            {formatDriveMinutes(answer.minutesUntil)}.
           </p>
         </>
       );
     case "ended":
       return (
         <>
-          <p className="text-2xl font-black leading-8">No. Today's trains have finished.</p>
+          <p className="text-2xl font-black leading-8">No. Today's service is over.</p>
           <p className="mt-1 text-base leading-7 text-muted-foreground">
-            No more trains leave Pearl Highlands today. Service starts again tomorrow; see the hours
-            below.
+            The last train has reached the end of the line. Service starts again tomorrow.
           </p>
         </>
       );
@@ -93,9 +96,10 @@ function Headline({ answer }: { answer: SkylineNowAnswer }) {
 }
 
 /**
- * "Is Skyline running right now": answered from today's published timetable, labelled as the
+ * "Is Skyline running right now": answered from the published timetable, labelled as the
  * schedule (not train tracking). Everything time-sensitive is worked out in the browser from a
- * two-minute shared reading, so the server HTML carries the question and no numbers.
+ * two-minute shared reading, so the server HTML carries the question, the usual hours and no
+ * live numbers. The card keeps one height while loading so nothing below it moves.
  */
 export function SkylineNowCard({ refTag }: { refTag: string }) {
   const [ready, setReady] = useState(false);
@@ -110,13 +114,24 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
     if (needsRefresh) void refetch();
   }, [needsRefresh, refetch]);
 
-  const unavailable = ready && !query.isLoading && (!answer || needsRefresh) && !query.isFetching;
-  const shown = answer && answer.state !== "refresh" && answer.state !== "stale" ? answer : null;
+  const shown = answer && !needsRefresh ? answer : null;
+  const failed = ready && !query.isLoading && !query.isFetching && !shown;
+  // With no answer: if the card is already on screen keep its space (one calm line); if it is
+  // still below the screen, collapse quietly. null = not decided yet.
+  const box = useRef<HTMLElement>(null);
+  const [keepSpace, setKeepSpace] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!failed) return setKeepSpace(null);
+    const top = box.current?.getBoundingClientRect().top;
+    setKeepSpace(top !== undefined && top < window.innerHeight);
+  }, [failed]);
+  const reserve = !failed || keepSpace !== false;
 
   return (
     <section
+      ref={box}
       aria-labelledby="skyline-now-heading"
-      className={`sg-card grid gap-3 p-4 sm:p-5 ${shown || !unavailable ? MIN_HEIGHT : ""}`}
+      className={`sg-card grid content-start gap-3 p-4 sm:p-5 ${reserve ? MIN_HEIGHT : ""}`}
     >
       <h2
         id="skyline-now-heading"
@@ -124,6 +139,12 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
       >
         Is Skyline running right now?
       </h2>
+      <p className="text-base leading-7">
+        <span className="font-bold">Usual hours: about 4:00 AM to 10:30 PM, every day.</span>{" "}
+        <a href="#know" className="font-medium text-primary underline underline-offset-4">
+          More below
+        </a>
+      </p>
       {shown ? (
         <>
           <div>
@@ -146,17 +167,17 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
             </dl>
           ) : null}
           <p className="text-sm leading-5 text-muted-foreground">
-            Scheduled, not live tracking. From today's timetable at {SKYLINE_CENTRAL_NAME}, read at{" "}
-            {clockFromSeconds(data?.checkedSeconds)} Hawaiʻi time. For delays or service alerts, see{" "}
-            <a
-              href="https://www.honolulutransit.org/"
-              rel="noopener noreferrer"
-              className="font-medium text-primary underline underline-offset-4"
-            >
-              honolulutransit.org
-            </a>
-            .
+            Scheduled, not live tracking. Today's timetable, read at{" "}
+            {clockFromSeconds(data?.checkedSeconds)} Hawaiʻi time. Times are for{" "}
+            {SKYLINE_CENTRAL_NAME}.
           </p>
+          <a
+            href="https://www.honolulutransit.org/"
+            rel="noopener noreferrer"
+            className="flex min-h-11 items-center text-base font-medium text-primary underline underline-offset-4"
+          >
+            Delays or service alerts: honolulutransit.org
+          </a>
           <a
             href={`/?ref=${refTag}`}
             onClick={markWelcomeSeen}
@@ -166,9 +187,9 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
             <ChevronRight aria-hidden="true" className="size-4" />
           </a>
         </>
-      ) : unavailable ? (
+      ) : failed ? (
         <p className="text-base leading-7 text-muted-foreground">
-          Today's timetable could not be read just now. The hours below are the usual ones.
+          Today's timetable could not be read just now. Use the usual hours above.
         </p>
       ) : (
         <p className="text-base leading-7 text-muted-foreground">Checking today's timetable.</p>
