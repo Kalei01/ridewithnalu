@@ -31,6 +31,10 @@ export type Setup = {
   destReturnStopName: string;
   destReturnWalkM: number | null;
   allowDrive: boolean;
+  /** Where the start came from: the name the rider typed, searched or picked. Absent for GPS. */
+  startName?: string;
+  /** GPS fix accuracy in metres when the start is the phone's location; null for a named start. */
+  startAccuracyM?: number | null;
 };
 
 export type Leg = {

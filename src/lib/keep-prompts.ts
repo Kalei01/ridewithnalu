@@ -30,6 +30,28 @@ export function dismissedRecently(dismissedAt: number, now: number): boolean {
 
 type Point = { lat: number | null; lon: number | null };
 
+/** A phone location fix this rough could be the wrong building. */
+export const MAX_START_ACCURACY_M = 50;
+
+export type StartInfo = {
+  name?: string | null | undefined;
+  accuracyM?: number | null | undefined;
+};
+
+/**
+ * What to call the start in the prompt. A typed, searched or picked start has
+ * its own name. A GPS start is "where you are now", offered only for a sharp
+ * fix (a number, 50 m or better). Anything else (no name, no accuracy) is not offered.
+ */
+export function startLabel(start: StartInfo): { label: string; gps: boolean } | null {
+  const name = start.name?.trim();
+  if (name) return { label: name, gps: false };
+  const accuracy = start.accuracyM;
+  if (typeof accuracy === "number" && Number.isFinite(accuracy) && accuracy <= MAX_START_ACCURACY_M)
+    return { label: "where you are now", gps: true };
+  return null;
+}
+
 /**
  * The trip can be kept as Home -> Work only when there is no saved Home or Work
  * yet, both ends have exact coordinates, they are different places, and the trip
@@ -40,9 +62,16 @@ export function canOfferSave(input: {
   from: Point;
   to: Point;
   reversed: boolean;
+  start: StartInfo;
+  /** The destination is a tapped transit stop: a stop isn't a workplace. */
+  destIsTappedStop: boolean;
+  /** Signed-in riders: places have finished syncing (never offer while loading). */
+  placesSyncReady: boolean;
   dismissedAt: number;
   now: number;
 }): boolean {
+  if (!input.placesSyncReady || input.destIsTappedStop) return false;
+  if (!startLabel(input.start)) return false;
   if (findByKind(input.places, "home") || findByKind(input.places, "work")) return false;
   if (input.reversed) return false;
   if (!hasValidCoordinates(input.from) || !hasValidCoordinates(input.to)) return false;
@@ -82,16 +111,18 @@ export function pickKeepPrompt(input: {
  */
 export function placesWithCommute(
   places: SavedPlace[],
-  from: { lat: number; lon: number },
+  from: { lat: number; lon: number; name?: string },
   to: { lat: number; lon: number; name: string; address?: string },
   now = new Date().toISOString(),
 ): SavedPlace[] | null {
   if (findByKind(places, "home") || findByKind(places, "work")) return null;
   const name = to.name.trim() || "Work";
+  // A named start is saved under the name shown; a GPS fix has no name worth keeping.
+  const homeName = from.name?.trim() || "Home";
   let next = upsertPlace(
     places,
     makeSavedPlace(
-      { kind: "home", name: "Home", address: "Home", lat: from.lat, lon: from.lon },
+      { kind: "home", name: homeName, address: homeName, lat: from.lat, lon: from.lon },
       now,
     ),
     now,

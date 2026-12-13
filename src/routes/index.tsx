@@ -77,6 +77,7 @@ import {
   clockInputValue,
   findByKind,
   hasValidCoordinates,
+  mergeSavedPlaces,
   migrateSavedPlaces,
   parseSavedPlaces,
   parseClockInput,
@@ -515,17 +516,8 @@ function Index() {
         // a failed restore; let the rider retry while their local places remain usable.
         if (error) throw error;
         const remotePlaces = parseSavedPlaces(JSON.stringify(data?.saved_places ?? []));
-        const merged = new Map<string, SavedPlace>();
-        for (const place of remotePlaces) {
-          const current = merged.get(place.id);
-          if (!current || place.updatedAt >= current.updatedAt) merged.set(place.id, place);
-        }
         const latestState = syncStateRef.current;
-        for (const place of latestState.savedPlaces) {
-          const current = merged.get(place.id);
-          if (!current || place.updatedAt >= current.updatedAt) merged.set(place.id, place);
-        }
-        const nextPlaces = Array.from(merged.values());
+        const nextPlaces = mergeSavedPlaces(remotePlaces, latestState.savedPlaces);
         if (nextPlaces.length) persistPlaces(nextPlaces);
         const preferences =
           data?.preferences &&
@@ -4153,6 +4145,8 @@ function Index() {
         homeLon: stop.lon,
         homeStopId: data[0].stop_id,
         homeStopName: data[0].stop_name ?? "",
+        startName: stop.stopName,
+        startAccuracyM: null,
       };
       if (hasValidCoordinates({ lat: next.destLat, lon: next.destLon })) saveSetup(next);
       else {
@@ -4220,7 +4214,7 @@ function Index() {
 
   /** Build the trip from a start point to a destination and open it. Shared by the one-tap and link flows. */
   async function buildTripFrom(
-    origin: { lat: number; lon: number },
+    origin: { lat: number; lon: number; name?: string; accuracyM?: number | null },
     destination: { name: string; address: string; lat: number; lon: number },
     options: { quiet?: boolean } = {},
   ) {
@@ -4235,6 +4229,8 @@ function Index() {
         homeStopName: rail?.stop_name ?? "",
         homeLat: origin.lat,
         homeLon: origin.lon,
+        ...(origin.name ? { startName: origin.name } : {}),
+        startAccuracyM: origin.name ? null : (origin.accuracyM ?? null),
         destinationName: destination.name,
         destinationAddress: destination.address,
         destLat: destination.lat,
@@ -4261,7 +4257,7 @@ function Index() {
     setLinkStatus("pending");
     try {
       await buildTripFrom(
-        { lat: place.lat, lon: place.lon },
+        { lat: place.lat, lon: place.lon, name: place.name },
         { name: linkTrip.name, address: linkTrip.name, lat: linkTrip.lat, lon: linkTrip.lon },
         { quiet: true },
       );
@@ -4340,7 +4336,9 @@ function Index() {
             return;
           }
           if (link) linkStartTakenRef.current = true;
-          await buildTripFrom(origin, destination, { quiet: link });
+          await buildTripFrom({ ...origin, accuracyM: position.coords.accuracy }, destination, {
+            quiet: link,
+          });
           if (link) setLinkStatus("done");
           const accuracy = position.coords.accuracy;
           const precision = Number.isFinite(accuracy)
@@ -4854,8 +4852,10 @@ function Index() {
           tripDirection={tripDirection}
           verdict={verdict}
           weather={weather}
-          destinationAddress={setup.destinationAddress}
           persistPlaces={persistPlaces}
+          start={{ name: setup.startName, accuracyM: setup.startAccuracyM }}
+          destIsTappedStop={Boolean(setup.destStopId) && setup.destStopWalkM === 0}
+          placesSyncReady={!user || (syncReadyUser === user.id && placesSyncStatus !== "loading")}
         />
 
         <TripCommitmentSection

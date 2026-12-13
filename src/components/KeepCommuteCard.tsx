@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BellRing, Bookmark, X } from "lucide-react";
+import { Bookmark, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InstallNaluCard } from "@/components/InstallNaluCard";
 import {
@@ -13,6 +13,8 @@ import {
   pickKeepPrompt,
   placesWithCommute,
   readDismissedAt,
+  startLabel,
+  type StartInfo,
 } from "@/lib/keep-prompts";
 import { activeRegion } from "@/lib/region";
 import type { SavedPlace } from "@/lib/places/saved-places";
@@ -30,7 +32,9 @@ export function KeepCommuteCard({
   from,
   to,
   destinationName,
-  destinationAddress,
+  start: startInfo,
+  destIsTappedStop,
+  placesSyncReady,
   reversed,
   answerReady,
   tripUnderWay,
@@ -40,7 +44,9 @@ export function KeepCommuteCard({
   from: Point;
   to: Point;
   destinationName: string;
-  destinationAddress: string;
+  start: StartInfo;
+  destIsTappedStop: boolean;
+  placesSyncReady: boolean;
   reversed: boolean;
   answerReady: boolean;
   tripUnderWay: boolean;
@@ -54,6 +60,18 @@ export function KeepCommuteCard({
     installDismissedAt: number;
   } | null>(null);
   const [phase, setPhase] = useState<"offer" | "saved" | "dismissed">("offer");
+  const [fading, setFading] = useState(false);
+
+  // The confirmation is a passing note: it fades out after about 6 seconds.
+  useEffect(() => {
+    if (phase !== "saved") return;
+    const fade = window.setTimeout(() => setFading(true), 5600);
+    const gone = window.setTimeout(() => setPhase("dismissed"), 6000);
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(gone);
+    };
+  }, [phase]);
 
   useEffect(() => {
     const installed = isInstalledApp();
@@ -72,13 +90,13 @@ export function KeepCommuteCard({
     return (
       <section
         aria-label="Commute saved"
-        className="mt-3 flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm leading-6 animate-in fade-in duration-200 motion-reduce:animate-none"
+        role="status"
+        className={`mt-3 rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm leading-6 transition-opacity duration-300 motion-reduce:transition-none ${fading ? "opacity-0" : "opacity-100"}`}
       >
-        <BellRing className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
         <p className="text-foreground">
           <span className="font-semibold">Saved as your commute.</span>{" "}
           {activeRegion().hasTransit
-            ? "Want a nudge when it's time to leave? Tap below."
+            ? "Want a nudge when it's time to leave?"
             : "Home and Work are ready for next time."}
         </p>
       </section>
@@ -88,7 +106,17 @@ export function KeepCommuteCard({
   const pick = pickKeepPrompt({
     answerReady,
     tripUnderWay,
-    save: canOfferSave({ places, from, to, reversed, dismissedAt: facts.saveDismissedAt, now }),
+    save: canOfferSave({
+      places,
+      from,
+      to,
+      reversed,
+      start: startInfo,
+      destIsTappedStop,
+      placesSyncReady,
+      dismissedAt: facts.saveDismissedAt,
+      now,
+    }),
     install: canOfferInstall({
       visits: facts.visits,
       installed: facts.installed,
@@ -106,12 +134,15 @@ export function KeepCommuteCard({
   )
     return null;
 
-  const start = { lat: from.lat, lon: from.lon };
-  const end = { lat: to.lat, lon: to.lon, name: destinationName, address: destinationAddress };
+  const shown = startLabel(startInfo);
+  if (!shown) return null;
+  const destName = destinationName.trim() || "your destination";
+  const start = { lat: from.lat, lon: from.lon, ...(shown.gps ? {} : { name: shown.label }) };
+  const end = { lat: to.lat, lon: to.lon, name: destName, address: destName };
 
   return (
     <section
-      aria-label="Make this your commute"
+      aria-label="Save this trip as your commute"
       className="relative mt-3 rounded-lg border border-primary/30 bg-primary/10 p-4 pr-12 animate-in fade-in duration-200 motion-reduce:animate-none"
     >
       <button
@@ -125,10 +156,11 @@ export function KeepCommuteCard({
       >
         <X className="size-4" />
       </button>
-      <p className="text-base font-semibold text-foreground">Make this your commute?</p>
+      <p className="text-base font-semibold text-foreground">Save this trip as your commute?</p>
       <p className="mt-1 text-sm leading-6 text-muted-foreground">
-        Nalu keeps where you started as Home and {destinationName || "this place"} as Work, so next
-        time it's one tap.
+        <span className="font-medium text-foreground">Home:</span> {shown.label}
+        {" · "}
+        <span className="font-medium text-foreground">Work:</span> {destName}
       </p>
       <Button
         type="button"

@@ -256,3 +256,27 @@ export function clockInputValue(seconds: number | null | undefined): string {
   const total = ((Math.round(seconds / 60) % 1440) + 1440) % 1440;
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
+
+/**
+ * Merge a signed-in account's saved places with this phone's: same id keeps the
+ * newer copy, and Home / Work (only one of each) keep the newer copy by kind, so
+ * a phone-made Home never sits beside the account's Home.
+ */
+export function mergeSavedPlaces(remote: SavedPlace[], local: SavedPlace[]): SavedPlace[] {
+  const byId = new Map<string, SavedPlace>();
+  for (const place of [...remote, ...local]) {
+    const current = byId.get(place.id);
+    if (!current || place.updatedAt >= current.updatedAt) byId.set(place.id, place);
+  }
+  const byKind = new Map<string, SavedPlace>();
+  const rest: SavedPlace[] = [];
+  for (const place of byId.values()) {
+    if (place.kind !== "home" && place.kind !== "work") {
+      rest.push(place);
+      continue;
+    }
+    const current = byKind.get(place.kind);
+    if (!current || place.updatedAt >= current.updatedAt) byKind.set(place.kind, place);
+  }
+  return [...byKind.values(), ...rest].sort(byKindOrder);
+}

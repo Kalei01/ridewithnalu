@@ -51,7 +51,9 @@ export type VerdictFollowUpSectionProps = {
   tripDirection: import("@/lib/trip-direction").ResolvedTripDirection;
   verdict: import("@/lib/commute-model").UiDecisionState;
   weather: NoInfer<import("@/lib/weather.functions").WeatherResult> | undefined;
-  destinationAddress: string;
+  start: { name?: string | undefined; accuracyM?: number | null | undefined };
+  destIsTappedStop: boolean;
+  placesSyncReady: boolean;
   persistPlaces: (next: import("@/lib/places/saved-places").SavedPlace[]) => void;
 };
 
@@ -78,7 +80,9 @@ export function VerdictFollowUpSection(props: VerdictFollowUpSectionProps) {
     tripDirection,
     verdict,
     weather,
-    destinationAddress,
+    start,
+    destIsTappedStop,
+    placesSyncReady,
     persistPlaces,
   } = props;
   return (
@@ -139,7 +143,9 @@ export function VerdictFollowUpSection(props: VerdictFollowUpSectionProps) {
           from={tripDirection.from}
           to={tripDirection.to}
           destinationName={tripArrivalLabel}
-          destinationAddress={destinationAddress}
+          start={start}
+          destIsTappedStop={destIsTappedStop}
+          placesSyncReady={placesSyncReady}
           reversed={tripDirection.reverseTrip || tripDirection.inbound}
           answerReady={
             !optionsLoading &&

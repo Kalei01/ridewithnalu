@@ -428,13 +428,20 @@ export function SetupDialog({
         setBusy(false);
         // No station nearby (or off Oʻahu): still plan from here, by car and on foot.
         const nearest = data?.[0] ?? null;
-        setDraft((current) => ({
-          ...current,
-          homeLat: lat,
-          homeLon: lon,
-          homeStopId: nearest?.stop_id ?? "",
-          homeStopName: nearest?.stop_name ?? "",
-        }));
+        setDraft((current) => {
+          // A GPS start has no name; drop any name left from an earlier pick.
+          const { startName: _previousName, ...rest } = current;
+          return {
+            ...rest,
+            homeLat: lat,
+            homeLon: lon,
+            homeStopId: nearest?.stop_id ?? "",
+            homeStopName: nearest?.stop_name ?? "",
+            startAccuracyM: Number.isFinite(position.coords.accuracy)
+              ? position.coords.accuracy
+              : null,
+          };
+        });
         setOriginLabel("Current location");
         setStationDistanceM(nearest ? Number(nearest.distance_m) : null);
         const accuracy = position.coords.accuracy;
@@ -483,6 +490,8 @@ export function SetupDialog({
         homeLon: place.lon,
         homeStopId: nearest?.stop_id ?? current.homeStopId,
         homeStopName: nearest?.stop_name ?? current.homeStopName,
+        startName: label ?? place.name,
+        startAccuracyM: null,
       }));
       if (nearest) setStationDistanceM(Number(nearest.distance_m));
     } finally {
