@@ -618,8 +618,9 @@ export async function bestTransitBetween(
 async function skylineServiceStatus(
   afterSeconds: number,
 ): Promise<"service-active" | "service-ended" | "service-unknown"> {
-  const daySeconds = ((afterSeconds % 86400) + 86400) % 86400;
-  const running = skylineServiceAt(await skylineTodayWindows(), daySeconds);
+  // Only today's timetable is on hand: a time on another day is not judged against it.
+  if (afterSeconds < 0 || afterSeconds >= 86400) return "service-unknown";
+  const running = skylineServiceAt(await skylineTodayWindows(), afterSeconds);
   return running === null ? "service-unknown" : running ? "service-active" : "service-ended";
 }
 

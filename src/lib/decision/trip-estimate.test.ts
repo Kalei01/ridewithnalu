@@ -390,13 +390,22 @@ describe("Mapbox fallback drive evidence", () => {
   it("is marked partial and the verdict is never 'high' confidence", () => {
     for (const extra of [
       { provider: "mapbox" },
-      { typicalChecked: false },
-      { incidentsAvailable: false },
+      { provider: "tomtom", typicalChecked: false, incidentsAvailable: false },
     ]) {
       const thin = sample(extra);
       expect(thin.source.partial).toBe(true);
       expect(decideTrip(thin, rail(70)).state).toBe("drive");
       expect(decideTrip(thin, rail(70)).confidence).toBe("moderate");
+    }
+    // A TomTom future estimate never has a baseline; a live TomTom baseline miss with incidents
+    // checked is still real context: both stay "high".
+    for (const extra of [
+      { provider: "tomtom", trafficBasis: "future-estimate", typicalChecked: false, incidentsAvailable: false },
+      { provider: "tomtom", typicalChecked: false, incidentsAvailable: true },
+    ]) {
+      const normal = sample(extra);
+      expect(normal.source.partial).toBeUndefined();
+      expect(decideTrip(normal, rail(70)).confidence).toBe("high");
     }
     const full = sample({ provider: "tomtom", typicalChecked: true, incidentsAvailable: true });
     expect(full.source.partial).toBeUndefined();

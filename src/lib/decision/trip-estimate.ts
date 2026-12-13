@@ -174,9 +174,13 @@ export function driveEstimate(input: {
       name: "TomTom",
       basis: drive.trafficBasis,
       fetchedAt: drive.fetchedAt,
+      // Only a raw live time with no context at all: a fallback provider, or a live reading with
+      // neither a usual-time baseline nor an incident check. Future-departure TomTom estimates
+      // never have a baseline and a missed baseline alone is not thin evidence.
       ...(drive.provider === "mapbox" ||
-      drive.typicalChecked === false ||
-      drive.incidentsAvailable === false
+      (drive.trafficBasis === "live" &&
+        drive.typicalChecked === false &&
+        drive.incidentsAvailable === false)
         ? { partial: true }
         : {}),
       quality:
