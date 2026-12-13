@@ -10,7 +10,7 @@ export type GuidanceInstruction = {
 };
 
 export type RouteCorridor = {
-  /** Short, bold headline: "Via Kualakaʻi Pkwy → H-1 East". */
+  /** Short, bold headline: "Via Kualakaʻi Pkwy → H-1 eastbound". */
   label: string;
   /** Ordered road names that carry most of the drive. */
   roads: string[];
@@ -257,9 +257,7 @@ export function extractCorridor(
       if (!isFreeway(baseName)) return name;
       const stated = statedDirections.get(baseName);
       if (stated) return `${baseName} ${stated}`;
-      return endpoints
-        ? `${baseName} ${freewayDirection(baseName, endpoints)}`
-        : name;
+      return endpoints ? `${baseName} ${freewayDirection(baseName, endpoints)}` : name;
     })
     // The feed can name one freeway two ways ("H-1" and "H-1 East"); say it once.
     .filter(
@@ -269,7 +267,11 @@ export function extractCorridor(
 
   // Riders read "H-1 eastbound"; `roads` keeps the feed's "H-1 East" for matching.
   const spoken = roads.map((road) =>
-    road.replace(/\s+(East|West|North|South)$/, (_m, d: string) => ` ${d.toLowerCase()}bound`),
+    // Freeways only: a street whose name ends in a compass word ("King St South") keeps its name.
+    road.replace(
+      /^((?:H-\d+|Moanalua Fwy)\s+)(East|West|North|South)$/,
+      (_m, f: string, d: string) => `${f}${d.toLowerCase()}bound`,
+    ),
   );
   return { label: `Via ${spoken.join(" → ")}`, roads, allRoads: [...spans.keys()] };
 }
