@@ -2,29 +2,31 @@ import { honoluluDateKey, honoluluSeconds } from "@/lib/commute-formatting";
 import { plannerClient } from "@/lib/transit-plan.server";
 import { readShared, sharedAnswer, writeShared } from "@/lib/home/shared-cache.server";
 import {
-  KALIHI_END,
-  KAPOLEI_END,
-  SKYLINE_CENTRAL_STOP,
   SKYLINE_NOW_MISS_MS,
-  SKYLINE_NOW_REFRESH_MS,
-  composeSkylineNow,
+  composeSkylineDay,
+  readingFrom,
+  type SkylineDay,
   type SkylineNowData,
   type StopTimeRow,
 } from "./skyline-now";
 
 const MISS_KEY = "skyline-now-miss-v1";
-const CHUNK = 100;
+/** PostgREST returns at most this many rows a request; a result this long may have been cut off. */
+const ROW_CAP = 1000;
+/** 50 trips × 13 stops stays under the cap with room to spare. */
+const TRIP_CHUNK = 50;
+const MAX_TRIP_PAGES = 5;
+const DAY_SECONDS = 86400;
+/** The day's timetable is kept until a little after 3 AM Honolulu time the next day. */
+const KEEP_UNTIL_HOUR = 3;
+const KEEP_MARGIN_S = 10 * 60;
 
 /** Which services run on a date (the RPC is not in the generated types). */
 async function serviceIds(date: string) {
-  const reply = (await plannerClient().rpc(
+  return (await plannerClient().rpc(
     "active_service_ids_on" as never,
     { p_date: date } as never,
-  )) as {
-    data: Array<{ service_id: string }> | null;
-    error: unknown;
-  };
-  return reply;
+  )) as { data: Array<{ service_id: string }> | null; error: unknown };
 }
 
 const previousDay = (key: string) => {
@@ -32,13 +34,18 @@ const previousDay = (key: string) => {
   return new Date(Date.UTC(y!, m! - 1, d! - 1)).toISOString().slice(0, 10);
 };
 
+/** How long a day's timetable stays good: until just after the next 3 AM in Honolulu. */
+export function dayKeepMs(nowSeconds: number): number {
+  const untilThree = (KEEP_UNTIL_HOUR * 3600 - nowSeconds + DAY_SECONDS) % DAY_SECONDS;
+  return ((untilThree === 0 ? DAY_SECONDS : untilThree) + KEEP_MARGIN_S) * 1000;
+}
+
 /**
- * One timetable reading from the GTFS tables (service calendar, trips, stop times): today's
- * service and yesterday's (for trips running past midnight). Null whenever any read fails or the
- * timetable is expired. No traffic provider.
+ * Reads the GTFS tables for one service date: today's service and yesterday's (trips running past
+ * midnight). Null whenever a read fails, a result may have hit the row cap, or the timetable is
+ * expired. No traffic provider.
  */
-export async function buildSkylineNow(now: Date = new Date()): Promise<SkylineNowData | null> {
-  const nowSeconds = honoluluSeconds(now);
+export async function buildSkylineDay(now: Date = new Date()): Promise<SkylineDay | null> {
   const today = honoluluDateKey(now);
   const client = plannerClient();
   const [routes, todayIds, yesterdayIds, expiry] = await Promise.all([
@@ -58,52 +65,68 @@ export async function buildSkylineNow(now: Date = new Date()): Promise<SkylineNo
   const services = [...new Set([...todaySet, ...yesterdaySet])];
   if (services.length === 0) return null;
 
-  const trips = await client
-    .from("trips")
-    .select("trip_id,service_id")
-    .in("route_id", routeIds)
-    .in("service_id", services);
-  if (trips.error) return null;
+  // Every Skyline trip on those services, page by page so a late trip is never cut off.
+  const tripRows: Array<{ trip_id: string; service_id: string | null }> = [];
+  for (let page = 0; ; page += 1) {
+    if (page >= MAX_TRIP_PAGES) return null;
+    const read = await client
+      .from("trips")
+      .select("trip_id,service_id")
+      .in("route_id", routeIds)
+      .in("service_id", services)
+      .order("trip_id")
+      .range(page * ROW_CAP, page * ROW_CAP + ROW_CAP - 1);
+    if (read.error) return null;
+    tripRows.push(...(read.data ?? []));
+    if ((read.data ?? []).length < ROW_CAP) break;
+  }
   const frames: Record<string, number[]> = {};
   let serviceToday = false;
-  for (const trip of trips.data ?? []) {
+  for (const trip of tripRows) {
     if (!trip.service_id) continue;
     const list = (frames[trip.trip_id] ??= []);
     if (todaySet.has(trip.service_id)) {
       list.push(0);
       serviceToday = true;
     }
-    if (yesterdaySet.has(trip.service_id)) list.push(-86400);
+    if (yesterdaySet.has(trip.service_id)) list.push(-DAY_SECONDS);
   }
   const tripIds = Object.keys(frames);
   const reads = await Promise.all(
-    Array.from({ length: Math.ceil(tripIds.length / CHUNK) }, (_, i) =>
+    Array.from({ length: Math.ceil(tripIds.length / TRIP_CHUNK) }, (_, i) =>
       client
         .from("stop_times")
-        .select("trip_id,stop_id,arrival_time,departure_time")
-        .in("trip_id", tripIds.slice(i * CHUNK, (i + 1) * CHUNK))
-        .in("stop_id", [KAPOLEI_END, KALIHI_END, SKYLINE_CENTRAL_STOP]),
+        .select("trip_id,stop_id,stop_sequence,arrival_time,departure_time")
+        .in("trip_id", tripIds.slice(i * TRIP_CHUNK, (i + 1) * TRIP_CHUNK)),
     ),
   );
-  if (reads.some((read) => read.error)) return null;
+  // A batch as long as the cap may have lost rows: unavailable beats a silently short trip.
+  if (reads.some((read) => read.error || (read.data ?? []).length >= ROW_CAP)) return null;
   const rows = reads.flatMap((read) => (read.data ?? []) as StopTimeRow[]);
   if (rows.length === 0) return null;
-  return composeSkylineNow({
-    nowMs: now.getTime(),
-    nowSeconds,
-    serviceToday,
-    frames,
-    rows,
-  });
+  return composeSkylineDay({ serviceToday, frames, rows });
 }
 
-/** Shared by everyone for two minutes; a failed read is not repeated for 30 seconds. */
-export async function skylineNow(): Promise<SkylineNowData | null> {
-  const entry = await sharedAnswer("skyline-now-v2", SKYLINE_NOW_REFRESH_MS, async () => {
-    if (await readShared<boolean>(MISS_KEY, SKYLINE_NOW_MISS_MS)) return null;
-    const data = await buildSkylineNow().catch(() => null);
-    if (!data) await writeShared(MISS_KEY, true, Math.ceil(SKYLINE_NOW_MISS_MS / 1000));
-    return data;
-  });
-  return entry?.value ?? null;
+type Deps = { now?: () => Date; build?: (now: Date) => Promise<SkylineDay | null> };
+
+/**
+ * The shared answer. The day's timetable is read once per service date (kept until just after
+ * 3 AM the next day, a failed read not repeated for 30 seconds); each request then works out
+ * running / not yet / ended and the next trains from it and the clock, with no database call.
+ */
+export async function skylineNow(deps: Deps = {}): Promise<SkylineNowData | null> {
+  const now = deps.now?.() ?? new Date();
+  const nowSeconds = honoluluSeconds(now);
+  const build = deps.build ?? buildSkylineDay;
+  const entry = await sharedAnswer(
+    `skyline-day-v1:${honoluluDateKey(now)}`,
+    dayKeepMs(nowSeconds),
+    async () => {
+      if (await readShared<boolean>(MISS_KEY, SKYLINE_NOW_MISS_MS)) return null;
+      const day = await build(now).catch(() => null);
+      if (!day) await writeShared(MISS_KEY, true, Math.ceil(SKYLINE_NOW_MISS_MS / 1000));
+      return day;
+    },
+  );
+  return entry?.value ? readingFrom(entry.value, now.getTime(), nowSeconds) : null;
 }

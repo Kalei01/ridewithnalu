@@ -5,6 +5,8 @@
  * never from hours written in code. Trips listed after midnight under yesterday's service day
  * (times past 24:00) are counted. The central station supplies only the "next trains" list.
  */
+import { SKYLINE_STOP_IDS } from "@/lib/rail/station-names";
+
 export const SKYLINE_CENTRAL_STOP = "10053";
 export const SKYLINE_CENTRAL_NAME = "Pearl Highlands (Waiawa)";
 export const KAPOLEI_END = "10047";
@@ -88,6 +90,7 @@ export function answerFor(
 export type StopTimeRow = {
   trip_id: string;
   stop_id: string;
+  stop_sequence: number;
   arrival_time: string | null;
   departure_time: string | null;
 };
@@ -99,18 +102,33 @@ export function gtfsSeconds(value: string | null | undefined): number | null {
 }
 
 /**
- * Builds the reading from the timetable rows. `frames` maps each Skyline trip to the day
- * frames it runs in: 0 = today's service, -86400 = yesterday's (its times are shifted back a
- * day so 25:00 reads as 1:00 AM today). Returns null when the data can't support an honest
- * answer: no rows at all, or a day the calendar says has service but no usable trips.
+ * What the timetable says for one service day. It only changes when the day does, so the server
+ * keeps it for the day and every request works out the answer from it and the clock.
  */
-export function composeSkylineNow(input: {
-  nowMs: number;
-  nowSeconds: number;
+export type SkylineDay = {
+  /** The calendar has Skyline trips on today's date. */
+  serviceToday: boolean;
+  /** Stretches of today (seconds after midnight, merged) with at least one trip on the line. */
+  windows: SkylineWindow[];
+  /** Every departure from the central station today (yesterday's after-midnight ones shifted), soonest first. */
+  trains: SkylineTrain[];
+};
+
+const lineIndex = (stop: string) => SKYLINE_STOP_IDS.indexOf(stop);
+
+/**
+ * Builds the day from the timetable rows. `frames` maps each Skyline trip to the day frames it
+ * runs in: 0 = today's service, -86400 = yesterday's (times shifted back a day, so 25:00 reads
+ * as 1:00 AM). Every trip counts, full line or partial: its window runs from its first stop's
+ * departure to its last stop's arrival. Returns null when the data can't support an honest
+ * answer: a calendar day with service but no usable trips, or no trip touching an end station
+ * (the stop ids may have been renumbered).
+ */
+export function composeSkylineDay(input: {
   serviceToday: boolean;
   frames: Record<string, number[]>;
   rows: StopTimeRow[];
-}): SkylineNowData | null {
+}): SkylineDay | null {
   const byTrip = new Map<string, StopTimeRow[]>();
   for (const row of input.rows) {
     const list = byTrip.get(row.trip_id) ?? [];
@@ -119,33 +137,30 @@ export function composeSkylineNow(input: {
   }
   const raw: SkylineWindow[] = [];
   const trains: SkylineTrain[] = [];
-  for (const [tripId, rows] of byTrip) {
-    const at = (stop: string) => rows.find((row) => row.stop_id === stop);
-    const kapolei = at(KAPOLEI_END);
-    const kalihi = at(KALIHI_END);
-    if (!kapolei || !kalihi) continue; // not an end-to-end trip: never guess its direction
-    const kapoleiDepart = gtfsSeconds(kapolei.departure_time);
-    const kalihiDepart = gtfsSeconds(kalihi.departure_time);
-    const kapoleiArrive = gtfsSeconds(kapolei.arrival_time) ?? kapoleiDepart;
-    const kalihiArrive = gtfsSeconds(kalihi.arrival_time) ?? kalihiDepart;
-    if (
-      kapoleiDepart === null ||
-      kalihiDepart === null ||
-      kapoleiArrive === null ||
-      kalihiArrive === null
-    )
-      continue;
-    const toward = kapoleiDepart < kalihiDepart ? "kalihi" : "kapolei";
-    const start = Math.min(kapoleiDepart, kalihiDepart);
-    const end = toward === "kalihi" ? kalihiArrive : kapoleiArrive;
-    const central = at(SKYLINE_CENTRAL_STOP);
+  let touchesEnd = false;
+  for (const [tripId, unsorted] of byTrip) {
+    const rows = [...unsorted].sort((a, b) => a.stop_sequence - b.stop_sequence);
+    const first = rows[0]!;
+    const last = rows[rows.length - 1]!;
+    if (rows.some((row) => row.stop_id === KAPOLEI_END || row.stop_id === KALIHI_END))
+      touchesEnd = true;
+    const start = gtfsSeconds(first.departure_time) ?? gtfsSeconds(first.arrival_time);
+    const end = gtfsSeconds(last.arrival_time) ?? gtfsSeconds(last.departure_time);
+    if (start === null || end === null) continue;
+    const central = rows.find((row) => row.stop_id === SKYLINE_CENTRAL_STOP);
     const centralDepart = central ? gtfsSeconds(central.departure_time) : null;
+    const a = lineIndex(first.stop_id);
+    const b = lineIndex(last.stop_id);
+    // Direction from the line order of where the trip starts and stops, never guessed.
+    const toward = a >= 0 && b >= 0 && a !== b ? (a < b ? "kalihi" : "kapolei") : null;
     for (const frame of input.frames[tripId] ?? []) {
       if (end + frame < 0) continue; // finished before today began
       raw.push({ start: start + frame, end: end + frame });
-      if (centralDepart !== null) trains.push({ departSeconds: centralDepart + frame, toward });
+      if (centralDepart !== null && toward)
+        trains.push({ departSeconds: centralDepart + frame, toward });
     }
   }
+  if (input.rows.length > 0 && !touchesEnd) return null;
   // The calendar says there is service but nothing usable came back: unavailable, not "none".
   if (input.serviceToday && raw.length === 0) return null;
   raw.sort((a, b) => a.start - b.start);
@@ -155,9 +170,13 @@ export function composeSkylineNow(input: {
     if (last && w.start <= last.end) last.end = Math.max(last.end, w.end);
     else windows.push({ ...w });
   }
-  const ahead = trains
-    .filter((train) => train.departSeconds >= input.nowSeconds)
-    .sort((a, b) => a.departSeconds - b.departSeconds);
+  trains.sort((a, b) => a.departSeconds - b.departSeconds);
+  return { serviceToday: input.serviceToday, windows, trains };
+}
+
+/** One reading for this moment from the day's timetable: no database involved. */
+export function readingFrom(day: SkylineDay, nowMs: number, nowSeconds: number): SkylineNowData {
+  const ahead = day.trains.filter((train) => train.departSeconds >= nowSeconds);
   const upcoming: SkylineTrain[] = [];
   let truncated = false;
   for (const direction of ["kapolei", "kalihi"] as const) {
@@ -167,10 +186,10 @@ export function composeSkylineNow(input: {
   }
   upcoming.sort((a, b) => a.departSeconds - b.departSeconds);
   return {
-    checkedAt: input.nowMs,
-    checkedSeconds: input.nowSeconds,
-    serviceToday: input.serviceToday,
-    windows,
+    checkedAt: nowMs,
+    checkedSeconds: nowSeconds,
+    serviceToday: day.serviceToday,
+    windows: day.windows,
     upcoming,
     truncated,
   };

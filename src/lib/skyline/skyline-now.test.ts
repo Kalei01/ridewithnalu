@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { answerFor, composeSkylineNow, type SkylineNowData, type StopTimeRow } from "./skyline-now";
+import {
+  answerFor,
+  composeSkylineDay,
+  readingFrom,
+  type SkylineNowData,
+  type StopTimeRow,
+} from "./skyline-now";
+import { dayKeepMs, skylineNow } from "./skyline-now.server";
 
 const H = 3600;
 const hms = (seconds: number) => {
@@ -7,16 +14,26 @@ const hms = (seconds: number) => {
   const m = Math.floor((seconds % H) / 60);
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`;
 };
-const at = (trip_id: string, stop_id: string, seconds: number): StopTimeRow => ({
+const at = (
+  trip_id: string,
+  stop_id: string,
+  seconds: number,
+  stop_sequence: number,
+): StopTimeRow => ({
   trip_id,
   stop_id,
+  stop_sequence,
   arrival_time: hms(seconds),
   departure_time: hms(seconds),
 });
 /** An end-to-end trip: leaves one end at `start`, passes Pearl Highlands, arrives 50 minutes on. */
 const trip = (id: string, start: number, toward: "kalihi" | "kapolei"): StopTimeRow[] => {
   const [from, to] = toward === "kalihi" ? ["10047", "10030"] : ["10030", "10047"];
-  return [at(id, from, start), at(id, "10053", start + 20 * 60), at(id, to, start + 50 * 60)];
+  return [
+    at(id, from, start, 1),
+    at(id, "10053", start + 20 * 60, 7),
+    at(id, to, start + 50 * 60, 13),
+  ];
 };
 
 const data = (over: Partial<SkylineNowData> = {}): SkylineNowData => ({
@@ -93,22 +110,40 @@ describe("answerFor", () => {
   });
 });
 
-describe("composeSkylineNow", () => {
-  const base = { nowMs: 5, nowSeconds: 14 * H, serviceToday: true };
-
-  it("builds windows from end-to-end trips, merged, with direction from where each leaves", () => {
+describe("composeSkylineDay and readingFrom", () => {
+  it("builds windows from trips, merged, with direction from where each trip runs", () => {
     const rows = [
       ...trip("a", 4 * H, "kalihi"),
       ...trip("b", 4 * H + 600, "kapolei"),
       ...trip("c", 14 * H + 300, "kalihi"),
     ];
-    const out = composeSkylineNow({ ...base, frames: { a: [0], b: [0], c: [0] }, rows })!;
-    expect(out.windows).toEqual([
+    const day = composeSkylineDay({
+      serviceToday: true,
+      frames: { a: [0], b: [0], c: [0] },
+      rows,
+    })!;
+    expect(day.windows).toEqual([
       { start: 4 * H, end: 4 * H + 60 * 60 },
       { start: 14 * H + 300, end: 14 * H + 3300 },
     ]);
-    expect(out.upcoming).toEqual([{ departSeconds: 14 * H + 300 + 20 * 60, toward: "kalihi" }]);
-    expect(out.truncated).toBe(false);
+    const reading = readingFrom(day, 5, 14 * H);
+    expect(reading.upcoming).toEqual([{ departSeconds: 14 * H + 300 + 20 * 60, toward: "kalihi" }]);
+    expect(reading.truncated).toBe(false);
+  });
+
+  it("a partial trip that runs past the last full-line trip keeps the line running to its end", () => {
+    // Last full trip arrives 22:50; a partial trip from Pearl Highlands to Kalihi arrives 23:20.
+    const partial = [
+      at("p", "10053", 22 * H + 40 * 60, 7),
+      at("p", "10033", 22 * H + 50 * 60, 9),
+      at("p", "10030", 23 * H + 20 * 60, 13),
+    ];
+    const rows = [...trip("last", 22 * H, "kalihi"), ...partial];
+    const day = composeSkylineDay({ serviceToday: true, frames: { last: [0], p: [0] }, rows })!;
+    expect(day.windows).toEqual([{ start: 22 * H, end: 23 * H + 20 * 60 }]);
+    const reading = readingFrom(day, 5, 22 * H + 30 * 60);
+    expect(answerFor(reading, 5, 22 * H + 55 * 60).state).toBe("running");
+    expect(answerFor(reading, 5, 23 * H + 25 * 60).state).toBe("ended");
   });
 
   it("shifts yesterday's service back a day so 24:30 is 12:30 AM, and drops what already finished", () => {
@@ -116,33 +151,71 @@ describe("composeSkylineNow", () => {
       ...trip("late", 24 * H + 1800 - 600, "kalihi"),
       ...trip("early", 20 * H, "kalihi"),
     ];
-    const out = composeSkylineNow({
-      ...base,
-      nowSeconds: 1800,
+    const day = composeSkylineDay({
+      serviceToday: false,
       frames: { late: [-86400], early: [-86400] },
       rows,
     })!;
-    expect(out.windows).toEqual([{ start: 1200, end: 1200 + 50 * 60 }]);
+    expect(day.windows).toEqual([{ start: 1200, end: 1200 + 50 * 60 }]);
   });
 
   it("exactly four trains ahead is not truncated; five is", () => {
-    const four = [0, 1, 2, 3].flatMap((i) => trip(`t${i}`, 15 * H + i * 600, "kalihi"));
     const frames = Object.fromEntries([0, 1, 2, 3, 4].map((i) => [`t${i}`, [0]]));
-    expect(composeSkylineNow({ ...base, frames, rows: four })!.truncated).toBe(false);
+    const four = [0, 1, 2, 3].flatMap((i) => trip(`t${i}`, 15 * H + i * 600, "kalihi"));
     const five = [0, 1, 2, 3, 4].flatMap((i) => trip(`t${i}`, 15 * H + i * 600, "kalihi"));
-    expect(composeSkylineNow({ ...base, frames, rows: five })!.truncated).toBe(true);
+    expect(
+      readingFrom(composeSkylineDay({ serviceToday: true, frames, rows: four })!, 5, 14 * H)
+        .truncated,
+    ).toBe(false);
+    expect(
+      readingFrom(composeSkylineDay({ serviceToday: true, frames, rows: five })!, 5, 14 * H)
+        .truncated,
+    ).toBe(true);
   });
 
-  it("is unavailable (null), never 'no trips', when the calendar has service but no trip is usable", () => {
+  it("is unavailable (null), never 'no trips', when service exists but nothing is usable or ids look renumbered", () => {
+    expect(composeSkylineDay({ serviceToday: true, frames: {}, rows: [] })).toBeNull();
+    // Trips exist but none touches an end station.
+    const renumbered = [at("a", "99991", 4 * H, 1), at("a", "99992", 5 * H, 2)];
     expect(
-      composeSkylineNow({ ...base, frames: { a: [0] }, rows: [at("a", "10053", 4 * H)] }),
+      composeSkylineDay({ serviceToday: true, frames: { a: [0] }, rows: renumbered }),
     ).toBeNull();
-    expect(composeSkylineNow({ ...base, frames: {}, rows: [] })).toBeNull();
   });
 
   it("with no service today and nothing running from yesterday, reports no windows", () => {
-    const out = composeSkylineNow({ ...base, serviceToday: false, frames: {}, rows: [] })!;
-    expect(out.windows).toEqual([]);
-    expect(answerFor(out, 5, 14 * H).state).toBe("no-service-today");
+    const day = composeSkylineDay({ serviceToday: false, frames: {}, rows: [] })!;
+    expect(day.windows).toEqual([]);
+    expect(answerFor(readingFrom(day, 5, 14 * H), 5, 14 * H).state).toBe("no-service-today");
+  });
+});
+
+describe("skylineNow day cache", () => {
+  const day = composeSkylineDay({
+    serviceToday: true,
+    frames: { a: [0] },
+    rows: trip("a", 4 * H, "kalihi"),
+  })!;
+  const at_ = (iso: string) => () => new Date(iso);
+
+  it("reads the timetable once per service date and works out each request from the clock", async () => {
+    let builds = 0;
+    const build = async () => {
+      builds += 1;
+      return day;
+    };
+    // 2026-12-20 is a fresh date for this test file (the shared cache lives for the whole run).
+    const first = await skylineNow({ now: at_("2026-12-20T18:00:00Z"), build }); // 8:00 AM HST
+    const later = await skylineNow({ now: at_("2026-12-20T22:30:00Z"), build }); // 12:30 PM HST
+    expect(builds).toBe(1);
+    expect(first?.checkedSeconds).toBe(8 * H);
+    expect(later?.checkedSeconds).toBe(12 * H + 1800);
+    const nextDay = await skylineNow({ now: at_("2026-12-21T18:00:00Z"), build });
+    expect(builds).toBe(2);
+    expect(nextDay?.checkedSeconds).toBe(8 * H);
+  });
+
+  it("keeps a day until just after 3 AM Honolulu time", () => {
+    expect(dayKeepMs(1 * H)).toBe((2 * H + 600) * 1000);
+    expect(dayKeepMs(23 * H)).toBe((4 * H + 600) * 1000);
   });
 });

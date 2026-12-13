@@ -70,7 +70,7 @@ function Headline({ answer }: { answer: SkylineNowAnswer }) {
         <>
           <p className="text-2xl font-black leading-8">Not yet.</p>
           <p className="mt-1 text-base leading-7 text-muted-foreground">
-            The first train leaves an end station at {clockFromSeconds(answer.startSeconds)}, in{" "}
+            The first train of the day leaves at {clockFromSeconds(answer.startSeconds)}, in{" "}
             {formatDriveMinutes(answer.minutesUntil)}.
           </p>
         </>
