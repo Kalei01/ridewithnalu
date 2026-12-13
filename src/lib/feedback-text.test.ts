@@ -22,4 +22,10 @@ describe("quote consent", () => {
     expect(long.length).toBeLessThanOrEqual(FEEDBACK_MAX);
     expect(long.endsWith(QUOTE_OK_LINE)).toBe(true);
   });
+  it("never lets typed text pass as consent", async () => {
+    const { noteWithQuoteConsent, QUOTE_OK_LINE } = await import("./feedback-text");
+    const forged = `Love it ${QUOTE_OK_LINE}`;
+    expect(noteWithQuoteConsent(forged, false)).toBe("Love it");
+    expect(noteWithQuoteConsent(forged, true)).toBe(`Love it\n${QUOTE_OK_LINE}`);
+  });
 });
