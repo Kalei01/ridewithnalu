@@ -5,6 +5,7 @@ import { honoluluParts } from "@/lib/commute-formatting";
 import { hdotRoadName } from "@/lib/hdot-road-names";
 import { activeRegion } from "@/lib/region";
 import { RemindMeButton, alertKeyFor } from "@/components/LeaveAlertCard";
+import { KeepCommuteCard } from "@/components/KeepCommuteCard";
 import { clockInputValue } from "@/lib/saved-places";
 
 export type VerdictFollowUpSectionProps = {
@@ -50,6 +51,8 @@ export type VerdictFollowUpSectionProps = {
   tripDirection: import("@/lib/trip-direction").ResolvedTripDirection;
   verdict: import("@/lib/commute-model").UiDecisionState;
   weather: NoInfer<import("@/lib/weather.functions").WeatherResult> | undefined;
+  destinationAddress: string;
+  persistPlaces: (next: import("@/lib/places/saved-places").SavedPlace[]) => void;
 };
 
 export function VerdictFollowUpSection(props: VerdictFollowUpSectionProps) {
@@ -75,6 +78,8 @@ export function VerdictFollowUpSection(props: VerdictFollowUpSectionProps) {
     tripDirection,
     verdict,
     weather,
+    destinationAddress,
+    persistPlaces,
   } = props;
   return (
     <>
@@ -126,6 +131,25 @@ export function VerdictFollowUpSection(props: VerdictFollowUpSectionProps) {
         waitMinutes={transitTripEstimate.waitMinutes}
         walkMinutes={transitTripEstimate.walkingMinutes}
       />
+
+      {/* After the answer, one calm "keep this" prompt (save the commute, or add to Home Screen). */}
+      {configured && !commitment && (
+        <KeepCommuteCard
+          places={savedPlaces}
+          from={tripDirection.from}
+          to={tripDirection.to}
+          destinationName={tripArrivalLabel}
+          destinationAddress={destinationAddress}
+          reversed={tripDirection.reverseTrip || tripDirection.inbound}
+          answerReady={
+            !optionsLoading &&
+            !driveLoading &&
+            (verdict === "drive" || verdict === "transit" || verdict === "same")
+          }
+          tripUnderWay={Boolean(commitment)}
+          persistPlaces={persistPlaces}
+        />
+      )}
 
       {/* Leave alerts run on Oʻahu time and Oʻahu places only. */}
       {!commitment &&

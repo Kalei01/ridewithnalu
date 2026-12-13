@@ -4854,6 +4854,8 @@ function Index() {
           tripDirection={tripDirection}
           verdict={verdict}
           weather={weather}
+          destinationAddress={setup.destinationAddress}
+          persistPlaces={persistPlaces}
         />
 
         <TripCommitmentSection

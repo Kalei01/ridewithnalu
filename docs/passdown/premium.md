@@ -1,10 +1,14 @@
 # Passdown — Premium UX Review (Wed 10:47 AM HST)
-Last updated: 2026-12-13 (link trips answer first). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
+Last updated: 2026-12-13 (keep-this prompt). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
 
 ## Current focus
 - Backlog: `docs/experience/backlog.md`; seasons: `docs/experience/seasonal.md`; direction: `docs/product/direction.md`.
 - Station names: being built by "NALU — Skyline station names in app (Sonnet)" (English name, Hawaiian name smaller and muted underneath). Review it live on your next run if shipped.
 - "Tell Nalu something" form polish: done Oct 11 (visible off checkbox, "Your note" label).
+
+## Keep-this prompt after the first answer (Dec 13, Sonnet build for MAIN, local commit, not pushed)
+- `KeepCommuteCard` (in VerdictFollowUpSection, under the personality line, above "Remind me when to leave"): "Make this your commute?" + "Save as my commute" saves trip start = Home, destination = Work (exact coordinates) via `persistPlaces`; then "Saved as your commute. Want a nudge when it's time to leave?" points at the existing RemindMeButton below (its alert key matches Settings' `work:<id>`). Rules in `src/lib/keep-prompts.ts` (+test): save only with no saved Home/Work, exact coords, different places, trip not reversed, answer ready, not mid-trip, not dismissed in 14 days; install = visit 2+, not installed, 14-day dismiss (was 30); one prompt max (save first, install after). Install card reused (iPhone Share steps, Android beforeinstallprompt, now captured early at module load); visits counted once per session via `countVisit()` (so link-trip visitors count).
+- Funnel: no new step (no "saved commute" step; needs migration). "installed" still fires from the root appinstalled handler. Not checked live or visually (dev has no provider keys, no answer rows). Reviewers needed: mobile-design.
 
 ## Link-opened trips: answer first (Dec 13, Sonnet build for MAIN, local commit, not pushed)
 - Audit (live, 390x844, fresh visitor, /?to=Downtown&when=now&ref=guide-hours): location granted: Browse screen 2-7 s (map, stops, "Finding the quickest trip" toast), then "How should Nalu plan your trip?" (needs a tap), then Drive 31 min at ~7.8 s total (tapped at 3.7 s). Denied: red "Share your location" toast on top of Browse, then the full WHERE TO? setup dialog (From = Current location + big "Location is blocked" help; no quick picks) at ~3.8 s. No welcome, sign-in nudge, install banner or email prompt for a new visitor; alerts/email prompts only show for signed-in or installed-app riders, and could land mid-trip.

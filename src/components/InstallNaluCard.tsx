@@ -1,43 +1,30 @@
 import { useEffect, useState } from "react";
 import { Share, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const VISITS_KEY = "nalu-visits-v1";
-const DISMISSED_KEY = "nalu-install-dismissed-v1";
-const DISMISS_DAYS = 30;
+import {
+  INSTALL_DISMISSED_KEY,
+  canOfferInstall,
+  countVisit,
+  isInstalledApp,
+  isIosDevice,
+  markDismissed,
+  readDismissedAt,
+} from "@/lib/keep-prompts";
 
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> };
 
-function read(key: string) {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function write(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    /* private mode: the card simply shows again next time */
-  }
-}
-
-function isInstalled() {
-  return (
-    window.matchMedia?.("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
-
-function isIos() {
-  const ua = navigator.userAgent;
-  return /iPhone|iPad|iPod/.test(ua) || (ua.includes("Mac") && navigator.maxTouchPoints > 1);
+// Chrome fires beforeinstallprompt once, often before a card mounts: keep it.
+let earlyPrompt: InstallPromptEvent | null = null;
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    earlyPrompt = event as InstallPromptEvent;
+  });
 }
 
 /**
  * "Add Nalu to your Home Screen", shown from the second visit on, never once
- * installed, and hidden for a month after "Not now". iPhones never prompt on
+ * installed, and hidden for 14 days after "Not now". iPhones never prompt on
  * their own, so they get the two taps spelled out; Android gets a button.
  */
 export function InstallNaluCard() {
@@ -45,15 +32,25 @@ export function InstallNaluCard() {
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
 
   useEffect(() => {
-    if (isInstalled()) return;
-    const visits = Number(read(VISITS_KEY) ?? "0") + 1;
-    write(VISITS_KEY, String(visits));
-    const dismissedAt = Number(read(DISMISSED_KEY) ?? "0");
-    if (visits < 2 || Date.now() - dismissedAt < DISMISS_DAYS * 86_400_000) return;
+    if (isInstalledApp()) return;
+    const visits = countVisit();
+    if (
+      !canOfferInstall({
+        visits,
+        installed: false,
+        dismissedAt: readDismissedAt(INSTALL_DISMISSED_KEY),
+        now: Date.now(),
+      })
+    )
+      return;
 
-    if (isIos()) {
+    if (isIosDevice()) {
       setMode("ios");
       return;
+    }
+    if (earlyPrompt) {
+      setPromptEvent(earlyPrompt);
+      setMode("prompt");
     }
     const onPrompt = (event: Event) => {
       event.preventDefault();
@@ -67,7 +64,7 @@ export function InstallNaluCard() {
   if (!mode) return null;
 
   const dismiss = () => {
-    write(DISMISSED_KEY, String(Date.now()));
+    markDismissed(INSTALL_DISMISSED_KEY);
     setMode(null);
   };
 
