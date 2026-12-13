@@ -12,8 +12,8 @@ export type ShareAnswer = {
   transitLabel: string;
   destination: string;
   minutesFaster: number | null;
-  leaveSeconds: number | null;
-  arriveSeconds: number | null;
+  /** Seconds since midnight (Honolulu) when the sender checked; the message says so, so a late reader knows. */
+  checkedSeconds: number | null;
 };
 
 /** The message people send: one plain sentence or two, no hype. */
@@ -26,9 +26,9 @@ export function shareText(answer: ShareAnswer): string {
   if (answer.verdict === "drive") headline = faster ? `Driving beats ${transit.toLowerCase()} by ${faster} min to ${to} right now.` : `Driving is the way to ${to} right now.`;
   else if (answer.verdict === "transit") headline = faster ? `${transit} beats driving by ${faster} min to ${to} right now.` : `${transit} is the way to ${to} right now.`;
   else headline = `Driving and ${transit.toLowerCase()} are about even to ${to} right now.`;
-  const leave = answer.leaveSeconds == null ? null : clockFromSeconds(answer.leaveSeconds);
-  const arrive = answer.arriveSeconds == null ? null : clockFromSeconds(answer.arriveSeconds);
-  const timing = leave && arrive ? ` Leave by ${leave} to arrive about ${arrive}.` : arrive ? ` Arrive about ${arrive}.` : "";
+  // Leave and arrive times belong to the sender's trip and go stale; only the time of the check is shared.
+  const checked = answer.checkedSeconds == null ? null : clockFromSeconds(answer.checkedSeconds);
+  const timing = checked ? ` Checked ${checked}.` : "";
   return `${headline}${timing}`;
 }
 
@@ -40,6 +40,8 @@ export function shareUrl(destination: SharedDestination | null): string {
   const url = new URL(SITE + "/");
   url.searchParams.set("ref", "share");
   if (destination) {
+    // The receiver plans from their own spot, leaving now. No start point, no saved place.
+    url.searchParams.set("when", "now");
     url.searchParams.set("to", `${destination.lat.toFixed(4)},${destination.lon.toFixed(4)}`);
     url.searchParams.set("name", destination.name.slice(0, 80));
   }

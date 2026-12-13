@@ -23,3 +23,18 @@ export function looksLikeSpam(text: string): boolean {
   const links = text.match(/https?:\/\/|www\./gi) ?? [];
   return links.length > 1;
 }
+
+/**
+ * Quote consent rides in the note itself (the table has no spare column and
+ * migrations are off the table): one fixed last line the weekly review can
+ * search for. The note is shortened so the line always fits the 500-character
+ * limit.
+ */
+export const QUOTE_OK_LINE = "[OK to quote on ridenalu.com: first name or initials only]";
+
+export function noteWithQuoteConsent(message: string, quoteOk: boolean): string {
+  const clean = cleanFeedbackText(message, FEEDBACK_MAX);
+  if (!quoteOk) return clean;
+  const room = FEEDBACK_MAX - QUOTE_OK_LINE.length - 1;
+  return `${clean.slice(0, room).trim()}\n${QUOTE_OK_LINE}`;
+}

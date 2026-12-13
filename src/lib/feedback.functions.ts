@@ -7,6 +7,7 @@ import {
   FEEDBACK_TRIP_MAX,
   cleanFeedbackText,
   looksLikeSpam,
+  noteWithQuoteConsent,
 } from "./feedback-text";
 
 // Per-visitor limit: a handful of notes an hour is plenty for a person.
@@ -25,6 +26,7 @@ export const submitFeedback = createServerFn({ method: "POST" })
       .object({
         category: z.enum(FEEDBACK_CATEGORIES),
         message: z.string().max(FEEDBACK_MAX * 4),
+        quoteOk: z.boolean().optional(),
         tripNote: z
           .string()
           .max(FEEDBACK_TRIP_MAX * 4)
@@ -44,7 +46,7 @@ export const submitFeedback = createServerFn({ method: "POST" })
       ) => Promise<{ error: unknown }>;
       await rpc("submit_rider_feedback", {
         p_category: data.category,
-        p_message: message,
+        p_message: noteWithQuoteConsent(message, data.quoteOk === true),
         p_trip_note: tripNote,
       });
     } catch {

@@ -1,7 +1,7 @@
 import { ShareButton } from "@/components/ShareButton";
 import { shareText, shareUrl } from "@/lib/share-trip";
 import { NaluPersonalityStrip } from "@/components/commute/NaluPersonalityStrip";
-import { honoluluParts } from "@/lib/commute-formatting";
+import { honoluluParts, honoluluSeconds } from "@/lib/commute-formatting";
 import { hdotRoadName } from "@/lib/hdot-road-names";
 import { activeRegion } from "@/lib/region";
 import { RemindMeButton, alertKeyFor } from "@/components/LeaveAlertCard";
@@ -100,12 +100,7 @@ export function VerdictFollowUpSection(props: VerdictFollowUpSectionProps) {
                 transitLabel,
                 destination: tripArrivalLabel,
                 minutesFaster: activeDecision.differenceMinutes ?? null,
-                leaveSeconds:
-                  verdict === "drive" ? driveTripEstimate.leaveTime : transitTripEstimate.leaveTime,
-                arriveSeconds:
-                  verdict === "drive"
-                    ? driveTripEstimate.arrivalTime
-                    : transitTripEstimate.arrivalTime,
+                checkedSeconds: honoluluSeconds(now),
               })}
               url={shareUrl(shareableDestination)}
             />

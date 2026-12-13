@@ -37,6 +37,7 @@ import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicHomeLiveRouteImport } from './routes/api/public/home-live'
 import { Route as ApiPublicHomeRaceRouteImport } from './routes/api/public/home-race'
 import { Route as ApiPublicHomeSampleRouteImport } from './routes/api/public/home-sample'
+import { Route as ApiPublicHomeUsageRouteImport } from './routes/api/public/home-usage'
 import { Route as ApiPublicImportGtfsRouteImport } from './routes/api/public/import-gtfs'
 import { Route as ApiPublicLeaveAlertsRouteImport } from './routes/api/public/leave-alerts'
 import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push-dispatch'
@@ -191,6 +192,11 @@ const ApiPublicHomeSampleRoute = ApiPublicHomeSampleRouteImport.update({
   path: '/api/public/home-sample',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHomeUsageRoute = ApiPublicHomeUsageRouteImport.update({
+  id: '/api/public/home-usage',
+  path: '/api/public/home-usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicImportGtfsRoute = ApiPublicImportGtfsRouteImport.update({
   id: '/api/public/import-gtfs',
   path: '/api/public/import-gtfs',
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/api/public/home-live': typeof ApiPublicHomeLiveRoute
   '/api/public/home-race': typeof ApiPublicHomeRaceRoute
   '/api/public/home-sample': typeof ApiPublicHomeSampleRoute
+  '/api/public/home-usage': typeof ApiPublicHomeUsageRoute
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
@@ -293,6 +300,7 @@ export interface FileRoutesByTo {
   '/api/public/home-live': typeof ApiPublicHomeLiveRoute
   '/api/public/home-race': typeof ApiPublicHomeRaceRoute
   '/api/public/home-sample': typeof ApiPublicHomeSampleRoute
+  '/api/public/home-usage': typeof ApiPublicHomeUsageRoute
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
@@ -331,6 +339,7 @@ export interface FileRoutesById {
   '/api/public/home-live': typeof ApiPublicHomeLiveRoute
   '/api/public/home-race': typeof ApiPublicHomeRaceRoute
   '/api/public/home-sample': typeof ApiPublicHomeSampleRoute
+  '/api/public/home-usage': typeof ApiPublicHomeUsageRoute
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
@@ -370,6 +379,7 @@ export interface FileRouteTypes {
     | '/api/public/home-live'
     | '/api/public/home-race'
     | '/api/public/home-sample'
+    | '/api/public/home-usage'
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
     | '/api/public/push-dispatch'
@@ -407,6 +417,7 @@ export interface FileRouteTypes {
     | '/api/public/home-live'
     | '/api/public/home-race'
     | '/api/public/home-sample'
+    | '/api/public/home-usage'
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
     | '/api/public/push-dispatch'
@@ -444,6 +455,7 @@ export interface FileRouteTypes {
     | '/api/public/home-live'
     | '/api/public/home-race'
     | '/api/public/home-sample'
+    | '/api/public/home-usage'
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
     | '/api/public/push-dispatch'
@@ -482,6 +494,7 @@ export interface RootRouteChildren {
   ApiPublicHomeLiveRoute: typeof ApiPublicHomeLiveRoute
   ApiPublicHomeRaceRoute: typeof ApiPublicHomeRaceRoute
   ApiPublicHomeSampleRoute: typeof ApiPublicHomeSampleRoute
+  ApiPublicHomeUsageRoute: typeof ApiPublicHomeUsageRoute
   ApiPublicImportGtfsRoute: typeof ApiPublicImportGtfsRoute
   ApiPublicLeaveAlertsRoute: typeof ApiPublicLeaveAlertsRoute
   ApiPublicPushDispatchRoute: typeof ApiPublicPushDispatchRoute
@@ -689,6 +702,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHomeSampleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/home-usage': {
+      id: '/api/public/home-usage'
+      path: '/api/public/home-usage'
+      fullPath: '/api/public/home-usage'
+      preLoaderRoute: typeof ApiPublicHomeUsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/import-gtfs': {
       id: '/api/public/import-gtfs'
       path: '/api/public/import-gtfs'
@@ -772,6 +792,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHomeLiveRoute: ApiPublicHomeLiveRoute,
   ApiPublicHomeRaceRoute: ApiPublicHomeRaceRoute,
   ApiPublicHomeSampleRoute: ApiPublicHomeSampleRoute,
+  ApiPublicHomeUsageRoute: ApiPublicHomeUsageRoute,
   ApiPublicImportGtfsRoute: ApiPublicImportGtfsRoute,
   ApiPublicLeaveAlertsRoute: ApiPublicLeaveAlertsRoute,
   ApiPublicPushDispatchRoute: ApiPublicPushDispatchRoute,

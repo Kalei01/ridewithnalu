@@ -38,6 +38,7 @@ export function TellNaluForm({
   const [category, setCategory] = useState<FeedbackCategory>(tripNote ? "wrong_answer" : "idea");
   const [message, setMessage] = useState("");
   const [includeTrip, setIncludeTrip] = useState(false);
+  const [quoteOk, setQuoteOk] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -51,6 +52,7 @@ export function TellNaluForm({
         data: {
           category,
           message: message.trim(),
+          ...(quoteOk ? { quoteOk: true } : {}),
           ...(includeTrip && tripNote ? { tripNote } : {}),
         },
       });
@@ -124,6 +126,18 @@ export function TellNaluForm({
           </span>
         </label>
       )}
+      <label className="flex min-h-11 items-start gap-3 text-sm text-foreground">
+        <Checkbox
+          checked={quoteOk}
+          onCheckedChange={(value) => setQuoteOk(value === true)}
+          className="mt-0.5 h-5 !min-h-0 w-5 self-start border-2 border-muted-foreground bg-background shadow-none data-[state=checked]:border-primary"
+          aria-label="You can quote this on ridenalu.com"
+        />
+        <span>
+          You can quote this on ridenalu.com
+          <span className="block text-xs text-muted-foreground">First name or initials only.</span>
+        </span>
+      </label>
       <Button
         onClick={submit}
         disabled={!message.trim() || sending}

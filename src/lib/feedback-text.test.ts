@@ -12,3 +12,14 @@ describe("feedback text", () => {
     expect(looksLikeSpam("The H-1 time was wrong")).toBe(false);
   });
 });
+
+describe("quote consent", () => {
+  it("adds one fixed last line only when ticked, and always fits the limit", async () => {
+    const { noteWithQuoteConsent, QUOTE_OK_LINE, FEEDBACK_MAX } = await import("./feedback-text");
+    expect(noteWithQuoteConsent("Great app", false)).toBe("Great app");
+    expect(noteWithQuoteConsent("Great app", true)).toBe(`Great app\n${QUOTE_OK_LINE}`);
+    const long = noteWithQuoteConsent("a".repeat(900), true);
+    expect(long.length).toBeLessThanOrEqual(FEEDBACK_MAX);
+    expect(long.endsWith(QUOTE_OK_LINE)).toBe(true);
+  });
+});

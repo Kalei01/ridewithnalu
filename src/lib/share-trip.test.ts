@@ -13,12 +13,12 @@ import { GUIDES, TRIP_GUIDES } from "@/components/guides/guides";
 describe("sharing a trip", () => {
   it("writes a plain message with the margin and times", () => {
     expect(
-      shareText({ verdict: "transit", transitLabel: "Skyline", destination: "Ala Moana", minutesFaster: 12, leaveSeconds: 6 * 3600 + 40 * 60, arriveSeconds: 7 * 3600 + 25 * 60 }),
-    ).toMatch(/^Skyline beats driving by 12 min to Ala Moana right now\. Leave by 6:40.* to arrive about 7:25/);
+      shareText({ verdict: "transit", transitLabel: "Skyline", destination: "Ala Moana", minutesFaster: 12, checkedSeconds: 6 * 3600 + 45 * 60 }),
+    ).toMatch(/^Skyline beats driving by 12 min to Ala Moana right now\. Checked 6:45/);
   });
 
   it("doesn't claim a tiny margin", () => {
-    expect(shareText({ verdict: "drive", transitLabel: "Bus", destination: "UH", minutesFaster: 1, leaveSeconds: null, arriveSeconds: null })).toBe(
+    expect(shareText({ verdict: "drive", transitLabel: "Bus", destination: "UH", minutesFaster: 1, checkedSeconds: null })).toBe(
       "Driving is the way to UH right now.",
     );
   });
@@ -28,6 +28,13 @@ describe("sharing a trip", () => {
     const url = shareUrl({ lat: 21.29114, lon: -157.84301, name: "Ala Moana Center" });
     expect(url).toContain("to=21.2911%2C-157.8430");
     expect(parseSharedDestination(new URL(url).search)).toEqual({ lat: 21.2911, lon: -157.843, name: "Ala Moana Center" });
+  });
+
+  it("opens the same trip for the receiver: destination only, Leave now, tagged share", () => {
+    const url = new URL(shareUrl({ lat: 21.29114, lon: -157.84301, name: "Ala Moana Center" }));
+    expect([...url.searchParams.keys()].sort()).toEqual(["name", "ref", "to", "when"]);
+    expect(url.searchParams.get("ref")).toBe("share");
+    expect(parseSharedTiming(url.search)).toEqual({ mode: "leave-now" });
   });
 
   it("ignores links that aren't on Oʻahu or are malformed", () => {
@@ -43,7 +50,7 @@ describe("sharing a trip", () => {
 
 describe("share rounding", () => {
   it("rounds the margin to whole minutes", () => {
-    expect(shareText({ verdict: "drive", transitLabel: "Bus", destination: "Ala Moana Center", minutesFaster: 56.38, leaveSeconds: null, arriveSeconds: null })).toBe(
+    expect(shareText({ verdict: "drive", transitLabel: "Bus", destination: "Ala Moana Center", minutesFaster: 56.38, checkedSeconds: null })).toBe(
       "Driving beats bus by 56 min to Ala Moana Center right now.",
     );
   });

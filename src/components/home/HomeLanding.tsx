@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { RiderNote } from "@/components/RiderNote";
 import { LiveSampleCard } from "@/components/LiveSampleCard";
+import { UsageCount } from "@/components/UsageCount";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   BellRing,
@@ -281,6 +282,7 @@ export function HomeLanding({
             onOpen={markWelcomeSeen}
             className="mt-4"
           />
+          <UsageCount className="mt-3" />
           <RiderNote className="mt-4" />
           <p className="mt-3 text-sm text-muted-foreground">
             Free, no account needed.{" "}
