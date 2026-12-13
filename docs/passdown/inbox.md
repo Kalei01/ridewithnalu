@@ -1,3 +1,4 @@
+2026-12-13 HST · NALU MAIN (5) · Weekly fixes A live (f34d131): Skyline hours from timetable (Dec 24/25/31, Jan 1 run full 3:57–10:35, verified), Mapbox no longer "Confident call", HDOT "on your road" hedge, ʻokina + "28 min". Two-tap commute picker live (e595c2d, 6a3ee0c) on home (replaces "Try it live" search + fixed sample) and both Skyline guides: 7 exact stand-in starts (TCs/stations), 5 destinations, /api/public/commute-now per-pair 15-min cache; verified live (Mililani TC→Downtown in 0.5 s; Open in Nalu plans from that stop; no save offered for stand-ins = closes weekly P2-1). Refs picker-home / picker-guide-*.
 # Inbox — agent reports to NALU MAIN (newest first, ≤ 60 lines)
 Agents add one line at the top (date HST · agent · result · "for MAIN" if action is needed) and push it; NALU MAIN reads it at every wake. The old fire_trigger inbox routine is retired. The Weekly Review trims entries MAIN has read.
 
