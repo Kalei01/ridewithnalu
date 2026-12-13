@@ -6,6 +6,9 @@
  * other questions wait until a later visit.
  */
 
+import { ALA_MOANA, HNL_AIRPORT, UH_MANOA, WAIKIKI } from "@/components/guides/destinations";
+import { KAPOLEI_POINT } from "@/lib/commute-model";
+
 export type LinkTripStatus = "pending" | "needs-start" | "done";
 
 /**
@@ -25,21 +28,61 @@ export function linkTripScreen(input: {
 
 export type StartPick = { name: string; address: string; lat: number; lon: number };
 
-/** Common Oʻahu starting points for a rider who can't share location. Coordinates at the town center or main entrance. */
+/**
+ * Starting points for a rider who can't share location. Every coordinate is one
+ * already in the repo and tied to a named place (a guide destination, a bus
+ * stop at the spot, or Nalu's own Kapolei point). `address` says what the point is.
+ */
 export const START_PICKS: StartPick[] = [
-  { name: "Kapolei", address: "Ka Makana Aliʻi, Kapolei", lat: 21.3359, lon: -158.0568 },
-  { name: "ʻEwa Beach", address: "ʻEwa Beach", lat: 21.3156, lon: -158.0072 },
-  { name: "Mililani", address: "Mililani Town Center", lat: 21.4513, lon: -158.0153 },
-  { name: "Pearl City", address: "Pearl Ridge Center, Pearl City", lat: 21.3972, lon: -157.9753 },
+  { name: "Kapolei", address: "Kapolei (Nalu's Kapolei point)", ...KAPOLEI_POINT },
   {
     name: "Ala Moana Center",
-    address: "1450 Ala Moana Blvd, Honolulu",
-    lat: 21.2911,
-    lon: -157.8435,
+    address: "Bus stop at Ala Moana Center",
+    lat: ALA_MOANA.lat,
+    lon: ALA_MOANA.lon,
   },
-  { name: "Waikīkī", address: "Kalākaua Ave, Honolulu", lat: 21.2766, lon: -157.827 },
-  { name: "Kailua", address: "Kailua town", lat: 21.3906, lon: -157.7394 },
+  { name: "Waikīkī", address: "Kūhiō Ave + Seaside Ave", lat: WAIKIKI.lat, lon: WAIKIKI.lon },
+  { name: "UH Mānoa", address: "Maile Way + University Ave", lat: UH_MANOA.lat, lon: UH_MANOA.lon },
+  {
+    name: "Honolulu airport (HNL)",
+    address: "Lelepaua Skyline station",
+    lat: HNL_AIRPORT.lat,
+    lon: HNL_AIRPORT.lon,
+  },
 ];
+
+/** True when a start is within ~150 m of the destination: there is no trip to plan. */
+export function isSamePlace(
+  from: { lat: number; lon: number },
+  to: { lat: number; lon: number },
+): boolean {
+  const apart = Math.hypot(
+    (from.lat - to.lat) * 111_000,
+    (from.lon - to.lon) * 111_000 * Math.cos((from.lat * Math.PI) / 180),
+  );
+  return apart < 150;
+}
+
+/**
+ * Whether the "include driving" answer came from the link rather than the rider.
+ * Only the link default sets it; any answer the rider gives clears it.
+ */
+export function accessIsLinkDefault(source: "link-default" | "rider-chose"): boolean {
+  return source === "link-default";
+}
+
+/** The "Planned with a car" note shows only while the car answer is the link's own default. */
+export function showCarDefaultNote(input: {
+  fromLinkDefault: boolean;
+  access: string | null;
+}): boolean {
+  return input.fromLinkDefault && input.access === "vehicle";
+}
+
+/** How long "Checking…" waits for location before the way out becomes a clear button. */
+export const SLOW_LOCATION_MS = 5000;
+/** If location never answers at all, the picker opens by itself after this. */
+export const LOCATION_GIVE_UP_MS = 18_000;
 
 const VISIT_KEY = "nalu-link-trip-visit";
 

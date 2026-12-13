@@ -5,7 +5,7 @@ import { Bus, Car, TrainFront } from "lucide-react";
 import { Waves } from "@/components/home/Waves";
 import { Input } from "@/components/ui/input";
 import { searchPlaces } from "@/lib/geocode.functions";
-import { START_PICKS, type StartPick } from "@/lib/link-trip";
+import { SLOW_LOCATION_MS, START_PICKS, type StartPick } from "@/lib/link-trip";
 import { activeRegion } from "@/lib/region";
 
 /**
@@ -32,7 +32,7 @@ export function LinkTripStart({
       <div className="mx-auto flex w-full max-w-[680px] flex-col">
         <p className="text-sm font-black tracking-tight text-foreground">Nalu</p>
         <section
-          className="glass-panel -mx-2 mt-5 rounded-2xl px-5 py-6 animate-in fade-in duration-200"
+          className="glass-panel -mx-2 mt-5 rounded-2xl px-5 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
           aria-labelledby="link-trip-title"
           aria-busy={mode === "locating"}
         >
@@ -61,6 +61,12 @@ const ROWS = [
 ];
 
 function Locating({ onChooseStart }: { onChooseStart: () => void }) {
+  // After a few seconds of waiting, the way out becomes a clear button.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), SLOW_LOCATION_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
   return (
     <div role="status" aria-live="polite">
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
@@ -81,9 +87,13 @@ function Locating({ onChooseStart }: { onChooseStart: () => void }) {
       <button
         type="button"
         onClick={onChooseStart}
-        className="mt-4 min-h-11 w-full text-center text-sm font-semibold text-muted-foreground underline underline-offset-4 active:text-foreground"
+        className={
+          slow
+            ? "mt-4 min-h-12 w-full rounded-2xl border border-border bg-background/40 px-4 text-center text-sm font-bold text-foreground active:bg-recommended/20"
+            : "mt-4 min-h-11 w-full text-center text-sm font-semibold text-muted-foreground underline underline-offset-4 active:text-foreground"
+        }
       >
-        Starting somewhere else?
+        {slow ? "Taking a while? Pick where you\u2019re starting" : "Starting somewhere else?"}
       </button>
     </div>
   );

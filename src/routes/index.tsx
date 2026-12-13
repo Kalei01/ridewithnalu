@@ -151,7 +151,16 @@ import {
   type SharedDestination,
 } from "@/lib/share-trip";
 import { LinkTripStart } from "@/components/commute/LinkTripStart";
-import { linkTripScreen, type LinkTripStatus, type StartPick } from "@/lib/link-trip";
+import { CarDefaultNote } from "@/components/commute/CarDefaultNote";
+import {
+  LOCATION_GIVE_UP_MS,
+  accessIsLinkDefault,
+  isSamePlace,
+  linkTripScreen,
+  showCarDefaultNote,
+  type LinkTripStatus,
+  type StartPick,
+} from "@/lib/link-trip";
 import { nearestRailStation } from "@/lib/rail/park-and-ride";
 import { airLine, type WeatherLine } from "@/components/commute/H1ConditionsCard";
 import {
@@ -883,6 +892,8 @@ function Index() {
   // trip, so switching between Work and Home keeps it; End trip forgets it. It
   // is held in memory only, so closing the app forgets it too.
   const [accessAnswer, setAccessAnswer] = useState<TripAccess | null>(null);
+  // True while the car answer is the link's own default, not something the rider chose.
+  const [accessFromLink, setAccessFromLink] = useState(false);
   // The answer given just before tapping "Change", so the question can show it.
   const [previousAccess, setPreviousAccess] = useState<TripAccess | null>(null);
   const tripAccess: TripAccess | null = hydrated ? accessAnswer : null;
@@ -912,6 +923,7 @@ function Index() {
   }, [commitment]);
   function chooseTripAccess(next: TripAccess | null) {
     setPreviousAccess(next === null ? tripAccess : null);
+    setAccessFromLink(accessIsLinkDefault("rider-chose"));
     if (next) track("trip_access_answered", { answer: next });
     setAccessAnswer(next);
     setChosenCard(null);
@@ -4241,6 +4253,10 @@ function Index() {
   /** A link trip when location isn't available: the rider picked or searched a start. */
   async function startLinkTripFrom(place: StartPick) {
     if (!linkTrip) return;
+    if (isSamePlace(place, linkTrip)) {
+      toast(`That’s where you’re going. Pick a different start.`);
+      return;
+    }
     linkStartTakenRef.current = true;
     setLinkStatus("pending");
     try {
@@ -4303,17 +4319,22 @@ function Index() {
       : toast.loading(`Finding the quickest trip to ${destination.label}…`);
     const toastOptions = <T extends object>(extra?: T) =>
       toastId === undefined ? { ...extra } : { id: toastId, ...extra };
+    // Safety net: if location never answers (some browsers hang), open the picker.
+    if (link)
+      window.setTimeout(
+        () =>
+          setLinkStatus((status) =>
+            status === "pending" && !linkStartTakenRef.current ? "needs-start" : status,
+          ),
+        LOCATION_GIVE_UP_MS,
+      );
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         // Someone typed a start while location was still loading: theirs wins.
         if (link && linkStartTakenRef.current) return;
         const origin = { lat: position.coords.latitude, lon: position.coords.longitude };
         try {
-          const apart = Math.hypot(
-            (origin.lat - destination.lat) * 111_000,
-            (origin.lon - destination.lon) * 111_000 * Math.cos((origin.lat * Math.PI) / 180),
-          );
-          if (apart < 150) {
+          if (isSamePlace(origin, destination)) {
             if (link) setLinkStatus("done");
             toast.success(`You’re already at ${destination.label}.`, toastOptions());
             return;
@@ -4459,6 +4480,7 @@ function Index() {
     // question is answered with the usual default (a car may be used). The trip
     // screen still shows "Based on: …" with Change for anyone who needs no car.
     setAccessAnswer("vehicle");
+    setAccessFromLink(accessIsLinkDefault("link-default"));
     startTripToPlace(
       {
         label: shared.name,
@@ -4674,6 +4696,10 @@ function Index() {
           onSettings={() => openSettingsList()}
           onBrowse={() => setPageView("browse")}
         />
+
+        {showCarDefaultNote({ fromLinkDefault: accessFromLink, access: tripAccess }) && (
+          <CarDefaultNote onNoCar={() => chooseTripAccess("bus")} />
+        )}
 
         {showApproach && approach && (
           <ApproachBanner
