@@ -175,8 +175,8 @@ function SkylineParkAndRidePage() {
           destination={DOWNTOWN}
           refTag="guide-parking-live"
           heading="Right now: Kapolei → Downtown"
-          intro="Driving all the way, compared with the train and the bus, using live traffic."
-          parkRideNote="The Skyline row includes driving to a station."
+          intro="A real answer Nalu gave a few minutes ago."
+          parkRideNote="The Skyline row includes driving to a station (parking time not included)."
         />
 
         <TripCheckPanel heading="Is park-and-ride faster for your trip?" refTag="guide-parking">

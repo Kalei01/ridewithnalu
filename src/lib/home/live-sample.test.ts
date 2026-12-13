@@ -118,6 +118,17 @@ describe("composeLiveSample", () => {
     expect(sample.rows[2]?.withBus).toBeUndefined();
   });
 
+  it("flags a Skyline trip that starts with a drive to the station", () => {
+    const parkRide = opt([
+      leg("drive", NOW_S, NOW_S + 600),
+      leg("rail", NOW_S + 900, NOW_S + 3300),
+    ]);
+    const withCar = composeLiveSample({ ...base, drive: drive(75), options: [parkRide, bus] })!;
+    expect(withCar.rows[1]?.withCar).toBe(true);
+    const plain = composeLiveSample({ ...base, drive: drive(75) })!;
+    expect(plain.rows[1]?.withCar).toBeUndefined();
+  });
+
   it("reports the older of the drive and timetable readings", () => {
     const sample = composeLiveSample({
       ...base,

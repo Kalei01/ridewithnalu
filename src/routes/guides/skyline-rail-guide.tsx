@@ -278,7 +278,7 @@ function SkylineGuidePage() {
           destination={DOWNTOWN}
           refTag="guide-hours-live"
           heading="Right now: Kapolei → Downtown"
-          intro="Skyline ends at Kalihi, so TheBus finishes the trip. Here is how that compares with driving."
+          intro="A real answer Nalu gave a few minutes ago."
         />
 
         <TripCheckPanel heading="Will Skyline get you there on time?" refTag="guide-hours">

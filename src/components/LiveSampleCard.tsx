@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bus, Car, ChevronRight, TrainFront } from "lucide-react";
 import { tripHref, type GuideDestination } from "@/components/guides/destinations";
 import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
 import { sampleAgeMinutes, sampleIsCurrent, type LiveSample } from "@/lib/home/live-sample";
 
+/** Tallest state (pick + park-and-ride note), so the answer arriving never moves what is below. */
+const CARD_MIN_HEIGHT = "min-h-[30.5rem]";
 const ICONS = { drive: Car, skyline: TrainFront, bus: Bus } as const;
 const TITLES = { drive: "Drive", skyline: "Skyline", bus: "Bus" } as const;
 
@@ -76,19 +78,48 @@ export function LiveSampleCard({
   const now = useTick(30_000);
 
   const shown = data && sampleIsCurrent(data, now) ? data : null;
+  const failed = ready && !isLoading && !shown;
+  // With no answer: if the card's spot is already on screen keep the space (one calm line);
+  // if it is still below the screen, collapse quietly. null = not decided yet.
+  const spacer = useRef<HTMLDivElement>(null);
+  const [keepSpace, setKeepSpace] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!failed) return setKeepSpace(null);
+    const top = spacer.current?.getBoundingClientRect().top;
+    setKeepSpace(top !== undefined && top < window.innerHeight);
+  }, [failed]);
+  const href = tripHref(destination, { ref: refTag, when: "now" });
   if (!shown) {
     // Reserve the card's height while the first answer loads so nothing below it jumps.
-    return !ready || isLoading ? (
-      <div aria-hidden="true" className={`nh-card min-h-[27rem] ${className}`} />
+    if (!failed || keepSpace === null)
+      return (
+        <div
+          ref={spacer}
+          aria-hidden="true"
+          className={`nh-card ${CARD_MIN_HEIGHT} ${className}`}
+        />
+      );
+    return keepSpace ? (
+      <a
+        href={href}
+        onClick={onOpen}
+        className={`nh-card block ${CARD_MIN_HEIGHT} px-4 py-4 text-base leading-6 text-muted-foreground ${className}`}
+      >
+        Live example isn’t available right now. Try your own trip below.
+        <span className="mt-3 flex min-h-11 items-center gap-1 font-semibold text-primary">
+          Open this trip in Nalu
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </span>
+      </a>
     ) : null;
   }
 
   const confident = shown.pick !== null;
   return (
     <a
-      href={tripHref(destination, { ref: refTag, when: "now" })}
+      href={href}
       onClick={onOpen}
-      className={`nh-card nh-fade-in block min-h-[27rem] px-4 py-4 transition active:scale-[0.99] ${className}`}
+      className={`nh-card nh-fade-in block ${CARD_MIN_HEIGHT} px-4 py-4 transition active:scale-[0.99] ${className}`}
       aria-label={`Live example, ${shown.from} to ${shown.to}. Open this trip in Nalu.`}
     >
       <div className="flex items-center justify-between gap-3">
@@ -115,7 +146,7 @@ export function LiveSampleCard({
         <p className="mt-3 text-base leading-6 text-muted-foreground">
           {shown.driveSource === "mapbox" || shown.rows.some((r) => r.empty === "unchecked")
             ? "Traffic data is thin right now, so Nalu won’t pick."
-            : (shown.reason ?? "Too close to call right now.") + " Here is how they compare."}
+            : `${(shown.reason ?? "Too close to call right now").replace(/[.\s]+$/, "")}. Here is how they compare.`}
         </p>
       )}
 
@@ -132,6 +163,7 @@ export function LiveSampleCard({
             >
               <Icon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
               <span className="flex-1 text-base font-bold">
+                {row.withCar ? "Drive + " : ""}
                 {TITLES[row.key]}
                 {row.withBus ? " + bus" : ""}
               </span>
