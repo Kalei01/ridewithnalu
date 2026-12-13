@@ -1,25 +1,25 @@
 # Passdown — Weekly Review (Sun 9:47 AM HST) and Repository Steward
-Last updated: 2026-12-06 (weekly review). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
+Last updated: 2026-12-13 (weekly review). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
 
 ## Decisions waiting on Josh
 - Supabase Pro ($25/mo: backups + more memory) — deferred for budget; don't push it, mention only if a risk appears.
 
 ## Open P0/P1
-- Cross-major dependency upgrades left (audit 6: zod 3→4 direct dep, minimatch, esbuild via drizzle-kit, vitest mocker). Dec 6 in-range pass done (57deeef, 42→6).
+- zod 3.x runtime dep has a memory-exhaustion advisory (GHSA-mrhx-c7xc-m3w5; fix = zod 4, cross-major). `bun audit` 6 (1 high, 5 mod; 5 are dev tooling).
 - Mapbox drive time shown as "Confident call"/"Moving steady" with no baseline or incident data (drive.functions.ts:571, VerdictDomain.tsx:143). 🔴 with MAIN since Oct 25; matters only when TomTom is refused.
-- Planner database time still the speed limit; slow first tries Nov 30, Dec 2, Dec 4 (queueing/cold cache, not the doubled data); watch Dec 7/9. Arrive By with a car on the phone path.
-- ed3ba71 sat undeployed ~36 h (cause unknown; Cloudflare build log needed; lockfile still resolves most packages from Lovable's npm mirror — hypothesis).
+- Save-commute card can store a generic quick-pick/guide-chip point as exact Home/Work (keep-prompts.ts:51-57, 117-145); car default stored as if chosen (index.tsx ~470, 701, 4490). 🔴 with MAIN (Dec 13).
 
 ## Follow-ups for next Sunday
-- Watchman Dec 7/9: first-try speed; a trip dated on/after Dec 6. Check the guide chips lift the guide→app rate (0 trips from 54 guide landings this week; panel live only Dec 6).
-- Standing P2 each week until done: overdue removals `/welcome-classic` + `/home-preview` + `components/welcome/*` (46 days late); prune `docs/experience` (23 MB); `main` triggers in quality.yml/nalu-ci.yml; Nalu CI verify fails at Lint on every push since Nov 29.
-- HDOT "on your route" matching (hdot-lane-closures.functions.ts:319-325) and Skyline hours/holidays (nalu-ai.server.ts ~609: Dec 24, 25, 31, Jan 1) once code moves.
-- BUSINESS SNAPSHOT: weekly users 56 vs 20 (Dec 6; guide landings 54); first openai referral.
+- Before Dec 24: Skyline hours text/holidays (nalu-ai.server.ts:613; SkylineNowCard "every day"). Funnel rate limit; quote-consent rule in nalu-lead.md. HDOT "on your route" matching.
+- Standing P2 each week until done: overdue removals `/welcome-classic` + `/home-preview` + `components/welcome/*` (53 days late); prune `docs/experience` (23 MB); `main` triggers in quality.yml/nalu-ci.yml; index.tsx 5,030 lines (split stalled).
+- Check Dec 14 / Dec 21 Monday SEO guide→app read: this week 102 guide landings → 5 `guide-hours` app landings, 6 trips total. Confirm this Sunday's timetable import (import_log id 16) ran; valid to 2027-03-06.
+- First-Sunday monthly slice due Jan 3 (steward full, transit-accuracy, security-keys, product ideas).
 
 ## Last cleanup
-- 2026-12-06: nothing to trim (passdowns within limits, premium.md 58/60; logs dated within 90 days, oldest Oct 5–7; 8 reports). docs/experience 23 MB (Josh to say if finished screenshots can go).
+- 2026-12-13: premium.md 83→29 lines and inbox.md 72→25 trimmed (finished builds condensed, entries before Nov 29 removed); other passdowns within limits; logs dated within 90 days (oldest Oct 5–7); 9 reports. docs/experience 23 MB (Josh to say if finished screenshots can go).
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- 2026-12-13 R+ (4 specialists ran, performance skipped; 0 fixes; 4 escalated; docs cleanup; report docs/reviews/2026-12-13.md)
 - 2026-12-06 R+ (5 specialists + pre-push review ran; 1 🟡 fix: dependencies 42→6, 57deeef; 4 escalated; report docs/reviews/2026-12-06.md)
 - 2026-11-29 R0 (quiet week; timetable resolved by the new feed; no specialists; own checks only; report docs/reviews/2026-11-29.md)
 - 2026-11-22 R0 (quiet week, 0 code commits; no specialists; own checks only; report docs/reviews/2026-11-22.md)
