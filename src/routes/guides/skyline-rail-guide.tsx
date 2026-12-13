@@ -8,6 +8,7 @@ import {
 import { GUIDES } from "@/components/guides/guides";
 import { LiveSampleCard } from "@/components/LiveSampleCard";
 import { DOWNTOWN } from "@/components/guides/destinations";
+import { SkylineNowCard } from "@/components/guides/SkylineNowCard";
 import { TripCheckPanel } from "@/components/guides/TripCheckPanel";
 import { guideHead, type GuideFaq } from "@/components/guides/guide-head";
 import { B, Ext, GuideLayout, GuideList, GuideTable } from "@/components/guides/GuideLayout";
@@ -17,7 +18,7 @@ import "@/components/guides/skyline-parking.css";
 // (station order, minutes between stations, first and last trains, frequency, bus
 // connections); thebus.org fare table; City and County of Honolulu Skyline pages
 // (park-and-ride, luggage and bike rules) and station pages (stall counts, checked
-// October 5, 2026); Hawaii News Now, May 8, 2026 (Keoneʻae parking); Honolulu Star-Advertiser, March 3, 2026 (Segment 3 schedule).
+// October 5, 2026); "running now" block (Dec 13, 2026): today's GTFS service calendar and rail_departures at Pearl Highlands, no hard-coded hours; Hawaii News Now, May 8, 2026 (Keoneʻae parking); Honolulu Star-Advertiser, March 3, 2026 (Segment 3 schedule).
 const META = GUIDES.skyline;
 
 const FAQS: GuideFaq[] = [
@@ -44,7 +45,7 @@ const FAQS: GuideFaq[] = [
 ];
 
 export const Route = createFileRoute("/guides/skyline-rail-guide")({
-  head: () => guideHead({ ...META, faqs: FAQS }),
+  head: () => guideHead({ ...META, faqs: FAQS, modified: "2026-12-13" }),
   component: SkylineGuidePage,
 });
 
@@ -250,6 +251,8 @@ function SkylineGuidePage() {
       }
     >
       <div className="nh sg grid grid-cols-[minmax(0,1fr)] gap-10">
+        <SkylineNowCard refTag="skyline-now" />
+
         <section aria-labelledby="know" className="grid gap-3">
           <h2 id="know" className="text-2xl font-bold">
             What to know

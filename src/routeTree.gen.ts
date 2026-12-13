@@ -40,6 +40,7 @@ import { Route as ApiPublicHomeSampleRouteImport } from './routes/api/public/hom
 import { Route as ApiPublicImportGtfsRouteImport } from './routes/api/public/import-gtfs'
 import { Route as ApiPublicLeaveAlertsRouteImport } from './routes/api/public/leave-alerts'
 import { Route as ApiPublicPushDispatchRouteImport } from './routes/api/public/push-dispatch'
+import { Route as ApiPublicSkylineNowRouteImport } from './routes/api/public/skyline-now'
 import { Route as ApiPublicUnsubscribeRouteImport } from './routes/api/public/unsubscribe'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWeeklyEmailRouteImport } from './routes/api/public/weekly-email'
@@ -205,6 +206,11 @@ const ApiPublicPushDispatchRoute = ApiPublicPushDispatchRouteImport.update({
   path: '/api/public/push-dispatch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSkylineNowRoute = ApiPublicSkylineNowRouteImport.update({
+  id: '/api/public/skyline-now',
+  path: '/api/public/skyline-now',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicUnsubscribeRoute = ApiPublicUnsubscribeRouteImport.update({
   id: '/api/public/unsubscribe',
   path: '/api/public/unsubscribe',
@@ -253,6 +259,7 @@ export interface FileRoutesByFullPath {
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
+  '/api/public/skyline-now': typeof ApiPublicSkylineNowRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/weekly-email': typeof ApiPublicWeeklyEmailRoute
@@ -289,6 +296,7 @@ export interface FileRoutesByTo {
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
+  '/api/public/skyline-now': typeof ApiPublicSkylineNowRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/weekly-email': typeof ApiPublicWeeklyEmailRoute
@@ -326,6 +334,7 @@ export interface FileRoutesById {
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
   '/api/public/push-dispatch': typeof ApiPublicPushDispatchRoute
+  '/api/public/skyline-now': typeof ApiPublicSkylineNowRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/weekly-email': typeof ApiPublicWeeklyEmailRoute
@@ -364,6 +373,7 @@ export interface FileRouteTypes {
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
     | '/api/public/push-dispatch'
+    | '/api/public/skyline-now'
     | '/api/public/unsubscribe'
     | '/api/public/version'
     | '/api/public/weekly-email'
@@ -400,6 +410,7 @@ export interface FileRouteTypes {
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
     | '/api/public/push-dispatch'
+    | '/api/public/skyline-now'
     | '/api/public/unsubscribe'
     | '/api/public/version'
     | '/api/public/weekly-email'
@@ -436,6 +447,7 @@ export interface FileRouteTypes {
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
     | '/api/public/push-dispatch'
+    | '/api/public/skyline-now'
     | '/api/public/unsubscribe'
     | '/api/public/version'
     | '/api/public/weekly-email'
@@ -473,6 +485,7 @@ export interface RootRouteChildren {
   ApiPublicImportGtfsRoute: typeof ApiPublicImportGtfsRoute
   ApiPublicLeaveAlertsRoute: typeof ApiPublicLeaveAlertsRoute
   ApiPublicPushDispatchRoute: typeof ApiPublicPushDispatchRoute
+  ApiPublicSkylineNowRoute: typeof ApiPublicSkylineNowRoute
   ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWeeklyEmailRoute: typeof ApiPublicWeeklyEmailRoute
@@ -697,6 +710,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPushDispatchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/skyline-now': {
+      id: '/api/public/skyline-now'
+      path: '/api/public/skyline-now'
+      fullPath: '/api/public/skyline-now'
+      preLoaderRoute: typeof ApiPublicSkylineNowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/unsubscribe': {
       id: '/api/public/unsubscribe'
       path: '/api/public/unsubscribe'
@@ -755,6 +775,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicImportGtfsRoute: ApiPublicImportGtfsRoute,
   ApiPublicLeaveAlertsRoute: ApiPublicLeaveAlertsRoute,
   ApiPublicPushDispatchRoute: ApiPublicPushDispatchRoute,
+  ApiPublicSkylineNowRoute: ApiPublicSkylineNowRoute,
   ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWeeklyEmailRoute: ApiPublicWeeklyEmailRoute,
