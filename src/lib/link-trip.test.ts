@@ -6,6 +6,7 @@ import {
   isSamePlace,
   linkTripScreen,
   markLinkTripVisit,
+  nextLinkStatus,
   showCarDefaultNote,
 } from "./link-trip";
 import { parseSharedDestination } from "./share-trip";
@@ -79,5 +80,29 @@ describe("link trip visit", () => {
     expect(isLinkTripVisit()).toBe(false);
     markLinkTripVisit();
     expect(isLinkTripVisit()).toBe(true);
+  });
+});
+
+describe("nextLinkStatus", () => {
+  it("a picked start goes pending, then done when built", () => {
+    expect(nextLinkStatus("needs-start", "start-chosen", true)).toBe("pending");
+    expect(nextLinkStatus("pending", "built", true)).toBe("done");
+  });
+  it("a failed build asks for a start again", () => {
+    expect(nextLinkStatus("pending", "failed", false)).toBe("needs-start");
+  });
+  it("the same place ends the wait without a trip", () => {
+    expect(nextLinkStatus("pending", "same-place", false)).toBe("done");
+  });
+  it("unavailable location asks for a start, unless one is already being used", () => {
+    expect(nextLinkStatus("pending", "location-unavailable", false)).toBe("needs-start");
+    expect(nextLinkStatus("pending", "location-unavailable", true)).toBe("pending");
+    expect(nextLinkStatus("done", "location-unavailable", true)).toBe("done");
+  });
+  it("giving up only moves a still-waiting trip", () => {
+    expect(nextLinkStatus("pending", "gave-up", false)).toBe("needs-start");
+    expect(nextLinkStatus("pending", "gave-up", true)).toBe("pending");
+    expect(nextLinkStatus("done", "gave-up", false)).toBe("done");
+    expect(nextLinkStatus("needs-start", "gave-up", false)).toBe("needs-start");
   });
 });

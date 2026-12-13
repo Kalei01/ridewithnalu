@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CloudRain, Car, TrainFront } from "lucide-react";
 import { featuredTraffic, stripItems, type StripItem } from "@/lib/home/home-now";
 import { homeLineFor } from "@/lib/home/home-line";
@@ -32,7 +32,14 @@ function agoText(fromMs: number, nowMs: number) {
  * fixed height from the first paint, so the page never jumps when it fills in.
  */
 export function LiveStrip() {
-  const { data, isLoading, isError } = useHomeLive();
+  // The root mounts the introduction before it knows who is looking: a returning visitor or a
+  // link-opened trip has it hidden, and those never ask for live conditions they can't see.
+  const holder = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    setVisible(holder.current?.offsetParent != null);
+  }, []);
+  const { data, isLoading, isError } = useHomeLive(visible);
   const now = useTick(30_000);
   const seconds = data ? honoluluNowSeconds(data, now) : 0;
   const items = useMemo(() => (data ? stripItems(data, seconds) : []), [data, seconds]);
@@ -40,7 +47,7 @@ export function LiveStrip() {
   const card =
     "nh-fade-in flex h-[8.5rem] shrink-0 flex-col justify-center rounded-2xl bg-white/[0.045] px-4";
   return (
-    <section aria-labelledby="right-now" className="mt-7">
+    <section ref={holder} aria-labelledby="right-now" className="mt-7">
       <div className="flex items-center justify-between gap-3">
         <h2
           id="right-now"

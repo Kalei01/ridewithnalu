@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { tooMany, visitorLimit } from "@/lib/home/visitor-limit.server";
+import { publicJson, visitorLimit } from "@/lib/home/visitor-limit.server";
 import { weeklyUsage } from "@/lib/home/usage-count.server";
 
 const allow = visitorLimit(20);
@@ -8,14 +8,10 @@ const allow = visitorLimit(20);
 export const Route = createFileRoute("/api/public/home-usage")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        if (!allow(request)) return tooMany();
-        const count = await weeklyUsage().catch(() => null);
-        return Response.json(
-          { count },
-          { headers: { "cache-control": count ? "public, max-age=3600" : "public, max-age=300" } },
-        );
-      },
+      GET: ({ request }) =>
+        publicJson(request, allow, async () => ({ count: await weeklyUsage().catch(() => null) }), {
+          ok: (data) => (data.count ? "public, max-age=3600" : "public, max-age=300"),
+        }),
     },
   },
 });

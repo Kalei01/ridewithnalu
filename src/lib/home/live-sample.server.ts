@@ -1,8 +1,7 @@
-import { KAPOLEI_POINT } from "@/lib/commute-model";
+import { DOWNTOWN_POINT, KAPOLEI_POINT } from "@/lib/commute-model";
 import { honoluluParts } from "@/lib/commute-formatting";
-import { DOWNTOWN } from "@/components/guides/destinations";
 import { plannerClient } from "@/lib/transit-plan.server";
-import { checkTripNow } from "./home-race.server";
+import { sharedTripCheck } from "./home-race.server";
 import { readShared, sharedAnswer, writeShared } from "./shared-cache.server";
 import {
   LIVE_SAMPLE_REFRESH_MS,
@@ -14,7 +13,7 @@ import {
 
 /** The sample trip: Kapolei to downtown, Leave now (the commute Nalu was built for). */
 export const SAMPLE_FROM = { name: "Kapolei", ...KAPOLEI_POINT };
-export const SAMPLE_TO = { name: "Downtown Honolulu", lat: DOWNTOWN.lat, lon: DOWNTOWN.lon };
+export const SAMPLE_TO = { name: "Downtown Honolulu", ...DOWNTOWN_POINT };
 
 const CACHE_KEY = "home-sample-v1";
 const MISS_KEY = "home-sample-miss-v1";
@@ -23,7 +22,10 @@ const MISS_TTL_S = 120;
 
 /** One real check, put through the central verdict. Null when there is nothing honest to show. */
 export async function buildLiveSample(now: Date = new Date()): Promise<LiveSample | null> {
-  const { drive, plan, nowSeconds } = await checkTripNow(SAMPLE_FROM, SAMPLE_TO, now);
+  // The same check the home race uses (same ends, same shared 3-minute result): one TomTom lookup for both.
+  const check = await sharedTripCheck(now);
+  if (!check) return null;
+  const { drive, plan, nowSeconds } = check;
   if (plan.failed) return null;
   // The same expiry the app reads (gtfs_data_expiry): an expired timetable hides the card.
   // If the expiry can't be read, treat it as expired: never vouch for a timetable we can't date.
@@ -38,7 +40,7 @@ export async function buildLiveSample(now: Date = new Date()): Promise<LiveSampl
     feedExpired,
     from: SAMPLE_FROM,
     to: SAMPLE_TO,
-    nowMs: now.getTime(),
+    nowMs: check.checkedAt,
     nowSeconds,
   });
 }

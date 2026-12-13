@@ -8,9 +8,10 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 /** The home page's live conditions (one shared server check), refreshed quietly every 2 minutes. */
-export function useHomeLive() {
+export function useHomeLive(enabled = true) {
   return useQuery({
     queryKey: ["home-live"],
+    enabled,
     queryFn: () => getJson<HomeLive>("/api/public/home-live"),
     staleTime: 60_000,
     refetchInterval: 2 * 60_000,

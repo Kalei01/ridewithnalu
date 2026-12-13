@@ -11,6 +11,41 @@ import { KAPOLEI_POINT } from "@/lib/commute-model";
 
 export type LinkTripStatus = "pending" | "needs-start" | "done";
 
+export type LinkTripEvent =
+  /** The rider picked or searched a start, and the trip is being built. */
+  | "start-chosen"
+  /** The trip was built (from a located or a picked start). */
+  | "built"
+  /** The located start is the destination itself: there is no trip, nothing more to ask. */
+  | "same-place"
+  /** Building the trip failed: ask for a start again. */
+  | "failed"
+  /** Location is unavailable (no support, denied, error): ask for a start unless one was already taken. */
+  | "location-unavailable"
+  /** Location never answered in time: ask for a start only if we are still waiting. */
+  | "gave-up";
+
+/** The next link-trip status after something happens. `startTaken`: a start is already being used. */
+export function nextLinkStatus(
+  status: LinkTripStatus,
+  event: LinkTripEvent,
+  startTaken: boolean,
+): LinkTripStatus {
+  switch (event) {
+    case "start-chosen":
+      return "pending";
+    case "built":
+    case "same-place":
+      return "done";
+    case "failed":
+      return "needs-start";
+    case "location-unavailable":
+      return startTaken ? status : "needs-start";
+    case "gave-up":
+      return status === "pending" && !startTaken ? "needs-start" : status;
+  }
+}
+
 /**
  * What the rider sees for a link-opened trip:
  * - "locating": the destination and "checking" rows while we find where they are

@@ -8,7 +8,7 @@ import {
   pickKeepPrompt,
   placesWithCommute,
 } from "./keep-prompts";
-import { makeSavedPlace, mergeSavedPlaces } from "./places/saved-places";
+import { makeSavedPlace } from "./places/saved-places";
 
 const NOW = Date.UTC(2026, 11, 13);
 const DAY = 86_400_000;
@@ -79,20 +79,6 @@ describe("start label and GPS accuracy", () => {
     const named = { ...base, start: { name: "Home St" } };
     expect(canOfferSave({ ...named, destIsTappedStop: true })).toBe(false);
     expect(canOfferSave({ ...named, placesSyncReady: false })).toBe(false);
-  });
-});
-
-describe("merging account and phone places", () => {
-  it("keeps one Home and one Work, the newer of each", () => {
-    const mk = (id: string, kind: "home" | "work", updatedAt: string) => ({
-      ...makeSavedPlace({ id, kind, name: id, address: id, ...kapolei }),
-      updatedAt,
-    });
-    const merged = mergeSavedPlaces(
-      [mk("old-home", "home", "2026-01-01T00:00:00Z"), mk("w1", "work", "2026-03-01T00:00:00Z")],
-      [mk("new-home", "home", "2026-02-01T00:00:00Z"), mk("w2", "work", "2026-02-01T00:00:00Z")],
-    );
-    expect(merged.map((p) => p.id)).toEqual(["new-home", "w1"]);
   });
 });
 

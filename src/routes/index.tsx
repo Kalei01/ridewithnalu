@@ -158,6 +158,7 @@ import {
   accessIsLinkDefault,
   isSamePlace,
   linkTripScreen,
+  nextLinkStatus,
   showCarDefaultNote,
   type LinkTripStatus,
   type StartPick,
@@ -862,7 +863,15 @@ function Index() {
   // without suppressing bus/walk transit.
   // Test regions (San Francisco) have no bus or rail data yet: drive only.
   const transitConfigured = configured && activeRegion().hasTransit;
-  const browseActive = hydrated && (!configured || pageView === "browse");
+  // A link-opened trip shows its own screen while the start is found: Browse's checks (its
+  // H-1 roads, nearest station, location) would only repeat the trip's own requests.
+  const linkHoldsScreen =
+    linkTripScreen({
+      hasLink: hydrated && linkTrip !== null,
+      tripUnderWay: Boolean(commitment),
+      status: linkStatus,
+    }) !== "none";
+  const browseActive = hydrated && !linkHoldsScreen && (!configured || pageView === "browse");
   // A committed drive is what turns on live GPS on the map and the rolling
   // 2-minute traffic refresh; both stop the moment the lock is released.
   const lockedMode = commitment?.mode ?? null;
@@ -4255,21 +4264,21 @@ function Index() {
       return;
     }
     linkStartTakenRef.current = true;
-    setLinkStatus("pending");
+    setLinkStatus((status) => nextLinkStatus(status, "start-chosen", true));
     try {
       await buildTripFrom(
         { lat: place.lat, lon: place.lon, name: place.name },
         { name: linkTrip.name, address: linkTrip.name, lat: linkTrip.lat, lon: linkTrip.lon },
         { quiet: true },
       );
-      setLinkStatus("done");
+      setLinkStatus((status) => nextLinkStatus(status, "built", true));
     } catch (error) {
       console.error("Link trip failed", error);
       linkStartTakenRef.current = false;
       toast.error("Nalu couldn’t build that trip right now.", {
         description: "Try another start.",
       });
-      setLinkStatus("needs-start");
+      setLinkStatus((status) => nextLinkStatus(status, "failed", false));
     }
   }
 
@@ -4289,7 +4298,7 @@ function Index() {
     // Keep the destination: open the planner with "To" filled in and ask only for the start.
     const askForStart = () => {
       if (link) {
-        setLinkStatus("needs-start");
+        setLinkStatus((status) => nextLinkStatus(status, "failed", false));
         return;
       }
       setMapSetupDraft({
@@ -4320,9 +4329,7 @@ function Index() {
     if (link)
       window.setTimeout(
         () =>
-          setLinkStatus((status) =>
-            status === "pending" && !linkStartTakenRef.current ? "needs-start" : status,
-          ),
+          setLinkStatus((status) => nextLinkStatus(status, "gave-up", linkStartTakenRef.current)),
         LOCATION_GIVE_UP_MS,
       );
     navigator.geolocation.getCurrentPosition(
@@ -4332,7 +4339,7 @@ function Index() {
         const origin = { lat: position.coords.latitude, lon: position.coords.longitude };
         try {
           if (isSamePlace(origin, destination)) {
-            if (link) setLinkStatus("done");
+            if (link) setLinkStatus((status) => nextLinkStatus(status, "same-place", false));
             toast.success(`You’re already at ${destination.label}.`, toastOptions());
             return;
           }
@@ -4340,7 +4347,7 @@ function Index() {
           await buildTripFrom({ ...origin, accuracyM: position.coords.accuracy }, destination, {
             quiet: link,
           });
-          if (link) setLinkStatus("done");
+          if (link) setLinkStatus((status) => nextLinkStatus(status, "built", true));
           const accuracy = position.coords.accuracy;
           const precision = Number.isFinite(accuracy)
             ? `Accurate to about ${formatDistance(accuracy)}`
@@ -4364,7 +4371,7 @@ function Index() {
           console.error("Quick trip failed", error);
           if (link) {
             linkStartTakenRef.current = false;
-            setLinkStatus("needs-start");
+            setLinkStatus((status) => nextLinkStatus(status, "failed", false));
             return;
           }
           toast.error(
@@ -4376,7 +4383,9 @@ function Index() {
       (error) => {
         if (isPermissionDeniedError(error)) recordLocationDenied();
         if (link) {
-          if (!linkStartTakenRef.current) setLinkStatus("needs-start");
+          setLinkStatus((status) =>
+            nextLinkStatus(status, "location-unavailable", linkStartTakenRef.current),
+          );
           return;
         }
         toast.error(
@@ -4562,7 +4571,9 @@ function Index() {
           mode={linkScreen}
           onPickStart={(place) => void startLinkTripFrom(place)}
           onChooseStart={() => {
-            if (!linkStartTakenRef.current) setLinkStatus("needs-start");
+            setLinkStatus((status) =>
+              nextLinkStatus(status, "location-unavailable", linkStartTakenRef.current),
+            );
           }}
         />
       </>

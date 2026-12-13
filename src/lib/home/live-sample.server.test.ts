@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./home-race.server", () => ({ checkTripNow: vi.fn() }));
+vi.mock("./home-race.server", () => ({ sharedTripCheck: vi.fn() }));
 
 import type { LiveSample } from "./live-sample";
 

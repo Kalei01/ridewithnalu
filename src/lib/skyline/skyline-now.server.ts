@@ -29,7 +29,7 @@ async function serviceIds(date: string) {
   )) as { data: Array<{ service_id: string }> | null; error: unknown };
 }
 
-const previousDay = (key: string) => {
+export const previousDay = (key: string) => {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(Date.UTC(y!, m! - 1, d! - 1)).toISOString().slice(0, 10);
 };

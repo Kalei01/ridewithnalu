@@ -161,10 +161,31 @@ export async function checkTripNow(
   return { drive, plan, nowSeconds };
 }
 
+/** The Kapolei to downtown check is shared by the race and the live sample card for this long. */
+export const TRIP_CHECK_MAX_AGE_MS = 3 * 60_000;
+const TRIP_CHECK_KEY = "home-trip-check-v1";
+
+export type SharedTripCheck = Awaited<ReturnType<typeof checkTripNow>> & { checkedAt: number };
+
+/**
+ * The ONE Kapolei to downtown check (same ends for the race and the sample card):
+ * one TomTom lookup and one planner search, shared by every visitor and both
+ * endpoints for 3 minutes, and by in-flight callers. Null when the check fails.
+ */
+export async function sharedTripCheck(now: Date = new Date()): Promise<SharedTripCheck | null> {
+  const entry = await sharedAnswer<SharedTripCheck>(TRIP_CHECK_KEY, TRIP_CHECK_MAX_AGE_MS, () =>
+    checkTripNow(RACE_FROM, RACE_TO, now)
+      .then((check) => ({ ...check, checkedAt: now.getTime() }))
+      .catch(() => null),
+  );
+  return entry?.value ?? null;
+}
+
 /** One real check of the race trip: live traffic for the car, one planner search for Skyline and the bus. */
 export async function buildHomeRace(): Promise<HomeRace | null> {
-  const now = new Date();
-  const { drive, plan, nowSeconds } = await checkTripNow(RACE_FROM, RACE_TO, now);
+  const check = await sharedTripCheck();
+  if (!check) return null;
+  const { drive, plan, nowSeconds } = check;
 
   const entrants: HomeRaceEntrant[] = [];
   if (drive && drive.trafficBasis === "live")
@@ -191,7 +212,7 @@ export async function buildHomeRace(): Promise<HomeRace | null> {
   // Nothing real to race: say so rather than show a half-empty race.
   if (entrants.length < 2) return null;
   return {
-    checkedAt: now.getTime(),
+    checkedAt: check.checkedAt,
     checkedSeconds: nowSeconds,
     from: RACE_FROM,
     to: RACE_TO,

@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { SKYLINE_STOP_IDS, skylineStationName } from "@/lib/rail/station-names";
 import {
+  SKYLINE_CENTRAL_NAME,
+  SKYLINE_CENTRAL_STOP,
   answerFor,
   composeSkylineDay,
   readingFrom,
   type SkylineNowData,
   type StopTimeRow,
 } from "./skyline-now";
-import { dayKeepMs, skylineNow } from "./skyline-now.server";
+import { dayKeepMs, previousDay, skylineNow } from "./skyline-now.server";
 
 const H = 3600;
 const hms = (seconds: number) => {
@@ -217,5 +220,22 @@ describe("skylineNow day cache", () => {
   it("keeps a day until just after 3 AM Honolulu time", () => {
     expect(dayKeepMs(1 * H)).toBe((2 * H + 600) * 1000);
     expect(dayKeepMs(23 * H)).toBe((4 * H + 600) * 1000);
+  });
+});
+
+describe("previousDay", () => {
+  it("crosses month, year and leap-day boundaries", () => {
+    expect(previousDay("2026-12-14")).toBe("2026-12-13");
+    expect(previousDay("2026-03-01")).toBe("2026-02-28");
+    expect(previousDay("2028-03-01")).toBe("2028-02-29");
+    expect(previousDay("2027-01-01")).toBe("2026-12-31");
+  });
+});
+
+describe("central station", () => {
+  it("is a real Skyline station and its name matches the station list", () => {
+    expect(SKYLINE_STOP_IDS).toContain(SKYLINE_CENTRAL_STOP);
+    expect(skylineStationName(SKYLINE_CENTRAL_STOP)).toContain("Pearl Highlands");
+    expect(SKYLINE_CENTRAL_NAME).toContain("Pearl Highlands");
   });
 });
