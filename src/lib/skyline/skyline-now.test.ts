@@ -5,6 +5,10 @@ import {
   SKYLINE_CENTRAL_STOP,
   answerFor,
   composeSkylineDay,
+  hoursLine,
+  skylineServiceAt,
+  tomorrowFor,
+  tomorrowSentence,
   readingFrom,
   type SkylineNowData,
   type StopTimeRow,
@@ -209,11 +213,13 @@ describe("skylineNow day cache", () => {
     // 2026-12-20 is a fresh date for this test file (the shared cache lives for the whole run).
     const first = await skylineNow({ now: at_("2026-12-20T18:00:00Z"), build }); // 8:00 AM HST
     const later = await skylineNow({ now: at_("2026-12-20T22:30:00Z"), build }); // 12:30 PM HST
-    expect(builds).toBe(1);
+    // Today and tomorrow are each read once for the date.
+    expect(builds).toBe(2);
     expect(first?.checkedSeconds).toBe(8 * H);
     expect(later?.checkedSeconds).toBe(12 * H + 1800);
     const nextDay = await skylineNow({ now: at_("2026-12-21T18:00:00Z"), build });
-    expect(builds).toBe(2);
+    // The 12-21 timetable was already read the day before as "tomorrow"; only 12-22 is new.
+    expect(builds).toBe(3);
     expect(nextDay?.checkedSeconds).toBe(8 * H);
   });
 
@@ -237,5 +243,63 @@ describe("central station", () => {
     expect(SKYLINE_STOP_IDS).toContain(SKYLINE_CENTRAL_STOP);
     expect(skylineStationName(SKYLINE_CENTRAL_STOP)).toContain("Pearl Highlands");
     expect(SKYLINE_CENTRAL_NAME).toContain("Pearl Highlands");
+  });
+});
+
+describe("hours from the timetable, holidays included", () => {
+  const normal = [{ start: 3 * H + 57 * 60, end: 22 * H + 35 * 60 }];
+  // A fake holiday calendar: later start, earlier end.
+  const holiday = [{ start: 5 * H + 10 * 60, end: 20 * H }];
+
+  it("states today's hours from the day's own windows, never fixed text", () => {
+    expect(hoursLine(data({ windows: normal, tomorrow: normal }))).toBe(
+      "Today's timetable: about 3:57 AM to 10:35 PM.",
+    );
+    expect(hoursLine(data({ windows: [{ start: 4 * H, end: 22 * H + 30 * 60 }] }))).toBe(
+      "Today's timetable: about 4:00 AM to 10:30 PM.",
+    );
+  });
+
+  it("says plainly when tomorrow runs a different timetable or none", () => {
+    expect(hoursLine(data({ windows: normal, tomorrow: holiday }))).toBe(
+      "Today's timetable: about 3:57 AM to 10:35 PM. Tomorrow runs a different timetable: about 5:10 AM to 8:00 PM.",
+    );
+    expect(hoursLine(data({ windows: normal, tomorrow: [] }))).toContain(
+      "Tomorrow's timetable lists no Skyline trips.",
+    );
+  });
+
+  it("reports a holiday today as its own hours", () => {
+    expect(hoursLine(data({ windows: holiday, tomorrow: normal }))).toBe(
+      "Today's timetable: about 5:10 AM to 8:00 PM. Tomorrow runs a different timetable: about 3:57 AM to 10:35 PM.",
+    );
+    expect(hoursLine(data({ windows: [] }))).toBe("Today's timetable lists no Skyline trips.");
+  });
+
+  it("checks 'service starts again tomorrow' against tomorrow's calendar", () => {
+    const ended = answerFor(data({ windows: normal, tomorrow: holiday }), 1_000_000, 23 * H);
+    expect(ended).toEqual({
+      state: "ended",
+      tomorrow: { kind: "different", startSeconds: 5 * H + 600, endSeconds: 20 * H },
+    });
+    if (ended.state !== "ended") throw new Error("expected ended");
+    expect(tomorrowSentence(ended.tomorrow)).toBe(
+      "Tomorrow runs a different timetable: the first train leaves at 5:10 AM.",
+    );
+    expect(tomorrowSentence(tomorrowFor(data({ windows: normal, tomorrow: [] })))).toBe(
+      "Tomorrow's timetable lists no Skyline trips.",
+    );
+    expect(tomorrowSentence(tomorrowFor(data({ windows: normal, tomorrow: normal })))).toBe(
+      "The first train tomorrow leaves at 3:57 AM.",
+    );
+    // Not read: no promise either way.
+    expect(tomorrowSentence(tomorrowFor(data({ windows: normal })))).toMatch(/Check the official/);
+  });
+
+  it("answers whether the line is on at a time of day, or unknown", () => {
+    expect(skylineServiceAt(normal, 12 * H)).toBe(true);
+    expect(skylineServiceAt(normal, 3 * H)).toBe(false);
+    expect(skylineServiceAt(holiday, 5 * H)).toBe(false);
+    expect(skylineServiceAt(null, 12 * H)).toBeNull();
   });
 });

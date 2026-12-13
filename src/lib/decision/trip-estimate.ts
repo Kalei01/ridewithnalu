@@ -15,6 +15,11 @@ export type EstimateSource = {
   /** This is when Nalu received the data, not necessarily when an agency published it. */
   fetchedAt: number | null;
   quality: DataQuality;
+  /**
+   * The answer rests on thinner evidence than a full TomTom reading (a fallback provider with no
+   * usual-time baseline, or incidents not checked). The verdict then never claims high confidence.
+   */
+  partial?: boolean;
 };
 
 /**
@@ -59,6 +64,9 @@ export type DriveSample = {
   delayMinutes: number;
   fetchedAt: number;
   trafficBasis: "live" | "future-estimate";
+  provider?: "tomtom" | "mapbox" | undefined;
+  typicalChecked?: boolean | undefined;
+  incidentsAvailable?: boolean | undefined;
 };
 
 export type TransitLeg = {
@@ -166,6 +174,11 @@ export function driveEstimate(input: {
       name: "TomTom",
       basis: drive.trafficBasis,
       fetchedAt: drive.fetchedAt,
+      ...(drive.provider === "mapbox" ||
+      drive.typicalChecked === false ||
+      drive.incidentsAvailable === false
+        ? { partial: true }
+        : {}),
       quality:
         input.qualityOverride ??
         (input.failed

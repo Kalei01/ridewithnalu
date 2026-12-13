@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   hdotEntryEndDate,
+  lookupHdotScheduledClosures,
   lookupHdotLaneClosureRoutes,
   parseHdotOahuRoadwork,
 } from "./hdot-lane-closures.functions";
@@ -108,5 +109,29 @@ describe("parseHdotOahuRoadwork notes", () => {
     expect(items).toHaveLength(1);
     expect(items[0]?.location).not.toMatch(/ADDED/);
     expect(items[0]?.location).toMatch(/Westbound|Red Hill/);
+  });
+});
+
+describe("scheduled closures and the trip's route", () => {
+  const page = `<h2>— H-1 FREEWAY —</h2>
+    <p>1) KAPOLEI Single right lane closure on the westbound H-1 Freeway between the Makakilo Drive off-ramp and the Makakilo Drive overpass, from 8:30 a.m. to 2:30 p.m. on Thursday, Dec. 17 for guardrail.</p>
+    <p>2) WAIPAHU Full closure of the Waipahu off-ramp with one lane closed on the ramp approach, nightly from 9 p.m. to 4 a.m. on Friday, Dec. 18 for paving.</p>`;
+
+  it("never calls a closure that names lanes a full closure", () => {
+    const parsed = parseHdotOahuRoadwork(page, Date.UTC(2026, 11, 13));
+    expect(parsed[0]?.laneSummary).toBe("1 lane closed");
+    expect(parsed[1]?.laneSummary).not.toBe("Full closure");
+  });
+
+  it("marks same-road matches as not confirmed on the trip's stretch", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(page, { status: 200 }));
+    const result = await lookupHdotScheduledClosures([
+      { routeName: "H-1 Freeway", route: "H-1", direction: "W" },
+    ]);
+    fetchMock.mockRestore();
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.every((closure) => closure.routeMatch === "same-road")).toBe(true);
   });
 });

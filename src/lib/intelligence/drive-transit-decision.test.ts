@@ -111,3 +111,19 @@ describe("Nalu Intelligence Core drive-vs-transit reasoning", () => {
     expect(result.state).toBe("transit");
   });
 });
+
+describe("thin drive evidence never reads as a confident call", () => {
+  it("caps confidence at moderate when the drive time has no usual-time baseline or incident check", () => {
+    const full = decideDriveVsTransit(
+      mode({ mode: "drive", expectedMinutes: 30 }),
+      mode({ mode: "transit", expectedMinutes: 60 }),
+    );
+    const thin = decideDriveVsTransit(
+      mode({ mode: "drive", expectedMinutes: 30, partialEvidence: true }),
+      mode({ mode: "transit", expectedMinutes: 60 }),
+    );
+    expect(full.confidence).toBe("high");
+    expect(thin.state).toBe("drive");
+    expect(thin.confidence).toBe("moderate");
+  });
+});

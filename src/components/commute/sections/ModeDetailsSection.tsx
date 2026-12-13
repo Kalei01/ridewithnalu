@@ -147,12 +147,11 @@ export function ModeDetailsSection(props: ModeDetailsSectionProps) {
                   <p className="text-4xl font-bold tabular-nums text-foreground">
                     {driveAvailable
                       ? driveDoorToDoorMinutes !== null
-                        ? Math.round(driveDoorToDoorMinutes)
+                        ? formatDriveMinutes(driveDoorToDoorMinutes)
                         : driveLoading
                           ? "…"
                           : "—"
                       : "—"}
-                    <span className="ml-1 text-base">min</span>
                   </p>
                 </div>
                 {driveAvailable && driveDoorToDoorMinutes !== null && (

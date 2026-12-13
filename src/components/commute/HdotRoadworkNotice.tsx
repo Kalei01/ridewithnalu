@@ -1,4 +1,5 @@
 import type { HdotScheduledClosure } from "@/lib/hdot-lane-closures.functions";
+import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
 import { hdotRoadName } from "@/lib/hdot-road-names";
 import { tidyClosure } from "@/lib/roadwork";
 
@@ -37,16 +38,6 @@ function trafficLabel(delayMinutes: number | null | undefined) {
   return "Light";
 }
 
-function formatLiveDriveTime(minutes: number) {
-  const rounded = Math.max(0, Math.round(minutes));
-  if (rounded >= 60) {
-    const hours = Math.floor(rounded / 60);
-    const mins = rounded % 60;
-    return mins ? `${hours}h ${mins}m` : `${hours}h`;
-  }
-  return `${rounded} min`;
-}
-
 export function HdotRoadworkNotice({
   scheduledClosures = [],
   variant = "commute",
@@ -75,12 +66,15 @@ export function HdotRoadworkNotice({
     );
   }
 
+  // "On your route" only for closures whose location was matched to the trip's own stretch.
+  const confirmed = scheduled.every((closure) => closure.routeMatch === "confirmed");
+  const heading = confirmed ? "Scheduled roadwork on your route" : "Scheduled roadwork on your road";
   return (
-    <aside className="mt-4 rounded-2xl border border-border/60 bg-background/45 px-4 py-4" aria-label="Scheduled roadwork on your route">
+    <aside className="mt-4 rounded-2xl border border-border/60 bg-background/45 px-4 py-4" aria-label={heading}>
       <div className="flex items-start gap-3">
         <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-warning/12 text-sm" aria-hidden="true">🛠️</span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Scheduled roadwork on your route</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{heading}</p>
           <div className="mt-2 space-y-3">
             {scheduled.map((closure, index) => {
               const tidy = tidyClosure(closure);
@@ -104,11 +98,16 @@ export function HdotRoadworkNotice({
               );
             })}
           </div>
+          {!confirmed && (
+            <p className="mt-3 text-xs leading-4 text-muted-foreground">
+              Same road as your trip. Check the stretch named above: it may not be on your part of it.
+            </p>
+          )}
           {liveDriveMinutes != null && (
             <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border/60 pt-3">
               <div className="rounded-xl bg-muted/35 px-3 py-2.5">
                 <p className="text-xs font-medium text-muted-foreground">Your live drive time</p>
-                <p className="mt-0.5 text-base font-bold tabular-nums text-foreground">{formatLiveDriveTime(liveDriveMinutes)}</p>
+                <p className="mt-0.5 text-base font-bold tabular-nums text-foreground">{formatDriveMinutes(liveDriveMinutes)}</p>
               </div>
               <div className="rounded-xl bg-muted/35 px-3 py-2.5">
                 <p className="text-xs font-medium text-muted-foreground">Live traffic</p>

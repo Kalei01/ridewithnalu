@@ -109,6 +109,11 @@ export async function buildSkylineDay(now: Date = new Date()): Promise<SkylineDa
 
 type Deps = { now?: () => Date; build?: (now: Date) => Promise<SkylineDay | null> };
 
+/** Today's stretches from the shared day cache, for other readers (null when unreadable). */
+export async function skylineTodayWindows(now: Date = new Date()) {
+  return (await skylineNow({ now: () => now }).catch(() => null))?.windows ?? null;
+}
+
 /**
  * The shared answer. The day's timetable is read once per service date (kept until just after
  * 3 AM the next day, a failed read not repeated for 30 seconds); each request then works out
@@ -118,15 +123,22 @@ export async function skylineNow(deps: Deps = {}): Promise<SkylineNowData | null
   const now = deps.now?.() ?? new Date();
   const nowSeconds = honoluluSeconds(now);
   const build = deps.build ?? buildSkylineDay;
-  const entry = await sharedAnswer(
-    `skyline-day-v1:${honoluluDateKey(now)}`,
-    dayKeepMs(nowSeconds),
-    async () => {
+  const tomorrowAt = new Date(now.getTime() + DAY_SECONDS * 1000);
+  const [entry, tomorrow] = await Promise.all([
+    sharedAnswer(`skyline-day-v1:${honoluluDateKey(now)}`, dayKeepMs(nowSeconds), async () => {
       if (await readShared<boolean>(MISS_KEY, SKYLINE_NOW_MISS_MS)) return null;
       const day = await build(now).catch(() => null);
       if (!day) await writeShared(MISS_KEY, true, Math.ceil(SKYLINE_NOW_MISS_MS / 1000));
       return day;
-    },
-  );
-  return entry?.value ? readingFrom(entry.value, now.getTime(), nowSeconds) : null;
+    }),
+    // Tomorrow's calendar (holiday timetables); a miss here only means "tomorrow unknown".
+    sharedAnswer(`skyline-day-v1:${honoluluDateKey(tomorrowAt)}`, dayKeepMs(nowSeconds) + DAY_SECONDS * 1000, () =>
+      build(tomorrowAt).catch(() => null),
+    ).catch(() => null),
+  ]);
+  if (!entry?.value) return null;
+  return {
+    ...readingFrom(entry.value, now.getTime(), nowSeconds),
+    tomorrow: tomorrow?.value ? tomorrow.value.windows : null,
+  };
 }

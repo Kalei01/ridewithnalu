@@ -40,7 +40,7 @@ export type VerdictFollowUpSectionProps = {
   driveDoorToDoorMinutes: number | null;
   driveLoading: boolean;
   driveTripEstimate: import("@/lib/decision/trip-estimate").TripEstimate;
-  naluHeroTrafficLevel: "moderate" | "heavy" | "light" | "severe";
+  naluHeroTrafficLevel: "moderate" | "heavy" | "light" | "severe" | "unknown";
   now: Date;
   optionsLoading: boolean;
   savedPlaces: import("@/lib/places/saved-places").SavedPlace[];

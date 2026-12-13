@@ -85,6 +85,7 @@ function toDecisionEstimate(item: TripEstimate): DecisionModeEstimate {
     tightestConnectionMinutes: item.tightestConnectionMinutes ?? null,
     label: item.transitLabel,
     eligible: item.eligible,
+    partialEvidence: item.source.partial === true,
   };
 }
 

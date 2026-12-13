@@ -368,3 +368,38 @@ describe("evidence age is measured against the clock", () => {
     }
   });
 });
+
+describe("Mapbox fallback drive evidence", () => {
+  const sample = (extra: Record<string, unknown>) =>
+    driveEstimate({
+      drive: {
+        trafficMinutes: 28,
+        lowMinutes: 28,
+        highMinutes: 28,
+        delayMinutes: 0,
+        fetchedAt: nowMs,
+        trafficBasis: "live",
+        ...extra,
+      },
+      access: { label: "none", lowMin: 0, typicalMin: 0, highMin: 0 },
+      nowSeconds: at(6),
+      nowMs,
+      carAvailable: true,
+    });
+
+  it("is marked partial and the verdict is never 'high' confidence", () => {
+    for (const extra of [
+      { provider: "mapbox" },
+      { typicalChecked: false },
+      { incidentsAvailable: false },
+    ]) {
+      const thin = sample(extra);
+      expect(thin.source.partial).toBe(true);
+      expect(decideTrip(thin, rail(70)).state).toBe("drive");
+      expect(decideTrip(thin, rail(70)).confidence).toBe("moderate");
+    }
+    const full = sample({ provider: "tomtom", typicalChecked: true, incidentsAvailable: true });
+    expect(full.source.partial).toBeUndefined();
+    expect(decideTrip(full, rail(70)).confidence).toBe("high");
+  });
+});

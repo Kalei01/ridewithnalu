@@ -8,6 +8,8 @@ import {
   SKYLINE_CENTRAL_NAME,
   SKYLINE_NOW_REFRESH_MS,
   answerFor,
+  hoursLine,
+  tomorrowSentence,
   type SkylineNowAnswer,
   type SkylineNowData,
   type SkylineTrain,
@@ -80,14 +82,15 @@ function Headline({ answer }: { answer: SkylineNowAnswer }) {
         <>
           <p className="text-2xl font-black leading-8">No. Today's service is over.</p>
           <p className="mt-1 text-base leading-7 text-muted-foreground">
-            The last train has reached the end of the line. Service starts again tomorrow.
+            The last train has reached the end of the line. {tomorrowSentence(answer.tomorrow)}
           </p>
         </>
       );
     case "no-service-today":
       return (
         <p className="text-lg font-bold leading-7">
-          Today's timetable lists no Skyline trips. Check the official Skyline site before you go.
+          Today's timetable lists no Skyline trips. Check the official Skyline site before you go.{" "}
+          {tomorrowSentence(answer.tomorrow)}
         </p>
       );
     default:
@@ -140,7 +143,9 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
         Is Skyline running right now?
       </h2>
       <p className="text-base leading-7">
-        <span className="font-bold">Usual hours: about 4:00 AM to 10:30 PM, every day.</span>{" "}
+        <span className="font-bold">
+          {data ? hoursLine(data) : "Hours come from today's published timetable."}
+        </span>{" "}
         <a href="#know" className="font-medium text-primary underline underline-offset-4">
           More below
         </a>
@@ -189,7 +194,7 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
         </>
       ) : failed ? (
         <p className="text-base leading-7 text-muted-foreground">
-          Today's timetable could not be read just now. Use the usual hours above.
+          Today's timetable could not be read just now. Check honolulutransit.org for today's hours.
         </p>
       ) : (
         <p className="text-base leading-7 text-muted-foreground">Checking today's timetable.</p>

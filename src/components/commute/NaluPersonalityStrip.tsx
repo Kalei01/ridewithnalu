@@ -62,7 +62,7 @@ export function NaluPersonalityStrip({
   configured: boolean;
   period: "morning" | "evening";
   decision: NaluDecisionState;
-  trafficLevel: "light" | "moderate" | "heavy" | "severe";
+  trafficLevel: "light" | "moderate" | "heavy" | "severe" | "unknown";
   driveMinutes?: number | null;
   transitMinutes?: number | null;
   timeDelta?: number | null | undefined;

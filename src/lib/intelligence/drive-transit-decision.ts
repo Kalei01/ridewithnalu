@@ -33,6 +33,8 @@ export type DecisionModeEstimate = {
   tightestConnectionMinutes?: number | null | undefined;
   /** Drive may be present as a reference route while ineligible as a user action. */
   eligible?: boolean | undefined;
+  /** Thinner evidence than a full reading (no usual-time baseline or incidents unchecked): never "high" confidence. */
+  partialEvidence?: boolean | undefined;
 };
 
 export type DriveTransitDecision = {
@@ -144,7 +146,8 @@ export function decideDriveVsTransit(
 
     return {
       state: winner,
-      confidence: remaining.quality === "limited" ? "low" : "high",
+      confidence:
+        remaining.quality === "limited" ? "low" : remaining.partialEvidence ? "moderate" : "high",
       differenceMinutes: null,
       primary: evidence(
         "service_availability",
@@ -258,7 +261,10 @@ export function decideDriveVsTransit(
 
   return {
     state: faster,
-    confidence: wideUncertainty || intervalsOverlap ? "moderate" : "high",
+    confidence:
+      wideUncertainty || intervalsOverlap || drive.partialEvidence || transit.partialEvidence
+        ? "moderate"
+        : "high",
     differenceMinutes: difference,
     primary,
     supporting,

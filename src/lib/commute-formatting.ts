@@ -104,6 +104,14 @@ const NAME_SPELLINGS: Array<[RegExp, string]> = [
     /\bKeone['\u02bb\u2018]?ae\s*\(?U\.?\s?H\.?\s+West\s+O['\u02bb\u2018]?ahu\)?/gi,
     "Keone\u02bbae (UH West O\u02bbahu)",
   ],
+  // The rider-facing order ("UH West Oʻahu (Keoneʻae)") arriving with plain apostrophes or none.
+  [
+    /\bU\.?H\.?\s+West\s+O['\u02bb\u2018\u2019]?ahu(\s*\(\s*)Keone['\u02bb\u2018\u2019]?ae/gi,
+    "UH West O\u02bbahu$1Keone\u02bbae",
+  ],
+  [/\bU\.?H\.?\s+West\s+O['\u02bb\u2018\u2019]?ahu\b/gi, "UH West O\u02bbahu"],
+  [/\bHo['\u02bb\u2018\u2019]?opili\b/gi, "Ho\u02bbopili"],
+  [/\bH[o\u014d]['\u02bb\u2018\u2019]?ae['\u02bb\u2018\u2019]?ae\b/gi, "H\u014d\u02bbae\u02bbae"],
   [/\bKualaka['\u02bb\u2018]?i\b/gi, "Kualaka\u02bbi"],
   [/\bCountry\s?express\b/gi, "CountryExpress"],
 ];

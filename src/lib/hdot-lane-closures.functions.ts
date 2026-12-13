@@ -31,6 +31,13 @@ export type HdotScheduledClosure = {
   laneSummary: string;
   schedule: string;
   work: string | null;
+  /**
+   * How far the match to the trip goes. "same-road": the same freeway and direction as a stretch
+   * the trip uses, but HDOT's text names landmarks, not coordinates, so whether the closure falls
+   * on the trip's own stretch is not confirmed. "confirmed" is reserved for a verified location
+   * match; the UI says "on your route" only for that.
+   */
+  routeMatch?: "confirmed" | "same-road";
 };
 
 type ArcGisResponse = {
@@ -258,10 +265,13 @@ export function parseHdotOahuRoadwork(html: string, today = honoluluToday()): Hd
       let laneSummary = "Lane closure";
       const range = clean.match(/closure of (?:the )?(one|two|three|four|five|six|seven|eight|nine|ten)\s+to\s+(one|two|three|four|five|six|seven|eight|nine|ten) lanes?/i);
       if (range) laneSummary = `${range[1] ?? "one"}–${range[2] ?? "two"} lanes closed`;
-      else if (/full closure/i.test(clean)) laneSummary = "Full closure";
       else if (/single .*lane closure|single lane closure/i.test(clean)) laneSummary = "1 lane closed";
       else if (/two .*lanes? closed/i.test(clean)) laneSummary = "2 lanes closed";
       else if (/three .*lanes? closed/i.test(clean)) laneSummary = "3 lanes closed";
+      // A full closure is a ramp or road shut completely, never a lane closure that happens to
+      // mention one.
+      else if (/full closure/i.test(clean) && !/\blanes?\b/i.test(clean))
+        laneSummary = "Full closure";
 
       // Preserve "nightly" from HDOT's source wording. Without this, a
       // nightly 7 PM–4:30 AM closure is rendered only as a time range and can
@@ -319,6 +329,7 @@ export async function lookupHdotScheduledClosures(
     const routeKeysOnPath = new Set(spatialClosures.flatMap((closure) => Array.from(routeKeys(closure))));
 
     return scheduled
+      .map((item): HdotScheduledClosure => ({ ...item, routeMatch: "same-road" }))
       .filter((item) => {
         if (!routeKeysOnPath.has(item.route)) return false;
         const directions = spatialClosures

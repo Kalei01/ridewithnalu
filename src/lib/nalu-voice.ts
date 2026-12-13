@@ -47,7 +47,7 @@ export type SmartNaluContext = {
   activeRoadwork?: SmartNaluRoadwork[] | SmartNaluRoadwork | null | undefined;
   weather?: SmartNaluWeather | SmartNaluWeather[] | null | undefined;
   period?: NaluPulsePeriod | undefined;
-  trafficLevel?: "light" | "moderate" | "heavy" | "severe" | undefined;
+  trafficLevel?: "light" | "moderate" | "heavy" | "severe" | "unknown" | undefined;
   transferMinutes?: number | null | undefined;
   transfers?: number | null | undefined;
   walkMinutes?: number | null | undefined;
@@ -58,7 +58,7 @@ export type SmartNaluContext = {
 export type NaluCommuteContext = {
   period?: NaluPulsePeriod;
   tone?: NaluCommuteTone;
-  trafficLevel?: "light" | "moderate" | "heavy" | "severe";
+  trafficLevel?: "light" | "moderate" | "heavy" | "severe" | "unknown";
   decision?: "rail" | "drive" | "toss_up";
   timeDifferenceMinutes?: number | undefined;
   weatherImpact?: "none" | "minor" | "meaningful";

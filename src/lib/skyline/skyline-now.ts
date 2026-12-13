@@ -5,6 +5,7 @@
  * never from hours written in code. Trips listed after midnight under yesterday's service day
  * (times past 24:00) are counted. The central station supplies only the "next trains" list.
  */
+import { clockFromSeconds } from "@/lib/commute-formatting";
 import { SKYLINE_STOP_IDS } from "@/lib/rail/station-names";
 
 export const SKYLINE_CENTRAL_STOP = "10053";
@@ -44,13 +45,55 @@ export type SkylineNowData = {
   upcoming: SkylineTrain[];
   /** More trains follow in the timetable than `upcoming` holds. */
   truncated: boolean;
+  /** Tomorrow's stretches from the same timetable. Missing or null: tomorrow could not be read. */
+  tomorrow?: SkylineWindow[] | null;
 };
+
+/** First and last moment of a day's timetable, or null when no trips run. */
+export function dayHours(windows: SkylineWindow[]): { start: number; end: number } | null {
+  const first = windows[0];
+  const last = windows[windows.length - 1];
+  return first && last ? { start: first.start, end: last.end } : null;
+}
+
+/** Hours differ by more than this from today's: said plainly as a different timetable. */
+const SAME_DAY_TOLERANCE_S = 5 * 60;
+
+/** What tomorrow's calendar says compared with today's, from the timetable only. */
+export type SkylineTomorrow =
+  | { kind: "unknown" }
+  | { kind: "none" }
+  | { kind: "same"; startSeconds: number }
+  | { kind: "different"; startSeconds: number; endSeconds: number };
+
+export function tomorrowFor(data: SkylineNowData): SkylineTomorrow {
+  if (!data.tomorrow) return { kind: "unknown" };
+  const next = dayHours(data.tomorrow);
+  if (!next) return { kind: "none" };
+  const today = dayHours(data.windows);
+  const alike =
+    today &&
+    Math.abs(today.start - next.start) <= SAME_DAY_TOLERANCE_S &&
+    Math.abs(today.end - next.end) <= SAME_DAY_TOLERANCE_S;
+  return alike
+    ? { kind: "same", startSeconds: next.start }
+    : { kind: "different", startSeconds: next.start, endSeconds: next.end };
+}
+
+/** Whether Skyline is on the line at this second of the day: true, false, or null when unknown. */
+export function skylineServiceAt(
+  windows: SkylineWindow[] | null | undefined,
+  secondsOfDay: number,
+): boolean | null {
+  if (!windows) return null;
+  return windows.some((w) => secondsOfDay >= w.start && secondsOfDay <= w.end);
+}
 
 export type SkylineNowAnswer =
   | { state: "running"; next: SkylineTrain[]; nextMinutes: number | null }
   | { state: "not-yet"; startSeconds: number; minutesUntil: number }
-  | { state: "ended" }
-  | { state: "no-service-today" }
+  | { state: "ended"; tomorrow: SkylineTomorrow }
+  | { state: "no-service-today"; tomorrow: SkylineTomorrow }
   /** The list ran out before the end of service: ask the server again. */
   | { state: "refresh" }
   /** Too old, or the clock passed midnight since the check: show nothing. */
@@ -64,7 +107,7 @@ export function answerFor(
   if (nowMs - data.checkedAt > SKYLINE_NOW_SHOW_MS) return { state: "stale" };
   // Past midnight since the check: that timetable is yesterday's.
   if (nowSeconds < data.checkedSeconds) return { state: "stale" };
-  if (data.windows.length === 0) return { state: "no-service-today" };
+  if (data.windows.length === 0) return { state: "no-service-today", tomorrow: tomorrowFor(data) };
   const onLine = data.windows.some((w) => nowSeconds >= w.start && nowSeconds <= w.end);
   if (onLine) {
     const next = data.upcoming
@@ -84,7 +127,7 @@ export function answerFor(
       startSeconds: later.start,
       minutesUntil: Math.ceil((later.start - nowSeconds) / 60),
     };
-  return { state: "ended" };
+  return { state: "ended", tomorrow: tomorrowFor(data) };
 }
 
 export type StopTimeRow = {
@@ -193,4 +236,31 @@ export function readingFrom(day: SkylineDay, nowMs: number, nowSeconds: number):
     upcoming,
     truncated,
   };
+}
+
+/** The hours sentence under the card's question: today's, from the timetable, plus tomorrow's if it differs. */
+export function hoursLine(data: SkylineNowData): string {
+  const today = dayHours(data.windows);
+  const tomorrow = tomorrowFor(data);
+  const first = today
+    ? `Today's timetable: about ${clockFromSeconds(today.start)} to ${clockFromSeconds(today.end)}.`
+    : "Today's timetable lists no Skyline trips.";
+  if (tomorrow.kind === "none") return `${first} Tomorrow's timetable lists no Skyline trips.`;
+  if (tomorrow.kind === "different")
+    return `${first} Tomorrow runs a different timetable: about ${clockFromSeconds(tomorrow.startSeconds)} to ${clockFromSeconds(tomorrow.endSeconds)}.`;
+  return first;
+}
+
+/** The "ended" sentence about tomorrow, checked against tomorrow's calendar. */
+export function tomorrowSentence(tomorrow: SkylineTomorrow): string {
+  switch (tomorrow.kind) {
+    case "none":
+      return "Tomorrow's timetable lists no Skyline trips.";
+    case "unknown":
+      return "Check the official Skyline site for tomorrow's first train.";
+    case "same":
+      return `The first train tomorrow leaves at ${clockFromSeconds(tomorrow.startSeconds)}.`;
+    case "different":
+      return `Tomorrow runs a different timetable: the first train leaves at ${clockFromSeconds(tomorrow.startSeconds)}.`;
+  }
 }

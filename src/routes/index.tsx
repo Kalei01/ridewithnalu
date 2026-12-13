@@ -3420,8 +3420,13 @@ function Index() {
   const driveTrafficUnavailable = driveTripEstimate.availability === "data-error";
   const transitStandaloneAvailable =
     driveTrafficUnavailable && transitTripEstimate.availability === "available" && Boolean(best);
-  const naluHeroTrafficLevel: "light" | "moderate" | "heavy" | "severe" =
-    driveTripEstimate.majorIncident || (driveTripEstimate.trafficDelayMinutes ?? 0) >= 20
+  // A Mapbox fallback has no usual-time baseline and no incident check, so "light" would be a
+  // guess: say "unknown" and Nalu makes no claim about the road.
+  const driveEvidencePartial = driveTripEstimate.source.partial === true;
+  const naluHeroTrafficLevel: "light" | "moderate" | "heavy" | "severe" | "unknown" =
+    driveEvidencePartial && !driveTripEstimate.majorIncident && (driveTripEstimate.trafficDelayMinutes ?? 0) < 5
+      ? "unknown"
+      : driveTripEstimate.majorIncident || (driveTripEstimate.trafficDelayMinutes ?? 0) >= 20
       ? "severe"
       : (driveTripEstimate.trafficDelayMinutes ?? 0) >= 10
         ? "heavy"
@@ -3618,7 +3623,9 @@ function Index() {
             ? `Slower · +${delay} min vs usual`
             : delay > 0
               ? `Slightly slower · +${delay} min`
-              : "Moving steady";
+              : driveEvidencePartial
+                ? "Live time only · no usual time to compare"
+                : "Moving steady";
       signals.push({
         label: "Traffic",
         value: trafficValue,

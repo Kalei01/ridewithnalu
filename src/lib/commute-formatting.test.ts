@@ -87,3 +87,11 @@ describe("withStation", () => {
     expect(withStation("Lelepaua")).toBe("Lelepaua Station");
   });
 });
+
+describe("Skyline station names keep their ʻokina", () => {
+  it("restores them when the planner gives plain apostrophes", () => {
+    expect(stationLabel("UH West O'ahu (Keone'ae)")).toBe("UH West Oʻahu (Keoneʻae)");
+    expect(titleCase("UH WEST OAHU (KEONEAE)")).toBe("UH West Oʻahu (Keoneʻae)");
+    expect(titleCase("Ho'opili (Honouliuli)")).toBe("Hoʻopili (Honouliuli)");
+  });
+});
