@@ -175,7 +175,7 @@ export function VerdictSection(props: VerdictSectionProps) {
               onSelect={chooseTrip}
               onRetry={onRetry}
               access={
-                tripAccess
+                tripAccess && !accessAssumed
                   ? {
                       label: `${tripAccessLabel(tripAccess)}${accessAssumed ? " (assumed)" : ""}`,
                       onChange: () => chooseTripAccess(null),

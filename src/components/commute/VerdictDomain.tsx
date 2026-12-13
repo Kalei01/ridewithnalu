@@ -81,7 +81,9 @@ export function VerdictDomain({
     : verdict === "none"
       ? "No valid option"
       : transitStandaloneAvailable
-        ? "Transit trip available"
+        ? driveLoading
+          ? "Checking…"
+          : "Transit trip available"
         : verdict === "uncertain"
           ? optionsLoading || driveLoading
             ? "Checking…"
@@ -121,7 +123,12 @@ export function VerdictDomain({
       >
         {headline}
       </h1>
-      {transitStandaloneAvailable && (
+      {transitStandaloneAvailable && driveLoading && (
+        <p className="mt-3 text-sm font-medium text-muted-foreground">
+          Comparing drive, TheBus and Skyline…
+        </p>
+      )}
+      {transitStandaloneAvailable && !driveLoading && (
         <p className="mt-3 text-sm font-medium text-muted-foreground">
           Transit is available. Drive traffic unavailable, so Nalu is showing the transit trip
           without guessing a drive time.
@@ -129,7 +136,7 @@ export function VerdictDomain({
       )}
       {pending && pendingSteps && <CheckingSteps steps={pendingSteps} />}
       {/* Holds the room the confidence chip and Leave / Arrive / From now row take once the answer lands, so the rows below don't jump. */}
-      {pending && <div aria-hidden="true" className="h-40" />}
+      {pending && <div aria-hidden="true" className="h-56" />}
       {configured && verdict !== "none" && !optionsLoading && !driveLoading && (
         <div className="nalu-value-in mt-3 flex flex-wrap items-center gap-2">
           <span

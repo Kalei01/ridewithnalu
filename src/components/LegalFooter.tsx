@@ -10,20 +10,20 @@ export function LegalFooter({ onOpen }: { onOpen?: (() => void) | undefined } = 
           <p className="font-semibold text-foreground">Nalu</p>
           <p className="mt-1">Built for Oʻahu commuters.</p>
         </div>
-        <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
-          <Link to="/privacy" className="inline-flex min-h-11 items-center hover:text-foreground">Privacy</Link>
-          <Link to="/terms" className="inline-flex min-h-11 items-center hover:text-foreground">Terms</Link>
-          <Link to="/disclaimer" className="inline-flex min-h-11 items-center hover:text-foreground">Disclaimer</Link>
-          <Link to="/oahu-commute" className="inline-flex min-h-11 items-center hover:text-foreground">Oʻahu commute guide</Link>
-          <Link to="/guides" className="inline-flex min-h-11 items-center hover:text-foreground">Guides</Link>
-          <Link to="/roadwork" className="inline-flex min-h-11 items-center hover:text-foreground">Roadwork</Link>
+        <nav aria-label="Legal" className="flex flex-wrap gap-x-2 gap-y-1">
+          <Link to="/privacy" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Privacy</Link>
+          <Link to="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Terms</Link>
+          <Link to="/disclaimer" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Disclaimer</Link>
+          <Link to="/oahu-commute" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Oʻahu commute guide</Link>
+          <Link to="/guides" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Guides</Link>
+          <Link to="/roadwork" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Roadwork</Link>
           <Link
             to="/"
             onClick={() => {
               markWelcomeSeen();
               onOpen?.();
             }}
-            className="inline-flex min-h-11 items-center hover:text-foreground"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground"
           >
             Open Nalu
           </Link>

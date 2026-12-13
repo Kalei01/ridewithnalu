@@ -3334,7 +3334,8 @@ function Index() {
   const driveChoice: TripChoice = {
     key: "drive",
     title: "Drive",
-    steps: `${driveVia ?? "Driving"} (parking not included)`,
+    // When Drive is the pick, the answer card already says "(parking not included)".
+    steps: `${driveVia ?? "Driving"}${verdict === "drive" ? "" : " (parking not included)"}`,
     minutes: driveChoiceMinutes,
     timeLabel:
       arriveByActive && drivePlan

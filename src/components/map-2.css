@@ -205,6 +205,12 @@
 }
 
 .leaflet-control-zoom a {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
   background: rgba(12,15,19,.82) !important;
   color: #f5f7fa !important;
   border-color: rgba(255,255,255,.1) !important;

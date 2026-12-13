@@ -88,6 +88,10 @@ describe("nextLinkStatus", () => {
     expect(nextLinkStatus("needs-start", "start-chosen", true)).toBe("pending");
     expect(nextLinkStatus("pending", "built", true)).toBe("done");
   });
+  it("'Try my location again' goes back to checking, and back to the picker if still denied", () => {
+    expect(nextLinkStatus("needs-start", "start-chosen", false)).toBe("pending");
+    expect(nextLinkStatus("pending", "location-unavailable", false)).toBe("needs-start");
+  });
   it("a failed build asks for a start again", () => {
     expect(nextLinkStatus("pending", "failed", false)).toBe("needs-start");
   });
