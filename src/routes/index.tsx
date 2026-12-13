@@ -4855,7 +4855,7 @@ function Index() {
           persistPlaces={persistPlaces}
           start={{ name: setup.startName, accuracyM: setup.startAccuracyM }}
           destIsTappedStop={Boolean(setup.destStopId) && setup.destStopWalkM === 0}
-          placesSyncReady={!user || (syncReadyUser === user.id && placesSyncStatus !== "loading")}
+          placesSyncReady={!authLoading && (!user || (syncReadyUser === user.id && placesSyncStatus !== "loading"))}
         />
 
         <TripCommitmentSection
