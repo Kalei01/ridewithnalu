@@ -78,6 +78,11 @@ Cloudflare WAF rate limit on /_serverFn/; AirNow key likely wrong; optional CLOU
   - Connectors (Oct 15): Gmail, Google Calendar (useful); Google Drive (not signed in; useful for reports); ElevenLabs x2 (park; paid voice); Floot (not useful — suggest removal); Expedia, Hugging Face (not useful now). Plugins were not visible to (3); (4) to audit.
   - Paused Supabase project "ridewithnalu-42d6da" (emails Oct 10–11) is NOT production; live project nsoameosqsnumjivkmyv "NEW NALU" healthy.
 
+## Dec 13 conversion push (Josh: "convert visitors into users")
+- Live: live answer card (home + 2 Skyline guides, refs home-sample/guide-*-live); link trips answer-first (no prompts before the answer; "Planned with a car. No car?" switch; start picker); save-commute card + Home Screen from 2nd visit; "Is Skyline running right now?" on skyline-rail-guide; honest weekly count (hidden <50); quote consent; share = destination + ref=share; one shared Kapolei→Downtown check. Outreach drafts: docs/marketing/outreach-drafts.md (Josh posts).
+- Judge with the Monday SEO funnel check Dec 26 / Jan 9 (refs above + skyline-now, reddit-*, etc.).
+- Open for Josh: link trips skip the per-trip access question (revert = one line); Drive row is road time (destinationAccess adds 0); LiveStrip vs the live card on home (merge?); Cloudflare build log (Workers Builds check false red).
+
 ## State at the Oct 24 hand-over (MAIN 4 → 5) — read this first
 - COST is Josh's top concern (Oct 24: "drastically cut costs"). Follow "Cost rules" in lead.md: specialists pinned Sonnet (security-keys Haiku); routines cut to Watchman M/W/F, SEO Mon, Weekly Review Sun (all Sonnet); Premium + lead checks paused. One build at a time; batch his feedback; small UI = mobile-design only + secret grep; fix reviewer Lows yourself. Note (MAIN 4): routines fire into persistent sessions that keep their own model, so the Sonnet switch may not apply — treat routine cost as cut by frequency only.
 - LIVE since Oct 22–23:
