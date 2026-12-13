@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const visit = vi.hoisted(() => ({ ref: null as string | null }));
 const recordFunnelStep = vi.fn((_arg: { data: { step: string; ref?: string } }) =>
   Promise.resolve({ ok: true }),
 );
 vi.mock("@/lib/funnel.functions", () => ({ recordFunnelStep }));
-vi.mock("@/lib/ref-source", () => ({ captureRef: () => "home" }));
+vi.mock("@/lib/ref-source", () => ({ captureRef: () => "home", visitRef: () => visit.ref }));
 
 const PHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
@@ -45,6 +46,20 @@ describe("visitor funnel recording", () => {
     funnelAnswer(3);
     expect(steps()).toEqual(["landed_intro", "trip_tried", "answer_shown", "answer_under_5s"]);
     expect(recordFunnelStep.mock.calls[0]?.[0].data.ref).toBe("home");
+  });
+
+  it("counts trip and answer under the tag that brought the visit", async () => {
+    setup();
+    visit.ref = "guide-hours-live";
+    const { funnelStep, funnelAnswer } = await import("./funnel");
+    funnelStep("trip_tried");
+    funnelAnswer(7);
+    visit.ref = null;
+    expect(recordFunnelStep.mock.calls.map((c) => c[0].data.ref)).toEqual([
+      "guide-hours-live",
+      "guide-hours-live",
+      "guide-hours-live",
+    ]);
   });
 
   it("keeps automated browsers and owner phones out", async () => {

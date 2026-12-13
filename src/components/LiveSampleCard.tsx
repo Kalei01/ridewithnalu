@@ -52,6 +52,9 @@ export function LiveSampleCard({
   refTag,
   className = "",
   onOpen,
+  heading = "Live answer · Kapolei → Downtown",
+  intro,
+  parkRideNote,
 }: {
   /** Where the tap goes (the planner starts from the rider's own location). */
   destination: GuideDestination;
@@ -59,6 +62,12 @@ export function LiveSampleCard({
   refTag: string;
   className?: string;
   onOpen?: () => void;
+  /** Card heading; guides use their own wording. */
+  heading?: string;
+  /** Optional one-line lead under the heading (guides: why this trip matters to the page). */
+  intro?: string;
+  /** Shown only when the planner's Skyline row includes a drive to the station. */
+  parkRideNote?: string;
 }) {
   // Asked for after the page has rendered, so it can never slow the first paint.
   const [ready, setReady] = useState(false);
@@ -85,9 +94,10 @@ export function LiveSampleCard({
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground">
           <span className="nh-live-dot" aria-hidden="true" />
-          Live answer · Kapolei → Downtown
+          {heading}
         </h2>
       </div>
+      {intro ? <p className="mt-1 text-sm leading-5 text-muted-foreground">{intro}</p> : null}
       <p className="mt-0.5 text-xs text-muted-foreground">
         {agoText(sampleAgeMinutes(shown, now))}
       </p>
@@ -136,6 +146,9 @@ export function LiveSampleCard({
           );
         })}
       </ul>
+      {parkRideNote && shown.rows.some((row) => row.key === "skyline" && row.withCar) ? (
+        <p className="mt-2 text-sm leading-5 text-muted-foreground">{parkRideNote}</p>
+      ) : null}
       <p className="mt-2 text-xs leading-5 text-muted-foreground">
         Drive is live road time (parking not included). Skyline and bus follow the timetable.
       </p>

@@ -6,6 +6,8 @@ import {
   type SkylineMapPin,
 } from "@/components/guides/SkylineMap";
 import { GUIDES } from "@/components/guides/guides";
+import { LiveSampleCard } from "@/components/LiveSampleCard";
+import { DOWNTOWN } from "@/components/guides/destinations";
 import { TripCheckPanel } from "@/components/guides/TripCheckPanel";
 import { guideHead, type GuideFaq } from "@/components/guides/guide-head";
 import { B, Ext, GuideLayout, GuideList, GuideTable } from "@/components/guides/GuideLayout";
@@ -271,6 +273,13 @@ function SkylineGuidePage() {
             </li>
           </ul>
         </section>
+
+        <LiveSampleCard
+          destination={DOWNTOWN}
+          refTag="guide-hours-live"
+          heading="Right now: Kapolei → Downtown"
+          intro="Skyline ends at Kalihi, so TheBus finishes the trip. Here is how that compares with driving."
+        />
 
         <TripCheckPanel heading="Will Skyline get you there on time?" refTag="guide-hours">
           Pick where you are going. Nalu compares Skyline, TheBus and driving for your trip right

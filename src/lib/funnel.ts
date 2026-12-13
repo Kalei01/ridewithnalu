@@ -6,7 +6,7 @@
  */
 import { honoluluDateKey } from "@/lib/commute-formatting";
 import { isAutomatedVisitor } from "@/lib/automated-visitor";
-import { captureRef } from "@/lib/ref-source";
+import { captureRef, visitRef } from "@/lib/ref-source";
 import { recordFunnelStep } from "@/lib/funnel.functions";
 import { answerSpeedStep, type FunnelStep } from "@/lib/funnel-steps";
 
@@ -37,7 +37,8 @@ export function funnelStep(step: FunnelStep) {
     if (seen.steps.includes(step)) return;
     seen.steps.push(step);
     window.localStorage.setItem(KEY, JSON.stringify(seen));
-    const ref = captureRef();
+    // This visit's tag first (guide -> app keeps the same tag), else the phone's first tag.
+    const ref = visitRef() ?? captureRef();
     void recordFunnelStep({ data: { step, ...(ref ? { ref } : {}) } }).catch(() => undefined);
   } catch {
     /* counting never gets in the way */

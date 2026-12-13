@@ -16,8 +16,29 @@ export function refFromUrl(search: string): string | null {
   return normalizeRef(params.get("ref")) ?? normalizeRef(params.get("utm_source"));
 }
 
+const VISIT_KEY = "nalu-visit-ref-v1";
+
+/**
+ * The link tag that brought this visit (e.g. guide-hours-live), kept for the browser tab's
+ * session so the app's trip and answer counts carry the same tag as the landing, even after
+ * the URL is tidied or the phone already holds an older first tag. The newest tag in a URL wins.
+ */
+export function visitRef(): string | null {
+  try {
+    const fresh = refFromUrl(window.location.search);
+    if (fresh) {
+      window.sessionStorage.setItem(VISIT_KEY, fresh);
+      return fresh;
+    }
+    return normalizeRef(window.sessionStorage.getItem(VISIT_KEY));
+  } catch {
+    return refFromUrl(window.location.search);
+  }
+}
+
 /** Remember this phone's first channel. Returns the stored channel, if any. */
 export function captureRef(): string | null {
+  visitRef(); // note this visit's tag before the URL can change
   try {
     const stored = normalizeRef(window.localStorage.getItem(KEY));
     if (stored) return stored;

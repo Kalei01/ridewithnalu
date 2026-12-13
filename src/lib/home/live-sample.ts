@@ -14,6 +14,8 @@ export type LiveSampleRow = {
   key: "drive" | "skyline" | "bus";
   /** Skyline row only: the trip also rides a bus ("Skyline + bus"). */
   withBus?: boolean;
+  /** Skyline row only: the trip starts with a drive to the station (park-and-ride). */
+  withCar?: boolean;
   /** Minutes from now to arriving (drive: live road time, parking not included); null with no trip. */
   minutes: number | null;
   /** Why there is no number: "none" = no trip right now, "unchecked" = the search failed. */
@@ -183,6 +185,9 @@ export function composeLiveSample(input: {
           key,
           ...(key === "skyline" && option.legs.some((leg) => leg.mode === "bus")
             ? { withBus: true }
+            : {}),
+          ...(key === "skyline" && option.legs.some((leg) => leg.mode === "drive")
+            ? { withCar: true }
             : {}),
           minutes: minutesUntil(option.arrive_seconds, nowSeconds),
           empty: null,
