@@ -18,7 +18,7 @@ const META = GUIDES.marathon;
 const FAQS: GuideFaq[] = [
   {
     q: "When is the 2026 Honolulu Marathon?",
-    a: "Sunday, December 13, 2026. The race starts at 5:00 AM on Ala Moana Boulevard at Queen Street and finishes at Kapiʻolani Park.",
+    a: "The 2026 race was Sunday, December 13, 2026. The marathon's FAQ lists the 2027 race weekend as December 11 and 12, 2027. The 2026 race started at 5:00 AM on Ala Moana Boulevard at Queen Street and finishes at Kapiʻolani Park.",
   },
   {
     q: "When do roads close for the Honolulu Marathon?",
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/guides/honolulu-marathon-traffic-2026")({
     guideHead({
       ...META,
       faqs: FAQS,
-      modified: "2026-11-23",
+      modified: "2026-12-14",
       extraGraph: [
         {
           "@type": "SportsEvent",
@@ -71,16 +71,17 @@ function MarathonGuidePage() {
   return (
     <GuideLayout
       breadcrumb="Honolulu Marathon traffic"
-      lastUpdated="November 2026"
+      lastUpdated="December 2026"
       title="Honolulu Marathon 2026: traffic and road closures"
       faqs={FAQS}
       related={["lateNight", "skyline", "airport"]}
       intro={
         <p>
-          The 2026 Honolulu Marathon is on Sunday, December 13, starting at 5:00 AM on Ala Moana
-          Boulevard at Queen Street and finishing at Kapiʻolani Park. The City's permit entry shows
-          roads closing at about 2:30 AM and reopening at about 4:00 PM; the marathon's own closure
-          advisory had not been found as of November 23, 2026.
+          The 2026 Honolulu Marathon ran on Sunday, December 13, from Ala Moana Boulevard at Queen
+          Street to Kapiʻolani Park, so these closures are over. The marathon's FAQ lists the 2027
+          race weekend as December 11 and 12, 2027. This page keeps the 2026 details for reference;
+          the City's permit entry below showed roads closing at about 2:30 AM and reopening at about
+          4:00 PM.
         </p>
       }
     >
@@ -128,9 +129,9 @@ function MarathonGuidePage() {
               <B>H-1</B> is listed as closed at the Waiʻalae Avenue off-ramp to Aina Koa Avenue.
             </>,
             <>
-              <B>Kalanianaʻole Highway</B> is listed with the makai half closed for runners between Aina
-              Koa Avenue and Kawaihae Street, the mauka half converted to contraflow, and all lanes
-              closed between Kawaihae Street and Keahole Street.
+              <B>Kalanianaʻole Highway</B> is listed with the makai half closed for runners between
+              Aina Koa Avenue and Kawaihae Street, the mauka half converted to contraflow, and all
+              lanes closed between Kawaihae Street and Keahole Street.
             </>,
           ]}
         />
@@ -202,8 +203,8 @@ function MarathonGuidePage() {
         <p>
           Watch for the official 2026 traffic advisory on the{" "}
           <Ext href="https://www.honolulumarathon.org/">Honolulu Marathon website</Ext>. It usually
-          appears in the weeks before the race, and its times and closures take over from the
-          City's permit preview above.
+          appears in the weeks before the race, and its times and closures take over from the City's
+          permit preview above.
         </p>
       </GuideSection>
 

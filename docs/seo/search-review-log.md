@@ -220,3 +220,16 @@ Three weekly runs (Nov 2, Nov 9, Nov 16) were queued while the session was idle;
 **Live check note:** the first load of the parking guide right after the ʻEwa deploy showed React error #520 and an aborted download of the new panel's script chunk. 20 fresh loads of the parking and hours guides afterwards: 0 page errors, 0 aborted assets. Treat it as the short window after a deploy when old HTML can meet new script files; if it ever shows up outside a deploy, look at the TripCheckPanel chunk first.
 
 **Rejected / not done:** no new pages; no extra check before race day (a one-off mid-week check would cost an extra run; mention in the summary).
+
+## 2026-12-14 (Mon): weekly guide-to-app check, marathon wrap-up
+
+**Evidence**
+- Search Console, 28 days to Dec 14: 5,988 impressions, 56 clicks, position 9.2 (Dec 7: 4,862 and 44). Skyline hours guide 3,287 impressions, 21 clicks; parking guide 951 impressions, 19 clicks (position 6.6, CTR 2.0%); marathon 314 and 5; airport 278 and 1; UH Manoa 232 and 1; roadwork 269 and 0.
+- Intent: "skyline hours" 205 impressions (position 8.9, 0 clicks), "rail hours" 90, airport directions 28, "skyline parking" 27. Still mostly one-fact questions.
+- Funnel since Dec 5: 131 guide landings (36 on Dec 12, the marathon eve), 5 phones landed in the app from the hours-guide panel (tag guide-hours), 1 trip tried and 1 answer shown from it; no taps tagged guide-parking. About 4 in 100 hours-guide landings tapped through, 1 in 100 tried a trip. Too young to judge (target 3 trips tried per 100); the main sessions also put a commute picker and a Skyline "running now" card on both guides on Dec 13-14, so later numbers mix three prompts. Next read Dec 21 and Jan 4.
+- Marathon: race held Dec 13. Local news (Hawaii News Now, Dec 11) reported a modified route, but the marathon's own advisory page was not readable here. The marathon FAQ lists 2027 weekend as Dec 11 and 12, 2027.
+
+**Changed**
+- Marathon guide: intro and first FAQ now say the 2026 race has happened and name the 2027 weekend; "Last updated" December 2026, dateModified and sitemap lastmod 2026-12-14. No other text changed. Tests 1,116 pass, typecheck and build pass.
+
+**Not done:** no new guide prompts (too early to judge the current ones); permit-preview section kept as the record of what the City listed.
