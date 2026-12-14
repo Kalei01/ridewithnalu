@@ -72,4 +72,19 @@ describe("visitor funnel recording", () => {
     funnelStep("trip_tried");
     expect(recordFunnelStep).not.toHaveBeenCalled();
   });
+
+  it("counts an in-page picker answer under its own tag, apart from the app's answer", async () => {
+    setup();
+    visit.ref = "guide-hours";
+    const { funnelStep, funnelAnswer } = await import("./funnel");
+    funnelStep("answer_shown", "picker-guide-hours-inline");
+    funnelStep("answer_shown", "picker-guide-hours-inline"); // once a day per tag
+    funnelAnswer(3); // the app's own answer later the same day still counts
+    visit.ref = null;
+    expect(recordFunnelStep.mock.calls.map((c) => [c[0].data.step, c[0].data.ref])).toEqual([
+      ["answer_shown", "picker-guide-hours-inline"],
+      ["answer_shown", "guide-hours"],
+      ["answer_under_5s", "guide-hours"],
+    ]);
+  });
 });

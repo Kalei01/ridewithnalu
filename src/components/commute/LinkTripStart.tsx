@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Bus, Car, TrainFront } from "lucide-react";
+import { SampleAnswer } from "@/components/home/SampleAnswer";
 import { Waves } from "@/components/home/Waves";
+import type { LiveSample } from "@/lib/home/live-sample";
 import { Input } from "@/components/ui/input";
 import { searchPlaces } from "@/lib/geocode.functions";
 import { SLOW_LOCATION_MS, START_PICKS, type StartPick } from "@/lib/link-trip";
@@ -20,9 +22,12 @@ export function LinkTripStart({
   onPickStart,
   onChooseStart,
   onRetryLocation,
+  preview,
 }: {
   destination: string;
   mode: "locating" | "pick-start";
+  /** The commute picker's own answer for this pair, shown while the app's full check runs. */
+  preview?: LiveSample | null | undefined;
   onPickStart: (place: StartPick) => void;
   /** From the locating screen: skip waiting for location and type a start instead. */
   onChooseStart: () => void;
@@ -47,7 +52,7 @@ export function LinkTripStart({
             {destination}
           </h1>
           {mode === "locating" ? (
-            <Locating onChooseStart={onChooseStart} />
+            <Locating onChooseStart={onChooseStart} preview={preview ?? null} />
           ) : (
             <PickStart onPickStart={onPickStart} onRetryLocation={onRetryLocation} />
           )}
@@ -63,13 +68,28 @@ const ROWS = [
   { label: "Bus", Icon: Bus },
 ];
 
-function Locating({ onChooseStart }: { onChooseStart: () => void }) {
+function Locating({
+  onChooseStart,
+  preview,
+}: {
+  onChooseStart: () => void;
+  preview: LiveSample | null;
+}) {
   // After a few seconds of waiting, the way out becomes a clear button.
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setSlow(true), SLOW_LOCATION_MS);
     return () => window.clearTimeout(timer);
   }, []);
+  if (preview)
+    return (
+      <div role="status" aria-live="polite" className="mt-3">
+        <SampleAnswer sample={preview} nowMs={Date.now()} />
+        <p className="mt-3 text-xs leading-5 text-muted-foreground">
+          Nalu is running its own full check for your trip now.
+        </p>
+      </div>
+    );
   return (
     <div role="status" aria-live="polite">
       <p className="mt-3 text-sm leading-6 text-muted-foreground">

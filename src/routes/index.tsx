@@ -153,6 +153,11 @@ import {
   type SharedDestination,
 } from "@/lib/share-trip";
 import { LinkTripStart } from "@/components/commute/LinkTripStart";
+import { SampleAnswer } from "@/components/home/SampleAnswer";
+import { readHandoff, samePickerPoint } from "@/lib/home/picker-handoff";
+import { sampleIsCurrent, type LiveSample } from "@/lib/home/live-sample";
+import { createTripStopFinder, type StopRpc } from "@/lib/trip-stops";
+import { refFromUrl } from "@/lib/ref-source";
 import { CarDefaultNote } from "@/components/commute/CarDefaultNote";
 import {
   LOCATION_GIVE_UP_MS,
@@ -380,6 +385,21 @@ function Index() {
   const [syncReadyUser, setSyncReadyUser] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const queryClient = useQueryClient();
+  // The trip's transit-stop lookups. A link's destination lookups start the moment the page
+  // opens (while the phone finds where the rider is), and the same answer is reused by the trip.
+  const stopFinder = useMemo(
+    () =>
+      createTripStopFinder(((name, args) =>
+        (supabase as unknown as { rpc: StopRpc }).rpc(name, args)) as StopRpc),
+    [],
+  );
+  // The commute picker's already-checked answer for this link's pair (see picker-handoff.ts).
+  // Shown while the app's own full check runs; the app's verdict replaces it.
+  const [pickerPreview, setPickerPreview] = useState<{
+    sample: LiveSample;
+    from: { lat: number; lon: number };
+    to: { lat: number; lon: number };
+  } | null>(null);
   // Starting a trip or pulling to refresh must show truly live conditions, so
   // the next traffic lookup skips the short server-side cache once.
   const forcedTrafficRefresh = useRef(false);
@@ -1836,6 +1856,28 @@ function Index() {
     if (!result) throw new Error("Drive routing temporarily unavailable");
     return result;
   };
+  const lookupDrive = (from: Coords, to: Coords, forceRefresh: boolean) =>
+    fetchDriveTime({
+      data: {
+        fromLat: from.lat,
+        fromLon: from.lon,
+        toLat: to.lat,
+        toLon: to.lon,
+        forceRefresh: forceRefresh || takeForcedTrafficRefresh(),
+      },
+    });
+  /**
+   * Starts the drive time for a trip the moment both ends are known, in parallel with the
+   * transit-stop lookups, under the same query key the trip screen reads, so the screen finds it
+   * already running (or done) instead of starting it after setup. Same request, same cache; one call.
+   */
+  const startDriveLookup = (from: Coords, to: Coords) => {
+    void queryClient.prefetchQuery({
+      queryKey: ["drive", from.lat, from.lon, to.lat, to.lon],
+      staleTime: 5 * 60_000,
+      queryFn: () => lookupDrive(from, to, false),
+    });
+  };
   const lookupOriginAddress = useServerFn(reverseGeocode);
   const {
     data: drive,
@@ -1851,15 +1893,11 @@ function Index() {
     refetchIntervalInBackground: false,
     retry: 1,
     queryFn: () =>
-      fetchDriveTime({
-        data: {
-          fromLat: driveFrom.lat as number,
-          fromLon: driveFrom.lon as number,
-          toLat: driveTo.lat as number,
-          toLon: driveTo.lon as number,
-          forceRefresh: drivingCommitted || takeForcedTrafficRefresh(),
-        },
-      }),
+      lookupDrive(
+        { lat: driveFrom.lat as number, lon: driveFrom.lon as number },
+        { lat: driveTo.lat as number, lon: driveTo.lon as number },
+        drivingCommitted,
+      ),
   });
 
   // ---- Live ETA while underway ----------------------------------------------
@@ -3219,6 +3257,30 @@ function Index() {
       : (commitment?.mode ??
         (optionsLoading || driveLoading ? "uncertain" : (activeDecision?.state ?? "uncertain")));
   const verdict: UiDecisionState = canonicalVerdict as UiDecisionState;
+  // The picker's earlier answer shows only for its own pair, only while this app's own check is
+  // still running, and never past 15 minutes. The app's verdict always replaces it.
+  const previewIsThisTrip =
+    pickerPreview !== null &&
+    tripDirection.from.lat !== null &&
+    tripDirection.from.lon !== null &&
+    tripDirection.to.lat !== null &&
+    tripDirection.to.lon !== null &&
+    samePickerPoint(pickerPreview.from, {
+      lat: tripDirection.from.lat,
+      lon: tripDirection.from.lon,
+    }) &&
+    samePickerPoint(pickerPreview.to, { lat: tripDirection.to.lat, lon: tripDirection.to.lon });
+  const appChecking = optionsLoading || driveLoading;
+  const pickerPreviewShown =
+    previewIsThisTrip &&
+    configured &&
+    !commitment &&
+    appChecking &&
+    sampleIsCurrent(pickerPreview.sample, Date.now());
+  useEffect(() => {
+    // Once the app's own check for this trip has answered, the earlier answer is forgotten.
+    if (pickerPreview && configured && previewIsThisTrip && !appChecking) setPickerPreview(null);
+  }, [pickerPreview, configured, previewIsThisTrip, appChecking]);
   useFunnelTrip(
     tripDirection.to.lat !== null && tripDirection.to.lon !== null
       ? `${tripDirection.to.lat},${tripDirection.to.lon}`
@@ -4128,26 +4190,11 @@ function Index() {
   }
 
   /** Transit stops for a one-tap trip; missing stops fall back to a drive-only plan. */
-  async function findTripStops(
+  function findTripStops(
     origin: { lat: number; lon: number },
     destination: { lat: number; lon: number },
   ) {
-    const [station, arriving, boarding] = await Promise.all([
-      supabase.rpc("nearest_stop", { p_lat: origin.lat, p_lon: origin.lon, p_rail_only: true }),
-      supabase.rpc("directional_dest_stop", {
-        p_lat: destination.lat,
-        p_lon: destination.lon,
-        p_toward_rail: false,
-      }),
-      supabase.rpc("directional_dest_stop", {
-        p_lat: destination.lat,
-        p_lon: destination.lon,
-        p_toward_rail: true,
-      }),
-    ]);
-    for (const result of [station, arriving, boarding])
-      if (result.error) console.error("Stop lookup error", result.error);
-    return { rail: station.data?.[0], out: arriving.data?.[0], back: boarding.data?.[0] };
+    return stopFinder.find(origin, destination);
   }
 
   async function setMapStopAsStart(stop: NearbyMapStop) {
@@ -4241,6 +4288,11 @@ function Index() {
     destination: { name: string; address: string; lat: number; lon: number },
     options: { quiet?: boolean; startStandIn?: boolean; destStandIn?: boolean } = {},
   ) {
+    // The drive time starts now, beside the stop lookups, not after them.
+    startDriveLookup(
+      { lat: origin.lat, lon: origin.lon },
+      { lat: destination.lat, lon: destination.lon },
+    );
     const stops = await findTripStops(origin, destination);
     const { rail, out, back } = stops;
     saveSetup(
@@ -4497,6 +4549,18 @@ function Index() {
     } catch {
       /* ignore */
     }
+    // The destination's stop lookups need no start point: begin them now, not after location.
+    stopFinder.warmDestination(shared);
+    // From the commute picker: its already-checked answer for this exact pair, shown at once.
+    if (sharedStart && (refFromUrl(window.location.search) ?? "").startsWith("picker-")) {
+      const earlier = readHandoff(sharedStart, shared, Date.now());
+      if (earlier)
+        setPickerPreview({
+          sample: earlier,
+          from: { lat: sharedStart.lat, lon: sharedStart.lon },
+          to: { lat: shared.lat, lon: shared.lon },
+        });
+    }
     // A guide's "Try this trip" panel can also pick Leave now or Arrive by + time.
     if (timing?.mode === "arrive-by") {
       choosePlanMode("arrive-by");
@@ -4602,6 +4666,11 @@ function Index() {
         <LinkTripStart
           destination={linkTrip.name}
           mode={linkScreen}
+          preview={
+            pickerPreview && sampleIsCurrent(pickerPreview.sample, Date.now())
+              ? pickerPreview.sample
+              : null
+          }
           onPickStart={(place) => void startLinkTripFrom(place)}
           onChooseStart={() => {
             setLinkStatus((status) =>
@@ -4845,6 +4914,17 @@ function Index() {
           tripArrivalLabel={tripArrivalLabel}
         />
 
+        {pickerPreviewShown && pickerPreview ? (
+          <section
+            aria-label="Earlier check from the commute picker"
+            className="glass-panel -mx-2 mt-5 rounded-2xl px-5 py-5"
+          >
+            <SampleAnswer sample={pickerPreview.sample} nowMs={Date.now()} />
+            <p className="mt-3 text-xs leading-5 text-muted-foreground">
+              Nalu is running its own full check for your trip now.
+            </p>
+          </section>
+        ) : null}
         <VerdictSection
           activeDecision={activeDecision}
           arriveByActive={arriveByActive}

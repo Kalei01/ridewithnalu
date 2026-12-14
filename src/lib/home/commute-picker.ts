@@ -137,5 +137,15 @@ export function pickerHref(
   return `/?${params.toString()}`;
 }
 
+/**
+ * The funnel tag for an answer shown in the page itself (not yet opened in the app):
+ * picker-home-inline, picker-guide-hours-inline, picker-guide-parking-inline. The funnel allows
+ * 1-32 characters of a-z, 0-9, - and _; a tag that would not fit is dropped, never cut short.
+ */
+export function inlineAnswerRef(refTag: string): string | undefined {
+  const tag = `${refTag}-inline`;
+  return /^[a-z0-9_-]{1,32}$/.test(tag) ? tag : undefined;
+}
+
 /** What the endpoint returns: an answer, or "closed" outside the hours Nalu checks live traffic. */
 export type CommuteNowResponse = { state: "ok"; sample: LiveSample } | { state: "closed" };

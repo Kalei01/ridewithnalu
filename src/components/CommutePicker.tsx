@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bus, Car, ChevronRight, MapPin, TrainFront } from "lucide-react";
+import { ChevronRight, MapPin } from "lucide-react";
+import { OPEN_BUTTON, SampleAnswer } from "@/components/home/SampleAnswer";
 import { WhereToSearch } from "@/components/home/WhereToSearch";
-import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
 import { honoluluParts } from "@/lib/commute-formatting";
 import { isSamePlace } from "@/lib/link-trip";
 import {
@@ -10,18 +10,17 @@ import {
   PICKER_DESTINATIONS,
   areaById,
   destinationById,
+  inlineAnswerRef,
   pickerHref,
   type CommuteNowResponse,
 } from "@/lib/home/commute-picker";
-import { inSampleHours, sampleAgeMinutes, sampleIsCurrent } from "@/lib/home/live-sample";
+import { inSampleHours, sampleIsCurrent } from "@/lib/home/live-sample";
+import { saveHandoff } from "@/lib/home/picker-handoff";
+import { funnelStep } from "@/lib/funnel";
 
 /** Only the idle card's height is reserved; an answer may grow the card after the visitor's own tap. */
 const BODY_MIN_HEIGHT = "min-h-[4.5rem]";
 const ELSE = "else";
-const OPEN_BUTTON =
-  "mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full bg-primary px-5 text-base font-bold text-primary-foreground transition active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
-const ICONS = { drive: Car, skyline: TrainFront, bus: Bus } as const;
-const TITLES = { drive: "Drive", skyline: "Skyline", bus: "Bus" } as const;
 const GPS = "gps";
 
 /** The pair's answer comes from the server's shared 15-minute cache; this only asks for it. */
@@ -52,9 +51,6 @@ function useTick(ms: number) {
   }, [ms]);
   return now;
 }
-
-const agoText = (minutes: number) =>
-  minutes < 1 ? "Checked just now" : `Checked ${minutes} min ago`;
 
 const chipClass = (selected: boolean) =>
   `flex min-h-11 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-base font-semibold ring-1 transition active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${
@@ -130,6 +126,15 @@ export function CommutePicker({
   const href = destination ? pickerHref(gps ? null : area, destination, refTag) : null;
   const sample = answer.data?.state === "ok" ? answer.data.sample : null;
   const shown = sample && sampleIsCurrent(sample, now) ? sample : null;
+  // An answer on screen: count it once (under its own in-page tag), and leave it for "Open in Nalu"
+  // so the app can show it at once while its own check runs. No server call is made for either.
+  const shownAt = shown?.checkedAt ?? null;
+  useEffect(() => {
+    if (!shown || !area || !destination) return;
+    funnelStep("answer_shown", inlineAnswerRef(refTag));
+    saveHandoff(area, destination, shown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownAt, area?.id, destination?.id]);
   const closed = ready && (!hoursOpen || answer.data?.state === "closed");
 
   let body: React.ReactNode;
@@ -186,74 +191,19 @@ export function CommutePicker({
       </Fallback>
     );
   } else {
-    const confident = shown.pick !== null;
     body = (
-      <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
-        <p className="text-xs text-muted-foreground">
-          {shown.from} → {shown.to} · {agoText(sampleAgeMinutes(shown, now))}
-        </p>
-        {area ? (
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            From {area.spot}, standing in for your area. Open in Nalu for your own start.
-          </p>
-        ) : null}
-        {confident ? (
-          <p className="mt-2 text-lg font-black leading-6">
-            Nalu says: {TITLES[shown.pick as keyof typeof TITLES]}
-            {shown.reason ? (
-              <span className="mt-0.5 block text-base font-medium leading-6 text-muted-foreground">
-                {shown.reason}
-              </span>
-            ) : null}
-          </p>
-        ) : (
-          <p className="mt-2 text-base leading-6 text-muted-foreground">
-            {shown.driveSource === "mapbox" || shown.rows.some((r) => r.empty === "unchecked")
-              ? "Traffic data is thin right now, so Nalu won’t pick."
-              : `${(shown.reason ?? "Too close to call right now").replace(/[.\s]+$/, "")}. Here is how they compare.`}
-          </p>
-        )}
-        <ul className="mt-3 grid gap-1.5">
-          {shown.rows.map((row) => {
-            const Icon = ICONS[row.key];
-            const isPick = shown.pick === row.key;
-            return (
-              <li
-                key={row.key}
-                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 ${
-                  isPick ? "bg-[var(--color-recommended)]/12" : "bg-white/[0.04]"
-                }`}
-              >
-                <Icon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-                <span className="flex-1 text-base font-bold">
-                  {row.withCar ? "Drive + " : ""}
-                  {TITLES[row.key]}
-                  {row.withBus ? " + bus" : ""}
-                </span>
-                <span className="text-base font-bold tabular-nums">
-                  {row.minutes !== null
-                    ? formatDriveMinutes(row.minutes)
-                    : row.empty === "unchecked"
-                      ? "Can’t check"
-                      : "No trip now"}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        {parkRideNote && shown.rows.some((row) => row.key === "skyline" && row.withCar) ? (
-          <p className="mt-2 text-sm leading-5 text-muted-foreground">{parkRideNote}</p>
-        ) : null}
-        <p className="mt-2 text-xs leading-5 text-muted-foreground">
-          Drive is live road time (parking not included). Skyline and bus follow the timetable.
-        </p>
-        {href ? (
-          <a href={href} onClick={onOpen} className={OPEN_BUTTON}>
-            Open in Nalu
-            <ChevronRight aria-hidden="true" className="size-4" />
-          </a>
-        ) : null}
-      </div>
+      <SampleAnswer
+        sample={shown}
+        nowMs={now}
+        startNote={
+          area
+            ? `From ${area.spot}, standing in for your area. Open in Nalu for your own start.`
+            : null
+        }
+        parkRideNote={parkRideNote}
+        openHref={href}
+        onOpen={onOpen}
+      />
     );
   }
 

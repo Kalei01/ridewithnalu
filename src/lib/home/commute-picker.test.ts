@@ -8,7 +8,14 @@ import {
 } from "@/components/guides/destinations";
 import { KAPOLEI_POINT } from "@/lib/commute-model";
 import { parseSharedDestination, parseSharedStart } from "@/lib/share-trip";
-import { PICKER_AREAS, PICKER_DESTINATIONS, parsePickerPair, pickerHref } from "./commute-picker";
+import {
+  PICKER_AREAS,
+  PICKER_DESTINATIONS,
+  inlineAnswerRef,
+  parsePickerPair,
+  pickerHref,
+} from "./commute-picker";
+import { normalizeRef } from "@/lib/ref-source";
 
 describe("picker lists are exact", () => {
   it("areas are exactly this table (GTFS stop id, real spot, coordinates read from the stops table)", () => {
@@ -97,5 +104,19 @@ describe("parseSharedStart", () => {
   });
   it("strips markup from the name", () => {
     expect(parseSharedStart("from=21.3,-157.8&fromname=%3Cb%3EHi")?.name).toBe("bHi");
+  });
+});
+
+describe("inlineAnswerRef", () => {
+  it("tags the three picker placements, each a valid funnel ref", () => {
+    for (const tag of ["picker-home", "picker-guide-hours", "picker-guide-parking"]) {
+      const ref = inlineAnswerRef(tag);
+      expect(ref).toBe(`${tag}-inline`);
+      expect(ref && ref.length).toBeLessThanOrEqual(32);
+      expect(normalizeRef(ref)).toBe(ref);
+    }
+  });
+  it("drops a tag that would not fit instead of cutting it", () => {
+    expect(inlineAnswerRef("picker-a-very-long-placement-name")).toBeUndefined();
   });
 });

@@ -25,8 +25,12 @@ function readSeen(day: string): Seen {
   return { day, steps: [] };
 }
 
-/** Counts `step` once for this phone today. Safe to call from anywhere in the browser. */
-export function funnelStep(step: FunnelStep) {
+/**
+ * Counts `step` once for this phone today. Safe to call from anywhere in the browser.
+ * `tag` counts the step under its own link tag (the picker's in-page answers) instead of the
+ * visit's; it is once a day per step and tag, so it never uses up the app's own count.
+ */
+export function funnelStep(step: FunnelStep, tag?: string) {
   if (typeof window === "undefined") return;
   try {
     if (isAutomatedVisitor({ userAgent: navigator.userAgent, webdriver: navigator.webdriver }))
@@ -34,11 +38,12 @@ export function funnelStep(step: FunnelStep) {
     if (window.localStorage.getItem(OWNER_KEY) === "1") return;
     const day = honoluluDateKey(new Date());
     const seen = readSeen(day);
-    if (seen.steps.includes(step)) return;
-    seen.steps.push(step);
+    const once = tag ? `${step}@${tag}` : step;
+    if (seen.steps.includes(once)) return;
+    seen.steps.push(once);
     window.localStorage.setItem(KEY, JSON.stringify(seen));
     // This visit's tag first (guide -> app keeps the same tag), else the phone's first tag.
-    const ref = visitRef() ?? captureRef();
+    const ref = tag ?? visitRef() ?? captureRef();
     void recordFunnelStep({ data: { step, ...(ref ? { ref } : {}) } }).catch(() => undefined);
   } catch {
     /* counting never gets in the way */
