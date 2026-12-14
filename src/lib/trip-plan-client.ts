@@ -4,7 +4,6 @@ import {
   type TransitPlanResult,
 } from "@/lib/transit-plan";
 import { planTripServer, toTripPlanInput } from "@/lib/transit-plan.functions";
-import { startEarlyPlan, takeEarlyPlan } from "@/lib/trip-plan-early";
 import { debugLog } from "@/lib/debug-log";
 
 /**
@@ -52,25 +51,8 @@ export function fitsOneServerRequest(ctx: TransitPlanContext): boolean {
  * gets an answer. A search that ran and failed is not repeated: it shows as
  * "Can't check", exactly as on the phone path.
  */
-/**
- * Sends an outbound link trip's search before the phone has its stops (the server finds them).
- * `ctx` carries the two ends, the question and the time; its stop ids are ignored. Does nothing
- * when the trip can't be sent that way; the normal search then runs as always.
- */
-export function startEarlyTripPlan(ctx: TransitPlanContext) {
-  if (!serverTripPlanOn() || !fitsOneServerRequest(ctx)) return;
-  if (ctx.inbound || ctx.tripDirection.reverseTrip || ctx.planMode !== "leave-now") return;
-  const input = { ...toTripPlanInput(ctx), resolveStops: true };
-  startEarlyPlan(input, (data) => planTripServer({ data }));
-}
-
 export async function planTrip(ctx: TransitPlanContext): Promise<TransitPlanResult> {
   if (!serverTripPlanOn() || !fitsOneServerRequest(ctx)) return planTransitTripDetailed(ctx);
-  const early = await takeEarlyPlan(toTripPlanInput(ctx));
-  if (early) {
-    debugLog("trip_plan_early", { ms: early.timing.ms });
-    return { options: early.options, unchecked: early.unchecked };
-  }
   let answer: Awaited<ReturnType<typeof planTripServer>>;
   try {
     answer = await planTripServer({ data: toTripPlanInput(ctx) });

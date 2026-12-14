@@ -157,7 +157,6 @@ import { SampleAnswer } from "@/components/home/SampleAnswer";
 import { readHandoff, samePickerPoint, showPickerPreview } from "@/lib/home/picker-handoff";
 import { LIVE_SAMPLE_SHOW_MS, type LiveSample } from "@/lib/home/live-sample";
 import { createTripStopFinder, type StopRpc } from "@/lib/trip-stops";
-import { startEarlyTripPlan } from "@/lib/trip-plan-client";
 import { refFromUrl } from "@/lib/ref-source";
 import { CarDefaultNote } from "@/components/commute/CarDefaultNote";
 import {
@@ -229,11 +228,7 @@ import {
   vehicleName,
 } from "@/lib/commute-model";
 import { SettingsPageId, SetupDialog } from "@/components/settings/SetupDialog";
-import {
-  RAIL_STATIONS_STALE_MS,
-  fetchRailStations,
-  useRailStations,
-} from "@/hooks/use-rail-stations";
+import { useRailStations } from "@/hooks/use-rail-stations";
 import { matchLiveArrival } from "@/components/commute/RailTripBreakdown";
 import { QuickPlaceDialog, resolveShortcut, shortcutLabel } from "@/components/places/Shortcuts";
 import { scrollBehavior } from "@/lib/motion";
@@ -400,9 +395,6 @@ function Index() {
   );
   // The commute picker's already-checked answer for this link's pair (see picker-handoff.ts).
   // Shown while the app's own full check runs; the app's verdict replaces it.
-  // True for a link trip that asks "Leave now": its trip search may be sent before the phone has
-  // found the stops (the server finds them). Set when the link is read; Arrive By never uses it.
-  const earlyPlanOkRef = useRef(false);
   const [pickerPreview, setPickerPreview] = useState<{
     sample: LiveSample;
     from: { lat: number; lon: number };
@@ -4313,19 +4305,13 @@ function Index() {
   async function buildTripFrom(
     origin: { lat: number; lon: number; name?: string; accuracyM?: number | null },
     destination: { name: string; address: string; lat: number; lon: number },
-    options: {
-      quiet?: boolean;
-      startStandIn?: boolean;
-      destStandIn?: boolean;
-      early?: boolean;
-    } = {},
+    options: { quiet?: boolean; startStandIn?: boolean; destStandIn?: boolean } = {},
   ) {
     // The drive time starts now, beside the stop lookups, not after them.
     startDriveLookup(
       { lat: origin.lat, lon: origin.lon },
       { lat: destination.lat, lon: destination.lon },
     );
-    if (options.early && earlyPlanOkRef.current) void sendEarlyPlan(origin, destination);
     const stops = await findTripStops(origin, destination);
     const { rail, out, back } = stops;
     saveSetup(
@@ -4356,45 +4342,6 @@ function Index() {
     );
   }
 
-  /**
-   * The link trip's search, sent now: the server finds the stops itself, so it doesn't wait for
-   * the phone's own stop lookups. The phone still finds them (they are saved with the trip), and
-   * only takes this answer when it matches exactly (trip-plan-early.ts).
-   */
-  async function sendEarlyPlan(
-    origin: { lat: number; lon: number },
-    destination: { lat: number; lon: number },
-  ) {
-    try {
-      const stations = await queryClient.ensureQueryData({
-        queryKey: ["rail-stations"],
-        staleTime: RAIL_STATIONS_STALE_MS,
-        queryFn: fetchRailStations,
-      });
-      const direction = resolveTripDirection({
-        origin: { lat: origin.lat, lon: origin.lon },
-        destination: { lat: destination.lat, lon: destination.lon },
-        savedHome: findByKind(savedPlaces, "home"),
-        manualInbound: null,
-      });
-      startEarlyTripPlan({
-        arrivalStationId: null,
-        arriveByTarget,
-        browseStations: stations,
-        vehicleToStation: vehicleToStation(accessResources("vehicle")),
-        inbound: direction.inbound,
-        now,
-        nowSeconds,
-        planMode: "leave-now",
-        scheduleAfterSeconds: planScheduleAfterSeconds,
-        setup: { ...emptySetup, homeStopId: "", destStopId: "" },
-        tripDirection: direction,
-      });
-    } catch {
-      /* no early search: the normal one runs */
-    }
-  }
-
   /** A link trip when location isn't available: the rider picked or searched a start. */
   async function startLinkTripFrom(place: StartPick, destinationOverride?: SharedDestination) {
     const dest = destinationOverride ?? linkTrip;
@@ -4409,7 +4356,7 @@ function Index() {
       await buildTripFrom(
         { lat: place.lat, lon: place.lon, name: place.name },
         { name: dest.name, address: dest.name, lat: dest.lat, lon: dest.lon },
-        { quiet: true, startStandIn: Boolean(destinationOverride), destStandIn: true, early: true },
+        { quiet: true, startStandIn: Boolean(destinationOverride), destStandIn: true },
       );
       setLinkStatus((status) => nextLinkStatus(status, "built", true));
     } catch (error) {
@@ -4487,7 +4434,6 @@ function Index() {
           await buildTripFrom({ ...origin, accuracyM: position.coords.accuracy }, destination, {
             quiet: link,
             destStandIn: link,
-            early: link,
           });
           if (link) setLinkStatus((status) => nextLinkStatus(status, "built", true));
           const accuracy = position.coords.accuracy;
@@ -4622,7 +4568,6 @@ function Index() {
     } catch {
       /* ignore */
     }
-    earlyPlanOkRef.current = timing ? timing.mode === "leave-now" : planMode === "leave-now";
     // The destination's stop lookups need no start point: begin them now, not after location.
     stopFinder.warmDestination(shared);
     // From the commute picker: its already-checked answer for this exact pair, shown at once.
