@@ -3,7 +3,8 @@ import { z } from "zod";
 import { rateLimit } from "./rate-limit.server";
 import { emptySetup } from "./commute-model";
 import type { TransitPlanContext } from "./transit-plan";
-import { planTripOnServer } from "./transit-plan.server";
+import { planTripOnServer, plannerClient, type ServerPlanAnswer } from "./transit-plan.server";
+import { createTripStopFinder, type StopRpc } from "./trip-stops";
 
 // Far above what a person does by hand (one trip search per screen change);
 // stops scripts. Each search also spends live-traffic lookups.
@@ -46,6 +47,11 @@ export const tripPlanInput = z.object({
   scheduleAfterSeconds: seconds,
   homeStopId: stopId,
   destStopId: stopId,
+  /**
+   * An outbound link trip sent before the phone has found its stops: the server finds them
+   * itself (the same nearest_stop / directional_dest_stop searches) and says which it used.
+   */
+  resolveStops: z.boolean().optional(),
   tripDirection: z.object({
     inbound: z.boolean(),
     reverseTrip: z.boolean(),
@@ -90,7 +96,7 @@ export function toTripPlanInput(ctx: TransitPlanContext): TripPlanInput {
 
 /** The server's side of toTripPlanInput: the context the planner expects. */
 export function fromTripPlanInput(data: TripPlanInput): TransitPlanContext {
-  const { homeStopId, destStopId, now, ...rest } = data;
+  const { homeStopId, destStopId, now, resolveStops: _resolve, ...rest } = data;
   return {
     ...rest,
     now: new Date(now),
@@ -98,8 +104,49 @@ export function fromTripPlanInput(data: TripPlanInput): TransitPlanContext {
   };
 }
 
+/** The stops a server-resolved trip was planned with, so the phone can check them against its own. */
+export type PlanWithStops = ServerPlanAnswer & {
+  resolvedStops?: { homeStopId: string; destStopId: string };
+};
+
+const databaseStopRpc: StopRpc = (name, args) =>
+  plannerClient().rpc(name as never, args as never) as unknown as ReturnType<StopRpc>;
+
+/**
+ * Finds the rail station near the start and the stop near the destination (the same searches
+ * the phone runs, with the same arguments), then plans with them. Outbound trips only; the
+ * home station is also the arrival station, as on the phone.
+ */
+export async function planTripResolvingStops(
+  data: TripPlanInput,
+  stopRpc: StopRpc = databaseStopRpc,
+): Promise<PlanWithStops> {
+  const { from, to, reverseTrip } = data.tripDirection;
+  if (
+    data.inbound ||
+    reverseTrip ||
+    from.lat === null ||
+    from.lon === null ||
+    to.lat === null ||
+    to.lon === null
+  )
+    throw new Error("Stops are found on the server for outbound trips only");
+  const stops = await createTripStopFinder(stopRpc).find(
+    { lat: from.lat, lon: from.lon },
+    { lat: to.lat, lon: to.lon },
+  );
+  const homeStopId = stops.rail?.stop_id ?? "";
+  const destStopId = stops.out?.stop_id ?? "";
+  const answer = await planTripOnServer(
+    fromTripPlanInput({ ...data, homeStopId, destStopId, arrivalStationId: homeStopId }),
+  );
+  return { ...answer, resolvedStops: { homeStopId, destStopId } };
+}
+
 /** One request per trip: every TheBus and Skyline search, run on the server. */
 export const planTripServer = createServerFn({ method: "POST" })
   .middleware([planLimit])
   .validator((input) => tripPlanInput.parse(input))
-  .handler(async ({ data }) => planTripOnServer(fromTripPlanInput(data)));
+  .handler(async ({ data }): Promise<PlanWithStops> =>
+    data.resolveStops ? planTripResolvingStops(data) : planTripOnServer(fromTripPlanInput(data)),
+  );
