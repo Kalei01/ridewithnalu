@@ -20,7 +20,8 @@ Every Watchman alert and what Alert Triage did about it. Newest first. Repeats w
 - **Action:** recorded here and in docs/passdown/inbox.md. No notification: riders see no breakage.
 - **Recommended next step (MAIN):** confirm the Drive details card degrades quietly (no error shown) while HPD is down; reopen if it persists past Fri.
 - **Fri Dec 11 6:14 AM HST seen again:** HPD still red (10 s, query and plain both TimeoutError); 2 days running. Trips unaffected, no page errors. Persisting past Friday as noted, so escalated again in inbox.md for MAIN.
-- **Status:** WATCHING (persisting, 2 runs).
+- **Mon Dec 14 seen again (then recovered):** HPD query timed out but the plain feed answered (126 rows), health green. Closing unless it goes fully red again.
+- **Status:** WATCHING → effectively recovered Dec 14.
 
 ## 2026-11-30 — ʻEwa Beach → downtown first try: Skyline row "Can't check Skyline right now"; everything slow for a few minutes
 

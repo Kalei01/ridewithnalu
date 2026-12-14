@@ -1,5 +1,5 @@
 # Passdown — Daily Watchman + Triage (weekdays 6:13 AM HST)
-Last updated: 2026-12-11 (Watchman run).
+Last updated: 2026-12-14 (Watchman run).
 
 ## Watching
 - Airport → Waikīkī: three times now (Oct 15, Nov 13, Nov 27) the first try showed Skyline "No Skyline trip that makes sense" next to a faster direct W LINE bus (41–42 min); re-runs a minute later showed Skyline = Bus (49–50 min). Likely the "Skyline doesn't beat the direct bus" filter, not a failure (outside the Kapolei/ʻEwa silent-failure rule). Escalate only if it shows with no faster bus.
@@ -12,6 +12,7 @@ Last updated: 2026-12-11 (Watchman run).
 - Skyline alert is CLOSED (Oct 14). Keep the SILENT FAILURES check + 60 s retry; if "No Skyline trip" returns, reopen in alerts.md and escalate to MAIN (inbox.md). Planner health 5.4–6.4 s: only flag if >6000 AND new info; known issue.
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- R0 (Mon Dec 14: trips yes, riders OK first try and on retry; planner 5861 ms; 19 pages OK; HPD query timed out once, plain feed ok; Airport Skyline "no trip" beside 41-min bus = 7th known note; the "How should Nalu plan your trip?" screen no longer appears on link trips, so the script's Include-driving click just times out (~20 s of my run time, not rider time); rows ready ~3–4 s after load). WEEKLY: users 99 (prev 65; 96 direct, 2 guide-hours, 1 home), accounts 4, new 1, 0 signed in; DB 135 MB
 - R+ (Sat Dec 12, ad hoc: user-reported React #418 once on marathon guide; 20 live loads clean, no code cause found; logged WATCHING)
 - R+ (Fri Dec 11: HPD feed still red, 2nd run (query+plain timeouts), display-only, escalated to inbox, no notification; slow-morning alert CLOSED after 3rd clean morning; trips yes, first tries 7–13 s, retry same; planner 6506 ms; 19 pages OK; scratchpad was wiped, trips.mjs rewritten)
 - R+ (Wed Dec 9: HPD police-report feed red, both queries timed out, still red 2.5 min later — display-only, new alert in alerts.md, no notification; trips yes, all fine first try 9–10 s, no "Can't check" rows (2nd clean morning); planner 5844 ms; 19 pages OK)
