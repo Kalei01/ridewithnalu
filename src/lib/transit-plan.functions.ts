@@ -3,7 +3,13 @@ import { z } from "zod";
 import { rateLimit } from "./rate-limit.server";
 import { emptySetup } from "./commute-model";
 import type { TransitPlanContext } from "./transit-plan";
-import { planTripOnServer, plannerClient, type ServerPlanAnswer } from "./transit-plan.server";
+import {
+  OUTGOING_BUDGET,
+  planTripOnServer,
+  plannerClient,
+  serverDeps,
+  type ServerPlanAnswer,
+} from "./transit-plan.server";
 import { createTripStopFinder, type StopRpc } from "./trip-stops";
 
 // Far above what a person does by hand (one trip search per screen change);
@@ -117,6 +123,9 @@ const databaseStopRpc: StopRpc = (name, args) =>
  * the phone runs, with the same arguments), then plans with them. Outbound trips only; the
  * home station is also the arrival station, as on the phone.
  */
+/** nearest_stop and the two directional_dest_stop lookups the finder makes. */
+const STOP_LOOKUP_CALLS = 3;
+
 export async function planTripResolvingStops(
   data: TripPlanInput,
   stopRpc: StopRpc = databaseStopRpc,
@@ -137,8 +146,10 @@ export async function planTripResolvingStops(
   );
   const homeStopId = stops.rail?.stop_id ?? "";
   const destStopId = stops.out?.stop_id ?? "";
+  // The stop lookups above are outgoing calls too: leave room for them under Cloudflare's per-request cap.
   const answer = await planTripOnServer(
     fromTripPlanInput({ ...data, homeStopId, destStopId, arrivalStationId: homeStopId }),
+    (stats) => serverDeps(stats, { budget: OUTGOING_BUDGET - STOP_LOOKUP_CALLS }),
   );
   return { ...answer, resolvedStops: { homeStopId, destStopId } };
 }
