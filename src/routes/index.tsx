@@ -154,8 +154,8 @@ import {
 } from "@/lib/share-trip";
 import { LinkTripStart } from "@/components/commute/LinkTripStart";
 import { SampleAnswer } from "@/components/home/SampleAnswer";
-import { readHandoff, samePickerPoint } from "@/lib/home/picker-handoff";
-import { sampleIsCurrent, type LiveSample } from "@/lib/home/live-sample";
+import { readHandoff, samePickerPoint, showPickerPreview } from "@/lib/home/picker-handoff";
+import { LIVE_SAMPLE_SHOW_MS, type LiveSample } from "@/lib/home/live-sample";
 import { createTripStopFinder, type StopRpc } from "@/lib/trip-stops";
 import { refFromUrl } from "@/lib/ref-source";
 import { CarDefaultNote } from "@/components/commute/CarDefaultNote";
@@ -1871,11 +1871,21 @@ function Index() {
    * transit-stop lookups, under the same query key the trip screen reads, so the screen finds it
    * already running (or done) instead of starting it after setup. Same request, same cache; one call.
    */
-  const startDriveLookup = (from: Coords, to: Coords) => {
+  const startDriveLookup = (origin: Coords, destination: Coords) => {
+    // The key comes from the same direction rule the screen uses. saveSetup clears any manual
+    // direction first, so only the saved-Home rule applies, exactly as at the next render.
+    const { from, to } = resolveTripDirection({
+      origin: { lat: origin.lat, lon: origin.lon },
+      destination: { lat: destination.lat, lon: destination.lon },
+      savedHome: findByKind(savedPlaces, "home"),
+      manualInbound: null,
+    });
+    if (from.lat === null || from.lon === null || to.lat === null || to.lon === null) return;
+    const [f, t] = [from as Coords, to as Coords];
     void queryClient.prefetchQuery({
-      queryKey: ["drive", from.lat, from.lon, to.lat, to.lon],
+      queryKey: ["drive", f.lat, f.lon, t.lat, t.lon],
       staleTime: 5 * 60_000,
-      queryFn: () => lookupDrive(from, to, false),
+      queryFn: () => lookupDrive(f, t, false),
     });
   };
   const lookupOriginAddress = useServerFn(reverseGeocode);
@@ -3271,12 +3281,21 @@ function Index() {
     }) &&
     samePickerPoint(pickerPreview.to, { lat: tripDirection.to.lat, lon: tripDirection.to.lon });
   const appChecking = optionsLoading || driveLoading;
-  const pickerPreviewShown =
-    previewIsThisTrip &&
-    configured &&
-    !commitment &&
-    appChecking &&
-    sampleIsCurrent(pickerPreview.sample, Date.now());
+  const pickerPreviewShown = showPickerPreview({
+    sample: pickerPreview?.sample ?? null,
+    samePair: previewIsThisTrip && configured,
+    arriveBy: planMode === "arrive-by" || arriveByActive,
+    underWay: Boolean(commitment),
+    appChecking,
+    nowMs: now.getTime(),
+  });
+  // The 15-minute cutoff holds even if the app's check is still running: drop it on time.
+  useEffect(() => {
+    if (!pickerPreview) return;
+    const left = pickerPreview.sample.checkedAt + LIVE_SAMPLE_SHOW_MS - Date.now();
+    const timer = window.setTimeout(() => setPickerPreview(null), Math.max(0, left));
+    return () => window.clearTimeout(timer);
+  }, [pickerPreview]);
   useEffect(() => {
     // Once the app's own check for this trip has answered, the earlier answer is forgotten.
     if (pickerPreview && configured && previewIsThisTrip && !appChecking) setPickerPreview(null);
@@ -4667,7 +4686,9 @@ function Index() {
           destination={linkTrip.name}
           mode={linkScreen}
           preview={
-            pickerPreview && sampleIsCurrent(pickerPreview.sample, Date.now())
+            pickerPreview &&
+            samePickerPoint(pickerPreview.to, linkTrip) &&
+            Date.now() - pickerPreview.sample.checkedAt <= LIVE_SAMPLE_SHOW_MS
               ? pickerPreview.sample
               : null
           }

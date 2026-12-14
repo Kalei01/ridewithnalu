@@ -106,3 +106,26 @@ export function readHandoff(
     return null;
   }
 }
+
+/**
+ * Whether the app shows the picker's earlier answer. Only for a Leave-now trip (the picker's
+ * check is a Leave-now check, never an Arrive By one), only for its own pair, only while the
+ * app's own check is still running, and only while it is under 15 minutes old.
+ */
+export function showPickerPreview(input: {
+  sample: LiveSample | null;
+  samePair: boolean;
+  arriveBy: boolean;
+  underWay: boolean;
+  appChecking: boolean;
+  nowMs: number;
+}): boolean {
+  return (
+    input.sample !== null &&
+    input.samePair &&
+    !input.arriveBy &&
+    !input.underWay &&
+    input.appChecking &&
+    sampleIsCurrent(input.sample, input.nowMs)
+  );
+}
