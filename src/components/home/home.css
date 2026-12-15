@@ -185,16 +185,7 @@
   scroll-snap-align: start;
 }
 
-/* ---- Right now on Oʻahu ---- */
-.nh-strip {
-  border-radius: 1.25rem;
-  border: 1px solid var(--nh-line);
-  background: var(--nh-card);
-}
-.nh-strip-rows {
-  /* Room for three items from the first paint, so the page never jumps. */
-  min-height: 9.5rem;
-}
+/* ---- Live dot ---- */
 .nh-live-dot {
   position: relative;
   display: inline-block;
