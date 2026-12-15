@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GUIDES, GUIDES_HUB, GUIDE_ORDER } from "./guides";
+import { GUIDES, GUIDES_HUB, GUIDE_ORDER, SKYLINE_FACTS_CHECKED, SKYLINE_FACTS_ISO } from "./guides";
 import { guideHead } from "./guide-head";
 
 const pages = [GUIDES_HUB, ...Object.values(GUIDES)];
@@ -54,5 +54,25 @@ describe("guideHead", () => {
     expect(types).toEqual(["WebPage", "FAQPage", "HowTo"]);
     const page = json["@graph"][0] as { breadcrumb: { itemListElement: unknown[] } };
     expect(page.breadcrumb.itemListElement).toHaveLength(3);
+  });
+});
+
+describe("Skyline facts do not rot silently", () => {
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  it("were checked within the last 100 days", () => {
+    const checked = Date.parse(`${SKYLINE_FACTS_ISO}T00:00:00Z`);
+    expect(Number.isNaN(checked)).toBe(false);
+    const ageDays = (Date.now() - checked) / 86_400_000;
+    // Fails when stale: re-check the Skyline guides against the TheBus timetable, then bump
+    // SKYLINE_FACTS_CHECKED and SKYLINE_FACTS_ISO together.
+    expect(ageDays).toBeLessThan(100);
+  });
+
+  it("name a timetable end date that has not passed", () => {
+    const m = /valid through ([A-Z][a-z]{2}) (\d{1,2}), (\d{4})/.exec(SKYLINE_FACTS_CHECKED);
+    expect(m, "SKYLINE_FACTS_CHECKED should say 'valid through Mon D, YYYY'").not.toBeNull();
+    const end = Date.UTC(Number(m![3]), MONTHS.indexOf(m![1]), Number(m![2]), 23, 59, 59);
+    expect(end).toBeGreaterThan(Date.now());
   });
 });
