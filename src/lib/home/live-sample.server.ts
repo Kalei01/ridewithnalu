@@ -66,22 +66,28 @@ export async function sharedSample(
   keys: { cache: string; miss: string },
   build: (now: Date) => Promise<LiveSample | null>,
   now: Date,
+  /** How long one check is shared, and how old a reading may be and still be served as current. */
+  windowMs: number = LIVE_SAMPLE_REFRESH_MS,
 ): Promise<LiveSample | null> {
+  const isCurrent = (s: LiveSample) =>
+    windowMs === LIVE_SAMPLE_REFRESH_MS
+      ? sampleIsCurrent(s, now.getTime())
+      : now.getTime() - s.checkedAt <= windowMs;
   const load = async () => {
     if (await readShared<boolean>(keys.miss, MISS_TTL_S * 1000)) return null;
     const sample = await build(now).catch(() => null);
     if (!sample) await writeShared(keys.miss, true, MISS_TTL_S);
     return sample;
   };
-  const entry = await sharedAnswer(keys.cache, LIVE_SAMPLE_REFRESH_MS, load);
-  if (entry && sampleIsCurrent(entry.value, now.getTime())) return entry.value;
+  const entry = await sharedAnswer(keys.cache, windowMs, load);
+  if (entry && isCurrent(entry.value)) return entry.value;
   if (!entry) return null;
   // Cached, but its reading (the drive time can be a few minutes older than the cache) is now past
   // 15 minutes: one fresh check, never the old reading.
   const fresh = await load();
   if (!fresh) return null;
-  await writeShared(keys.cache, fresh, Math.ceil(LIVE_SAMPLE_REFRESH_MS / 1000));
-  return sampleIsCurrent(fresh, now.getTime()) ? fresh : null;
+  await writeShared(keys.cache, fresh, Math.ceil(windowMs / 1000));
+  return isCurrent(fresh) ? fresh : null;
 }
 
 /** The home page's Kapolei to downtown sample (shared with the picker's Kapolei → Downtown pair). */

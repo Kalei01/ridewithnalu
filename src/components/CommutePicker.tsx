@@ -14,7 +14,7 @@ import {
   pickerHref,
   type CommuteNowResponse,
 } from "@/lib/home/commute-picker";
-import { inSampleHours, sampleIsCurrent } from "@/lib/home/live-sample";
+import { inSampleHours, pickerAnswerShown, sampleIsCurrent } from "@/lib/home/live-sample";
 import { saveHandoff } from "@/lib/home/picker-handoff";
 import { funnelStep } from "@/lib/funnel";
 
@@ -128,14 +128,15 @@ export function CommutePicker({
 
   const href = destination ? pickerHref(gps ? null : area, destination, refTag) : null;
   const sample = answer.data?.state === "ok" ? answer.data.sample : null;
-  const shown = sample && sampleIsCurrent(sample, now) ? sample : null;
+  const aged = answer.data?.state === "ok" ? answer.data.aged : undefined;
+  const shown = sample && pickerAnswerShown(sample, aged, now) ? sample : null;
   // An answer on screen: count it once (under its own in-page tag), and leave it for "Open in Nalu"
   // so the app can show it at once while its own check runs. No server call is made for either.
   const shownAt = shown?.checkedAt ?? null;
   useEffect(() => {
     if (!shown || !area || !destination) return;
     funnelStep("answer_shown", inlineAnswerRef(refTag));
-    saveHandoff(area, destination, shown);
+    if (sampleIsCurrent(shown, Date.now())) saveHandoff(area, destination, shown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownAt, area?.id, destination?.id]);
   const closed = ready && (!hoursOpen || answer.data?.state === "closed");

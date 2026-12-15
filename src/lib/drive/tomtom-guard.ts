@@ -235,10 +235,20 @@ export function incidentBoxFor(trip: Box): { key: string; box: Box } {
   return { key: `${f(box.minLat)},${f(box.minLon)},${f(box.maxLat)},${f(box.maxLon)}`, box };
 }
 
-/** How old an incident answer may be: 5 min for active navigation, 10 min otherwise, 30 min once the month's allowance is tight. */
-export function incidentMaxAgeMs(navigating: boolean, now = Date.now()): number {
+/** Honolulu hours (5 AM to 10 PM) when Nalu reads TomTom for its shared live lines and the island incident box. */
+export function inTomtomHours(now = Date.now()): boolean {
+  const hour = new Date(now - 10 * 3600_000).getUTCHours(); // Hawaii time
+  return hour >= 5 && hour < 22;
+}
+
+/**
+ * How old an incident answer may be: 20 min (17 h x 3 an hour = 51 reads a day, about 1,580 a month
+ * for the one island box, under the 2,500 allowance), 30 min once the month's allowance is tight.
+ * Active navigation gets the same: the free allowance is the limit, not the screen.
+ */
+export function incidentMaxAgeMs(_navigating: boolean, now = Date.now()): number {
   if (quotaTight("tomtomIncidents", now)) return 30 * 60_000;
-  return navigating ? 5 * 60_000 : 10 * 60_000;
+  return 20 * 60_000;
 }
 
 const incidentMemory = new Map<string, { at: number; value: unknown }>();

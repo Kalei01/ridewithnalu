@@ -88,3 +88,9 @@ export async function sharedAnswer<T>(
   inflight.set(key, work);
   return work;
 }
+
+/** Test hook: forget this instance's remembered and in-flight answers. */
+export function resetSharedCache(): void {
+  memory.clear();
+  inflight.clear();
+}

@@ -40,6 +40,12 @@ export type LiveSample = {
 export const LIVE_SAMPLE_SHOW_MS = 15 * 60_000;
 /** The server re-checks at most this often, and only when someone views the page. */
 export const LIVE_SAMPLE_REFRESH_MS = 15 * 60_000;
+/** Every picker pair except Kapolei to Downtown is shared this long (TomTom free-quota budget). */
+export const PICKER_PAIR_REFRESH_MS = 30 * 60_000;
+/** Past the daily cap the picker may serve a pair's last answer, labelled with its age, up to this old. Never older. */
+export const PICKER_STALE_MAX_MS = 60 * 60_000;
+/** Fresh (not cached) picker checks allowed per Honolulu day, island-wide. */
+export const PICKER_DAILY_CAP = 100;
 /** Honolulu hours (inclusive start, exclusive end) when the sample is checked at all. */
 export const LIVE_SAMPLE_HOURS = { from: 5, to: 21 } as const;
 
@@ -214,3 +220,10 @@ export function composeLiveSample(input: {
     driveSource: source,
   };
 }
+
+/** Whether the picker may show an answer: current (15 min), or a labelled older one the server served (up to 60 min). */
+export const pickerAnswerShown = (
+  sample: Pick<LiveSample, "checkedAt">,
+  aged: boolean | undefined,
+  nowMs: number,
+) => sampleIsCurrent(sample, nowMs) || (aged === true && nowMs - sample.checkedAt <= PICKER_STALE_MAX_MS);

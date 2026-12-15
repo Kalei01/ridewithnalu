@@ -2,7 +2,7 @@ import { DOWNTOWN_POINT, KAPOLEI_POINT, emptySetup, type RailStation } from "@/l
 import { honoluluSeconds } from "@/lib/commute-formatting";
 import { planTripOnServer, plannerClient } from "@/lib/transit-plan.server";
 import { resolveTripDirection } from "@/lib/trip-direction";
-import { freshDrive } from "./home-live.server";
+import { freshDrive } from "./fresh-drive.server";
 import { sharedAnswer } from "./shared-cache.server";
 
 /** The race trip: the daily commute Nalu was built for (same ends as Browse's H-1 check). */
@@ -77,16 +77,16 @@ export async function checkTripNow(
   return { drive, plan, nowSeconds };
 }
 
-/** The Kapolei to downtown check is shared by the race and the live sample card for this long. */
-export const TRIP_CHECK_MAX_AGE_MS = 3 * 60_000;
+/** The Kapolei to downtown check is shared by the live sample card, the picker's Kapolei to Downtown pair and the home strip's eastbound line for this long (TomTom free-quota budget). */
+export const TRIP_CHECK_MAX_AGE_MS = 10 * 60_000;
 const TRIP_CHECK_KEY = "home-trip-check-v1";
 
 export type SharedTripCheck = Awaited<ReturnType<typeof checkTripNow>> & { checkedAt: number };
 
 /**
  * The ONE Kapolei to downtown check (same ends for the race and the sample card):
- * one TomTom lookup and one planner search, shared by every visitor and both
- * endpoints for 3 minutes, and by in-flight callers. Null when the check fails.
+ * one TomTom lookup and one planner search, shared by every visitor and every
+ * endpoint for 10 minutes, and by in-flight callers. Null when the check fails.
  */
 export async function sharedTripCheck(now: Date = new Date()): Promise<SharedTripCheck | null> {
   const entry = await sharedAnswer<SharedTripCheck>(TRIP_CHECK_KEY, TRIP_CHECK_MAX_AGE_MS, () =>

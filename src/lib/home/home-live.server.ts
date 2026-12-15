@@ -1,18 +1,22 @@
 import { DOWNTOWN_POINT, KAPOLEI_POINT } from "@/lib/commute-model";
 import { honoluluSeconds } from "@/lib/commute-formatting";
-import { lookupDriveTime, type DriveTime } from "@/lib/drive.functions";
+import type { DriveTime } from "@/lib/drive.functions";
+import { inTomtomHours } from "@/lib/drive/tomtom-guard";
 import { getHourly, periodAt } from "@/lib/weather.functions";
 import { plannerClient } from "@/lib/transit-plan.server";
 import { skylineStationIdFromText } from "@/lib/rail/station-names";
 import { SKYLINE_RUN_SECONDS } from "@/components/home/island-data";
+import { freshDrive } from "./fresh-drive.server";
+import { sharedTripCheck } from "./home-race.server";
 import { sharedAnswer } from "./shared-cache.server";
 import { simplifyPath } from "./simplify-path";
 import type { HomeLive, HomeShowers, HomeSkyline, HomeTraffic, HomeTrain } from "./home-types";
 
-/** The live strip's whole answer is shared for this long (traffic inside it stays ≤ 5.5 min old: drive answers are shared 5 min to protect the TomTom allowance). */
+/** The live strip's whole answer is shared for this long (drive readings inside it are shared for 10 min, 5 AM to 10 PM only, to protect the TomTom free allowance). */
 export const HOME_LIVE_MAX_AGE_MS = 30_000;
-/** Traffic older than this is read again, so with the shared answer it is never past about 5.5 minutes. */
-const TRAFFIC_REFRESH_MS = 5 * 60_000;
+/** A drive reading in the live strip is shared (edge cache, all instances) and refreshed at most this often. */
+export const HOME_DRIVE_MAX_AGE_MS = 10 * 60_000;
+export { freshDrive };
 
 /** Skyline's two end stations (GTFS stop ids) and the longest scheduled run, plus a margin. */
 const EAST_KAPOLEI = "10047";
@@ -48,29 +52,38 @@ function trafficFrom(direction: HomeTraffic["direction"], drive: DriveTime): Hom
   };
 }
 
-/** A live drive time no more than ~5 min old (the lookup shares TomTom answers for 5 min). */
-export async function freshDrive(ends: {
-  fromLat: number;
-  fromLon: number;
-  toLat: number;
-  toLon: number;
-}): Promise<DriveTime | null> {
-  let drive = await lookupDriveTime(ends);
-  if (drive && Date.now() - drive.fetchedAt > TRAFFIC_REFRESH_MS)
-    drive = await lookupDriveTime({ ...ends, forceRefresh: true });
-  return drive;
-}
-
-/** Kapolei ↔ downtown with live traffic: the same lookup (and five-minute cache) as Browse's H-1 check. */
-async function liveTraffic(direction: HomeTraffic["direction"]): Promise<HomeTraffic | null> {
-  const [from, to] =
-    direction === "eastbound" ? [KAPOLEI_POINT, DOWNTOWN_POINT] : [DOWNTOWN_POINT, KAPOLEI_POINT];
-  const ends = { fromLat: from.lat, fromLon: from.lon, toLat: to.lat, toLon: to.lon };
+/**
+ * Kapolei ↔ downtown with live traffic. Eastbound is the SAME reading as the picker's Kapolei to
+ * Downtown check (sharedTripCheck, one TomTom route shared by both); westbound has its own reading
+ * in the shared edge cache. Either way a reading is at most HOME_DRIVE_MAX_AGE_MS old, shared by
+ * every instance, and nothing is read 10 PM to 5 AM (no drive line at night).
+ */
+export async function liveTraffic(
+  direction: HomeTraffic["direction"],
+  nowMs = Date.now(),
+): Promise<HomeTraffic | null> {
+  if (!inTomtomHours(nowMs)) return null;
   try {
-    const drive = await freshDrive(ends);
-    // Only live traffic tints the map; a future estimate or a failed check shows nothing.
-    if (!drive || drive.trafficBasis !== "live") return null;
-    return trafficFrom(direction, drive);
+    if (direction === "eastbound") {
+      const check = await sharedTripCheck(new Date(nowMs));
+      const drive = check?.drive ?? null;
+      return drive && drive.trafficBasis === "live" ? trafficFrom(direction, drive) : null;
+    }
+    const entry = await sharedAnswer<HomeTraffic>(
+      "home-drive-westbound-v1",
+      HOME_DRIVE_MAX_AGE_MS,
+      async () => {
+        const drive = await freshDrive({
+          fromLat: DOWNTOWN_POINT.lat,
+          fromLon: DOWNTOWN_POINT.lon,
+          toLat: KAPOLEI_POINT.lat,
+          toLon: KAPOLEI_POINT.lon,
+        });
+        // Only live traffic tints the map; a future estimate or a failed check shows nothing.
+        return drive && drive.trafficBasis === "live" ? trafficFrom(direction, drive) : null;
+      },
+    );
+    return entry?.value ?? null;
   } catch {
     return null;
   }

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { rateLimit } from "./rate-limit.server";
+import { resetSharedCache, sharedAnswer } from "./home/shared-cache.server";
 import { z } from "zod";
 import { incidentTouchesRoute, type GeoPoint } from "./drive/incident-correlation";
 import { bypassedCorridors, extractCorridor, type GuidanceInstruction } from "./drive/corridor";
@@ -18,6 +19,7 @@ import {
   breakerState,
   countCall,
   incidentBoxFor,
+  inTomtomHours,
   incidentMaxAgeMs,
   isFallbackOutcome,
   noteTomtomOutcome,
@@ -602,6 +604,7 @@ const trafficCache = new Map<string, { trafficMinutes: number; fetchedAt: number
 export function resetDriveCaches(): void {
   cache.clear();
   trafficCache.clear();
+  resetSharedCache();
   viaRefusedUntil = 0;
   lastDriveFailure = null;
 }
@@ -742,9 +745,17 @@ async function fetchIncidents(
   if (!tomtomAvailable("incidents") || quotaSpent("tomtomIncidents")) return unavailable;
   const { key: boxKey, box } = incidentBoxFor(trip);
   try {
-    const payload = await sharedIncidents(boxKey, incidentMaxAgeMs(Boolean(points.forceRefresh)), () =>
-      loadIncidentBox(key, box),
-    );
+    const maxAge = incidentMaxAgeMs(Boolean(points.forceRefresh));
+    // The island box is shared through the edge cache (every instance, one TomTom read per refresh),
+    // and only read 5 AM to 10 PM Honolulu; at night the last answer simply expires.
+    const payload =
+      boxKey === "oahu"
+        ? ((
+            await sharedAnswer<IncidentPayload>(`tomtom-incidents-${boxKey}-v1`, maxAge, async () =>
+              inTomtomHours() ? loadIncidentBox(key, box) : null,
+            )
+          )?.value ?? null)
+        : await sharedIncidents(boxKey, maxAge, () => loadIncidentBox(key, box));
     if (!payload) return unavailable;
     const out: DriveIncident[] = [];
     const offRoute: Array<string | null> = [];

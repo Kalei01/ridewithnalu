@@ -148,4 +148,6 @@ export function inlineAnswerRef(refTag: string): string | undefined {
 }
 
 /** What the endpoint returns: an answer, or "closed" outside the hours Nalu checks live traffic. */
-export type CommuteNowResponse = { state: "ok"; sample: LiveSample } | { state: "closed" };
+export type CommuteNowResponse =
+  /** `aged`: the reading is older than 15 minutes (shared 30 min, or the last answer once the day's cap is spent); its real age is on the sample. */
+  { state: "ok"; sample: LiveSample; aged?: true } | { state: "closed" };

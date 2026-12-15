@@ -7,6 +7,7 @@ import {
   countCall,
   incidentBoxFor,
   incidentMaxAgeMs,
+  inTomtomHours,
   noteTomtomOutcome,
   quotaSpent,
   readTypical,
@@ -90,9 +91,9 @@ describe("sharing", () => {
     await sharedIncidents("bad", 300_000, failing);
     expect(failing).toHaveBeenCalledTimes(2);
   });
-  it("incident answers last 5 min for navigation, 10 otherwise, 30 once the allowance is tight", () => {
-    expect(incidentMaxAgeMs(true)).toBe(5 * 60_000);
-    expect(incidentMaxAgeMs(false)).toBe(10 * 60_000);
+  it("incident answers last 20 min (navigation too), 30 once the allowance is tight", () => {
+    expect(incidentMaxAgeMs(true)).toBe(20 * 60_000);
+    expect(incidentMaxAgeMs(false)).toBe(20 * 60_000);
     for (let i = 0; i < 2_000; i += 1) countCall("tomtomIncidents");
     expect(incidentMaxAgeMs(true)).toBe(30 * 60_000);
   });
@@ -104,5 +105,12 @@ describe("sharing", () => {
     rememberTypical(key, 1_800, 0);
     expect(readTypical(key, 5 * 3600_000)).toBe(1_800);
     expect(readTypical(key, 7 * 3600_000)).toBeNull();
+  });
+  it("reads TomTom's shared lines only 5 AM to 10 PM in Honolulu", () => {
+    const hst = (h: number) => Date.UTC(2026, 11, 14, h + 10, 30);
+    expect(inTomtomHours(hst(4))).toBe(false);
+    expect(inTomtomHours(hst(5))).toBe(true);
+    expect(inTomtomHours(hst(21))).toBe(true);
+    expect(inTomtomHours(hst(22))).toBe(false);
   });
 });

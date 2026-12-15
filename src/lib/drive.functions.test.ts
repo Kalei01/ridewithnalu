@@ -5,6 +5,9 @@ import { lookupDriveTime, lookupTrafficMinutes, resetDriveCaches } from "./drive
 const data = { fromLat: 21.3358, fromLon: -158.0798, toLat: 21.3099, toLon: -157.8644 };
 
 beforeEach(() => {
+  // 8 AM in Honolulu: the shared incident box is only read 5 AM to 10 PM.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.UTC(2026, 11, 14, 18, 0, 0));
   resetTomtomGuard();
   resetDriveCaches();
   resetHpd();
@@ -12,6 +15,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
