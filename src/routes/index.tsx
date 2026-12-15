@@ -1,4 +1,5 @@
 import { VerdictSection } from "@/components/commute/sections/VerdictSection";
+import { driveQueryKey } from "@/lib/drive-query-key";
 import { VerdictFollowUpSection } from "@/components/commute/sections/VerdictFollowUpSection";
 import { TripCommitmentSection } from "@/components/commute/sections/TripCommitmentSection";
 import { MapSection, type TransitMapSegment } from "@/components/commute/sections/MapSection";
@@ -1885,7 +1886,7 @@ function Index() {
     if (from.lat === null || from.lon === null || to.lat === null || to.lon === null) return;
     const [f, t] = [from as Coords, to as Coords];
     void queryClient.prefetchQuery({
-      queryKey: ["drive", f.lat, f.lon, t.lat, t.lon],
+      queryKey: driveQueryKey(f, t),
       staleTime: 5 * 60_000,
       queryFn: () => lookupDrive(f, t, false),
     });
@@ -1896,7 +1897,7 @@ function Index() {
     isLoading: driveLoading,
     isError: driveFailed,
   } = useQuery({
-    queryKey: ["drive", driveFrom.lat, driveFrom.lon, driveTo.lat, driveTo.lon],
+    queryKey: driveQueryKey(driveFrom, driveTo),
     enabled: hydrated && configured && driveFrom.lat !== null && driveTo.lat !== null,
     // A driver underway gets rolling traffic, congestion and incident updates
     // every 2 minutes; otherwise the slower 5-minute cadence is plenty.
