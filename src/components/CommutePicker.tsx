@@ -19,7 +19,7 @@ import { saveHandoff } from "@/lib/home/picker-handoff";
 import { funnelStep } from "@/lib/funnel";
 
 /** Only the idle card's height is reserved; an answer may grow the card after the visitor's own tap. */
-const BODY_MIN_HEIGHT = "min-h-[4.5rem]";
+const BODY_MIN_HEIGHT = "min-h-12";
 const ELSE = "else";
 const GPS = "gps";
 
@@ -96,6 +96,7 @@ export function CommutePicker({
   className = "",
   onOpen,
   parkRideNote,
+  lead,
 }: {
   /** Funnel tag on "Open in Nalu": picker-home, picker-guide-hours, picker-guide-parking. */
   refTag: string;
@@ -105,6 +106,8 @@ export function CommutePicker({
   onOpen?: (() => void) | undefined;
   /** Shown only when the planner's Skyline row includes a drive to the station. */
   parkRideNote?: string;
+  /** One quiet sentence under the heading (the guides use it for "why Nalu"). */
+  lead?: string;
 }) {
   const [fromId, setFromId] = useState<string | null>(null);
   const [toId, setToId] = useState<string | null>(null);
@@ -150,7 +153,7 @@ export function CommutePicker({
   } else if (!destination || (!area && !gps)) {
     body = (
       <p className="text-base leading-6 text-muted-foreground">
-        Tap where you are and where you’re going. Nalu checks drive, TheBus and Skyline live.
+        Tap both. Nalu checks drive, TheBus and Skyline live.
       </p>
     );
   } else if (gps) {
@@ -196,9 +199,7 @@ export function CommutePicker({
         sample={shown}
         nowMs={now}
         startNote={
-          area
-            ? `From ${area.spot}, standing in for your area. Open in Nalu for your own start.`
-            : null
+          area ? `Starting at ${area.spot}. Open in Nalu to start from your own spot.` : null
         }
         parkRideNote={parkRideNote}
         openHref={href}
@@ -214,12 +215,17 @@ export function CommutePicker({
     >
       <h2
         id="commute-picker-title"
-        className="text-2xl font-black leading-tight tracking-tight sm:text-3xl"
+        className="text-xl font-black leading-tight tracking-tight sm:text-2xl"
       >
         Where are you? Where are you going?
       </h2>
+      {lead ? (
+        <p className="mt-1.5 border-l-2 border-primary/40 pl-3 text-sm leading-5 text-muted-foreground">
+          {lead}
+        </p>
+      ) : null}
 
-      <p id="picker-from" className="mt-4 text-sm font-semibold text-muted-foreground">
+      <p id="picker-from" className="mt-3 text-sm font-semibold text-muted-foreground">
         I’m at
       </p>
       <div
@@ -239,21 +245,20 @@ export function CommutePicker({
             {item.label}
           </button>
         ))}
-        <button
-          type="button"
-          aria-pressed={gps}
-          onClick={() => setFromId(GPS)}
-          className={chipClass(gps)}
-        >
-          <MapPin aria-hidden="true" className="size-4" />
-          Start from where you are
-        </button>
       </div>
-      <p className="mt-1 min-h-4 text-xs leading-4 text-muted-foreground">
-        {area && area.spot !== area.label ? `Starting at ${area.spot}` : ""}
-      </p>
+      <button
+        type="button"
+        aria-pressed={gps}
+        onClick={() => setFromId(GPS)}
+        className={`-ml-2 mt-0.5 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-colors motion-reduce:transition-none ${
+          gps ? "text-primary" : "text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        <MapPin aria-hidden="true" className="size-4" />
+        Start from where you are
+      </button>
 
-      <p id="picker-to" className="mt-3 text-sm font-semibold text-muted-foreground">
+      <p id="picker-to" className="mt-1 text-sm font-semibold text-muted-foreground">
         Going to
       </p>
       <div
@@ -285,7 +290,7 @@ export function CommutePicker({
         </button>
       </div>
 
-      <div className={`mt-4 ${BODY_MIN_HEIGHT}`} aria-live="polite">
+      <div className={`mt-3 ${BODY_MIN_HEIGHT}`} aria-live="polite">
         {body}
       </div>
     </section>

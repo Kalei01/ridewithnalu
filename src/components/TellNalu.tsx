@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MessageSquarePlus } from "lucide-react";
+import { ChevronRight, MessageSquarePlus } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -184,16 +184,38 @@ export function TellNaluLink({ tripNote }: { tripNote?: string | undefined }) {
  * A small text link that opens the same form, with its "You can quote this" box, for riders who
  * want to say how Nalu worked for them. A label, not a prompt: it never opens by itself.
  */
-export function ShareExperienceLink({ className = "" }: { className?: string }) {
+export function ShareExperienceLink({
+  className = "",
+  unstyled = false,
+}: {
+  className?: string;
+  /** A plain row button (the More block); the caller sets the whole look. */
+  unstyled?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`inline-flex min-h-11 items-center text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground ${className}`}
+        className={
+          unstyled
+            ? className
+            : `inline-flex min-h-11 items-center text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground ${className}`
+        }
       >
-        Share your experience
+        {unstyled ? (
+          <>
+            <MessageSquarePlus
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span className="flex-1">Share your experience</span>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+          </>
+        ) : (
+          "Share your experience"
+        )}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">

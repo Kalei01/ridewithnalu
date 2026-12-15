@@ -3,7 +3,7 @@
  * links and the metadata test all read the same titles and descriptions.
  *
  * Facts in the guides were checked in October 2026 against TheBus's GTFS
- * timetable (feed valid Sept 28 to Dec 5, 2026), thebus.org, the City and
+ * timetable (the feed then in force), thebus.org, the City and
  * County of Honolulu, HDOT, the University of Hawaiʻi and local news. Update
  * LAST_UPDATED and the affected pages when the timetable or fares change.
  */
@@ -14,8 +14,10 @@
  * are re-checked (new TheBus timetable, fares), change these and LAST_MODIFIED_ISO together.
  */
 export const FACTS_CHECKED_ON = "October 2026";
-export const FACTS_FEED = "TheBus timetable valid Sept 28 to Dec 5, 2026";
-export const LAST_UPDATED = `${FACTS_CHECKED_ON}, against the ${FACTS_FEED}`;
+export const LAST_UPDATED = FACTS_CHECKED_ON;
+/** The Skyline guides only: their facts were re-checked against the current feed in December 2026. */
+export const SKYLINE_FACTS_CHECKED = "December 2026, against the TheBus timetable valid through Mar 6, 2027";
+export const SKYLINE_FACTS_ISO = "2026-12-15";
 
 /** Machine-readable twin of LAST_UPDATED (schema.org dateModified). Bump with it when a guide's facts or content change. */
 export const LAST_MODIFIED_ISO = "2026-10-15";

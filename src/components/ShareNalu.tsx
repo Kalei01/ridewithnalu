@@ -8,13 +8,20 @@ import { shareUrl } from "@/lib/share-trip";
 export const SHARE_NALU_TEXT =
   "Nalu tells you if it's faster to drive, take TheBus or ride Skyline on Oʻahu, and when to leave. Free, no account needed.";
 
-export function ShareNalu({ className = "" }: { className?: string }) {
+export function ShareNalu({
+  className = "",
+  unstyled = false,
+}: {
+  className?: string;
+  unstyled?: boolean;
+}) {
   return (
     <ShareButton
       label="Share Nalu with a friend"
       text={SHARE_NALU_TEXT}
       url={shareUrl(null)}
       className={className}
+      unstyled={unstyled}
     />
   );
 }

@@ -35,7 +35,7 @@ function PrivacyPage() {
 
           <section>
             <h2 className="text-lg font-bold text-foreground">Information you provide</h2>
-            <p className="mt-2">Depending on how you use Nalu, you may provide account information, saved places such as Home and Work, trip details, feedback, and other information you choose to enter.</p>
+            <p className="mt-2">Depending on how you use Nalu, you may provide account information, saved places such as Home and Work, trip details, feedback, and other information you choose to enter. Saved places stay on your phone unless you sign in; once you sign in, they sync to your account so they follow you to another phone.</p>
           </section>
 
           <section>

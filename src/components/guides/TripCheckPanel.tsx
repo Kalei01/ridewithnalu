@@ -1,4 +1,3 @@
-import { RiderNote } from "@/components/RiderNote";
 import { markWelcomeSeen } from "@/lib/welcome-seen";
 import { ALA_MOANA, DOWNTOWN, HNL_AIRPORT, UH_MANOA, WAIKIKI, tripHref } from "./destinations";
 
@@ -37,7 +36,6 @@ export function TripCheckPanel({
         {heading}
       </h2>
       <p className="mt-1 text-base leading-7 text-muted-foreground">{children}</p>
-      <RiderNote className="mt-4" />
       <ul className="mt-4 grid grid-cols-2 gap-2">
         {PLACES.map(({ place, label }) => (
           <li key={place.name} className="contents">

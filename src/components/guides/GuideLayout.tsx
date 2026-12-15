@@ -1,6 +1,4 @@
-import { ShareNalu } from "@/components/ShareNalu";
-import { ShareExperienceLink } from "@/components/TellNalu";
-import { WhyNaluLine } from "@/components/WhyNalu";
+import { MoreBlock } from "@/components/MoreBlock";
 import type { ReactNode } from "react";
 import { markWelcomeSeen } from "@/lib/welcome-seen";
 import { tripHref, type GuideDestination } from "./destinations";
@@ -44,7 +42,7 @@ export function GuideLayout({
   lastUpdated,
   strip,
   showDiagram = true,
-  whyNalu = false,
+  cta = true,
 }: {
   breadcrumb: string;
   eyebrow?: string;
@@ -59,8 +57,8 @@ export function GuideLayout({
   destination?: GuideDestination;
   /** "Nalu's take": a few plain sentences in Nalu's voice, built only from facts already on the page. */
   take?: string;
-  /** One line on why Nalu rather than a map app, with a link to the comparison (the two Skyline guides). */
-  whyNalu?: boolean;
+  /** False on pages that carry the commute picker, which is their one action. */
+  cta?: boolean;
   /** Overrides the shared "Last updated" label for a page that changed after the other guides. */
   lastUpdated?: string;
   /** "What to know": a few big figures from facts already on the page (StatTiles). */
@@ -110,7 +108,6 @@ export function GuideLayout({
           <p className="mt-4 text-base text-muted-foreground">
             Facts checked: {lastUpdated ?? LAST_UPDATED}
           </p>
-          {whyNalu && <WhyNaluLine className="mt-3" />}
         </header>
 
         {strip && <div className="mt-8">{strip}</div>}
@@ -137,7 +134,7 @@ export function GuideLayout({
 
         <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10">{children}</div>
 
-        <OpenNaluCta destination={destination} />
+        {cta && <OpenNaluCta destination={destination} />}
 
         {faqs.length > 0 && (
           <section className="mt-12" aria-labelledby="faq">
@@ -200,6 +197,8 @@ export function GuideLayout({
           </section>
         )}
 
+        <MoreBlock cardClass="sg-card" className="mt-12" />
+
         <GuideFooter />
       </div>
     </main>
@@ -232,9 +231,6 @@ export function OpenNaluCta({ destination }: { destination?: GuideDestination | 
           Plan my trip
         </Link>
       )}
-      <div className="mt-3">
-        <ShareNalu className="w-full sm:w-auto" />
-      </div>
     </section>
   );
 }
@@ -244,12 +240,6 @@ function GuideFooter() {
   return (
     <footer className="mt-12 border-t border-border pt-6 text-base text-muted-foreground">
       <nav aria-label="Site" className="flex flex-wrap gap-x-5 gap-y-1">
-        <Link to="/" className={linkClass}>
-          Plan my trip
-        </Link>
-        <Link to="/how-nalu-works" className={linkClass}>
-          How Nalu works
-        </Link>
         <Link to="/guides" className={linkClass}>
           Guides
         </Link>
@@ -268,7 +258,6 @@ function GuideFooter() {
         <Link to="/disclaimer" className={linkClass}>
           Disclaimer
         </Link>
-        <ShareExperienceLink className="text-base" />
       </nav>
       <p className="mt-4">
         Times and fares are for general planning. Service can change; check thebus.org for current

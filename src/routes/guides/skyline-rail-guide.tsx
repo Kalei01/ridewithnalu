@@ -5,10 +5,10 @@ import {
   type SkylineMapLabel,
   type SkylineMapPin,
 } from "@/components/guides/SkylineMap";
-import { GUIDES } from "@/components/guides/guides";
+import { GUIDES, SKYLINE_FACTS_CHECKED, SKYLINE_FACTS_ISO } from "@/components/guides/guides";
 import { CommutePicker } from "@/components/CommutePicker";
+import { WHY_NALU_LINE } from "@/components/WhyNalu";
 import { SkylineNowCard } from "@/components/guides/SkylineNowCard";
-import { TripCheckPanel } from "@/components/guides/TripCheckPanel";
 import { guideHead, type GuideFaq } from "@/components/guides/guide-head";
 import { B, Ext, GuideLayout, GuideList, GuideTable } from "@/components/guides/GuideLayout";
 import "@/components/guides/skyline-parking.css";
@@ -44,7 +44,7 @@ const FAQS: GuideFaq[] = [
 ];
 
 export const Route = createFileRoute("/guides/skyline-rail-guide")({
-  head: () => guideHead({ ...META, faqs: FAQS, modified: "2026-12-13" }),
+  head: () => guideHead({ ...META, faqs: FAQS, modified: SKYLINE_FACTS_ISO }),
   component: SkylineGuidePage,
 });
 
@@ -226,7 +226,8 @@ const CARD_TEXT = "sg-card grid gap-3 p-4 text-base leading-7 text-muted-foregro
 function SkylineGuidePage() {
   return (
     <GuideLayout
-      whyNalu
+      cta={false}
+      lastUpdated={SKYLINE_FACTS_CHECKED}
       breadcrumb="Skyline rail guide"
       title="Skyline rail guide: hours, stations and fares"
       faqs={FAQS}
@@ -277,12 +278,11 @@ function SkylineGuidePage() {
           </ul>
         </section>
 
-        <CommutePicker refTag="picker-guide-hours" suggestedDestination="downtown" />
-
-        <TripCheckPanel heading="Will Skyline get you there on time?" refTag="guide-hours">
-          Pick where you are going. Nalu compares Skyline, TheBus and driving for your trip right
-          now, and can work backward from the time you need to arrive. Free, no account.
-        </TripCheckPanel>
+        <CommutePicker
+          refTag="picker-guide-hours"
+          suggestedDestination="downtown"
+          lead={WHY_NALU_LINE}
+        />
 
         <Sg id="open-now" title="What is open now">
           <div className={CARD_TEXT}>

@@ -1,8 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { RiderNote } from "@/components/RiderNote";
-import { ShareNalu } from "@/components/ShareNalu";
 import { CommutePicker } from "@/components/CommutePicker";
-import { UsageCount } from "@/components/UsageCount";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   BellRing,
@@ -14,12 +11,11 @@ import {
   Navigation,
   TrainFront,
 } from "lucide-react";
-import { AccountSection } from "@/components/account/AccountSection";
 import { LegalFooter } from "@/components/LegalFooter";
+import { MoreBlock } from "@/components/MoreBlock";
 import { GUIDES, TRIP_GUIDES } from "@/components/guides/guides";
 import { useReveal } from "@/hooks/use-reveal";
 import { introductionHidden, markWelcomeSeen } from "@/lib/welcome-seen";
-import { readShowAccountSection } from "@/lib/answer-seen";
 import { WhyNalu } from "@/components/WhyNalu";
 import { LiveStrip } from "./LiveStrip";
 import { Waves } from "./Waves";
@@ -70,6 +66,7 @@ const PLAN_AHEAD_LINKS = [
     "Roadwork this week",
     "Planned freeway and highway lane closures from HDOT, checked through the day.",
   ],
+  ["/install", "Put Nalu on your phone", "Add it to your Home Screen so it opens like an app."],
 ] as const;
 
 /** The live island loads only as it scrolls near, keeping the first screen light. */
@@ -193,10 +190,6 @@ export function HomeLanding({
   useEffect(() => {
     if (markSeenOnMount && !introductionHidden()) markWelcomeSeen();
   }, [markSeenOnMount]);
-  // First-time visitors try a trip before they hear about accounts; decided after hydration.
-  const [showAccount, setShowAccount] = useState(false);
-  useEffect(() => setShowAccount(readShowAccountSection()), []);
-
   return (
     <main className="nh min-h-[100dvh] overflow-x-clip text-foreground">
       <div className="nh-hero">
@@ -219,35 +212,16 @@ export function HomeLanding({
               />
               <span className="text-lg font-black tracking-tight">Nalu</span>
             </Link>
-            <Link
-              to="/"
-              onClick={start}
-              className="inline-flex min-h-11 items-center rounded-full border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-muted-foreground transition hover:text-foreground"
-            >
-              Plan my trip
-            </Link>
           </div>
 
-          <SeasonGreeting className="mt-6" />
+          <SeasonGreeting className="mt-4" />
 
-          <h1 className="mt-8 text-[2.6rem] font-black leading-[1.02] tracking-[-0.04em] sm:text-6xl">
+          <h1 className="mt-5 text-[2.6rem] font-black leading-[1.02] tracking-[-0.04em] sm:text-6xl">
             Your Oʻahu commute, <span className="text-[var(--nalu-platinum-2)]">figured out.</span>
           </h1>
           <WhyNalu className="mt-3" />
 
           <CommutePicker refTag="picker-home" onOpen={markWelcomeSeen} className="mt-4" />
-          <UsageCount className="mt-3" />
-          <RiderNote className="mt-4" />
-          <p className="mt-3 text-sm text-muted-foreground">
-            Free, no account needed.{" "}
-            <Link
-              to="/install"
-              className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
-            >
-              Put it on your phone
-            </Link>
-          </p>
-          <ShareNalu className="mt-1 w-full sm:w-auto" />
 
           <LiveStrip />
         </div>
@@ -357,27 +331,12 @@ export function HomeLanding({
               ))}
             </ul>
           </details>
-          {showAccount && (
-          <details id="account" className="nh-details nh-card mt-2 px-4">
-            <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
-              <h2 className="text-lg font-bold">Free account</h2>
-              <ChevronDown
-                aria-hidden="true"
-                className="nh-chevron size-5 shrink-0 text-muted-foreground"
-              />
-            </summary>
-            <p className="text-base leading-7 text-muted-foreground">
-              Save Home and Work so they’re one tap away, on any phone you sign in on.
-            </p>
-            <div className="py-4">
-              <AccountSection compact />
-            </div>
-          </details>
-          )}
         </nav>
 
+        <MoreBlock className="border-t border-white/10 py-6" />
+
         <div className="pb-8">
-          <LegalFooter onOpen={onStart} />
+          <LegalFooter onOpen={onStart} more />
         </div>
       </div>
     </main>

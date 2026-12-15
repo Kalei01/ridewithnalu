@@ -8,7 +8,7 @@ import { RIDER_QUOTES, showQuoteCarousel, type RiderQuote } from "@/content/ride
  */
 function QuoteCard({ item, label }: { item: RiderQuote; label: string }) {
   return (
-    <figure className="min-w-0 rounded-xl border border-border bg-background/50 px-4 py-3">
+    <figure className="nh-card min-w-0 px-4 py-3">
       <blockquote className="flex items-start gap-2 text-base font-semibold leading-6 text-foreground">
         <Quote className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         <p>&ldquo;{item.text}&rdquo;</p>

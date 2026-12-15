@@ -2,7 +2,6 @@ import { Bus, Car, ChevronRight, TrainFront } from "lucide-react";
 import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
 import { type LiveSample } from "@/lib/home/live-sample";
 import { SourcesLine } from "@/components/SourcesLine";
-import { ShareExperienceLink } from "@/components/TellNalu";
 
 const ICONS = { drive: Car, skyline: TrainFront, bus: Bus } as const;
 const TITLES = { drive: "Drive", skyline: "Skyline", bus: "Bus" } as const;
@@ -33,9 +32,11 @@ export function SampleAnswer({
   const confident = sample.pick !== null;
   return (
     <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
-      <p className="text-xs text-muted-foreground">
-        {sample.from} → {sample.to}
-      </p>
+      {openHref ? null : (
+        <p className="text-xs text-muted-foreground">
+          {sample.from} → {sample.to}
+        </p>
+      )}
       {startNote ? (
         <p className="mt-1 text-xs leading-5 text-muted-foreground">{startNote}</p>
       ) : null}
@@ -86,14 +87,13 @@ export function SampleAnswer({
       {parkRideNote && sample.rows.some((row) => row.key === "skyline" && row.withCar) ? (
         <p className="mt-2 text-sm leading-5 text-muted-foreground">{parkRideNote}</p>
       ) : null}
-      <p className="mt-2 text-xs leading-5 text-muted-foreground">
-        Drive is live road time (parking not included). Skyline and bus follow the timetable.
-      </p>
       <SourcesLine
+        lead="Drive is live road time (parking not included); Skyline and bus follow the timetable."
         checkedAt={sample.checkedAt}
         nowMs={nowMs}
         driveProvider={sample.driveSource}
-        className="mt-1"
+        showLink={!openHref}
+        className="mt-2"
       />
       {openHref ? (
         <a href={openHref} onClick={onOpen} className={OPEN_BUTTON}>
@@ -101,7 +101,6 @@ export function SampleAnswer({
           <ChevronRight aria-hidden="true" className="size-4" />
         </a>
       ) : null}
-      {openHref ? <ShareExperienceLink className="mt-1" /> : null}
     </div>
   );
 }

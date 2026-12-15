@@ -5,6 +5,11 @@ Last updated: 2026-12-13 (weekly review cleanup; trimmed from 83 lines — finis
 - Backlog: `docs/experience/backlog.md`; seasons: `docs/experience/seasonal.md`; direction: `docs/product/direction.md`.
 - The Premium UX routine is PAUSED (cost, Oct 24). Builds run as sessions for NALU MAIN.
 
+## Design pass (Dec 15, for MAIN, committed locally, NOT pushed)
+- Subtract and consolidate: one **More block** (`MoreBlock.tsx`: rider quote + 4 quiet rows: Share Nalu, Share your experience, How Nalu works, Compare with Google Maps) at the end of /welcome and every guide; each item once per page (`LegalFooter more` and the guide footer drop their copies). /welcome: removed header "Plan my trip", usage line, account pitch, "Put it on your phone" line (now under Plan ahead), WhyNalu compare link. Skyline guides: picker is the one action (no CTA card, no TripCheckPanel), why-Nalu line is the picker's `lead`. App trip screen: removed the extra "Share your experience" (Tell Nalu opens the same form).
+- WhyNalu has three custom SVG icons (pick, clock+alert, car/rail/bus dots in map colours). /how-nalu-works redesigned (flow diagram, sg-cards, source list, privacy bullets match privacy.tsx).
+- Picker: "Start from where you are" is a quiet button under the start chips; answer caption merged (one line with sources). Skyline guides: "Facts checked: December 2026, against the TheBus timetable valid through Mar 6, 2027" (`SKYLINE_FACTS_CHECKED`); other guides show "October 2026" only until the SEO sweep re-checks them.
+
 ## Trust and conversion build (Dec 15, for MAIN, committed locally, NOT pushed)
 - "Why Nalu" 3 points (`WhyNalu.tsx`) on /welcome under the headline, one-line version on both Skyline guides; "Facts checked" line from one constant (`FACTS_CHECKED_ON`/`FACTS_FEED` in guides.ts; re-check facts against the Dec 6 TheBus feed, then bump). Sources line under picker answer + app verdict (`SourcesLine`), `/how-nalu-works`, security headers (`src/lib/security-headers.ts`, CSP report-only), account section hidden until an answer or visit 2 (`answer-seen.ts`).
 - Rider quotes: `src/content/rider-quotes.ts` only; never write or sample text. Carousel appears at 3+ entries. "Share your experience" opens Tell Nalu.

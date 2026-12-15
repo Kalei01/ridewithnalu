@@ -6,9 +6,9 @@ import {
   type SkylineMapLabel,
   type SkylineMapPin,
 } from "@/components/guides/SkylineMap";
-import { GUIDES } from "@/components/guides/guides";
+import { GUIDES, SKYLINE_FACTS_CHECKED, SKYLINE_FACTS_ISO } from "@/components/guides/guides";
 import { CommutePicker } from "@/components/CommutePicker";
-import { TripCheckPanel } from "@/components/guides/TripCheckPanel";
+import { WHY_NALU_LINE } from "@/components/WhyNalu";
 import { guideHead, type GuideFaq } from "@/components/guides/guide-head";
 import { B, Ext, GuideLayout } from "@/components/guides/GuideLayout";
 import "@/components/guides/skyline-parking.css";
@@ -46,7 +46,7 @@ const FAQS: GuideFaq[] = [
 ];
 
 export const Route = createFileRoute("/guides/skyline-park-and-ride")({
-  head: () => guideHead({ ...META, faqs: FAQS }),
+  head: () => guideHead({ ...META, faqs: FAQS, modified: SKYLINE_FACTS_ISO }),
   component: SkylineParkAndRidePage,
 });
 
@@ -155,7 +155,8 @@ function LotName({ lot }: { lot: Lot }) {
 function SkylineParkAndRidePage() {
   return (
     <GuideLayout
-      whyNalu
+      cta={false}
+      lastUpdated={SKYLINE_FACTS_CHECKED}
       breadcrumb="Skyline station parking"
       title="Skyline station parking: the four park-and-ride lots"
       faqs={FAQS}
@@ -254,13 +255,9 @@ function SkylineParkAndRidePage() {
         <CommutePicker
           refTag="picker-guide-parking"
           suggestedDestination="downtown"
+          lead={WHY_NALU_LINE}
           parkRideNote="The Skyline row includes driving to a station (parking time not included)."
         />
-
-        <TripCheckPanel heading="Is park-and-ride faster for your trip?" refTag="guide-parking">
-          Nalu can't tell whether a lot has space or count the time to park. It does compare driving
-          the whole way with driving to a station and riding Skyline, using live traffic. Where to?
-        </TripCheckPanel>
 
         <section aria-labelledby="which-lot" className="grid gap-4">
           <h2 id="which-lot" className="text-2xl font-bold">

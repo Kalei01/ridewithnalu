@@ -1,5 +1,4 @@
 import { Clock, Navigation } from "lucide-react";
-import { RiderNote } from "@/components/RiderNote";
 import { markWelcomeSeen } from "@/lib/welcome-seen";
 import type { GuideDestination } from "./destinations";
 
@@ -22,7 +21,6 @@ export function TryTripPanel({ destination }: { destination: GuideDestination })
       <p className="mt-1 text-base leading-7 text-muted-foreground">
         Pick when, and Nalu opens with {destination.name} ready to check.
       </p>
-      <RiderNote className="mt-4" />
       <form method="get" action="/" onSubmit={markWelcomeSeen} className="mt-4 grid gap-3">
         <input type="hidden" name="to" value={`${destination.lat},${destination.lon}`} />
         <input type="hidden" name="name" value={destination.name} />
