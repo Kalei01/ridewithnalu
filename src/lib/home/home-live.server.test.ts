@@ -14,7 +14,7 @@ const drive = (minutes: number) => ({
 
 const sharedTripCheck = vi.fn();
 const freshDrive = vi.fn();
-vi.mock("./home-race.server", () => ({ sharedTripCheck }));
+vi.mock("./trip-check.server", () => ({ sharedTripCheck }));
 vi.mock("./fresh-drive.server", () => ({ freshDrive }));
 vi.mock("@/lib/transit-plan.server", () => ({ plannerClient: vi.fn() }));
 vi.mock("@/lib/weather.functions", () => ({ getHourly: vi.fn(), periodAt: vi.fn() }));

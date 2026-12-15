@@ -7,7 +7,7 @@ import { plannerClient } from "@/lib/transit-plan.server";
 import { skylineStationIdFromText } from "@/lib/rail/station-names";
 import { SKYLINE_RUN_SECONDS } from "@/components/home/island-data";
 import { freshDrive } from "./fresh-drive.server";
-import { sharedTripCheck } from "./home-race.server";
+import { sharedTripCheck } from "./trip-check.server";
 import { sharedAnswer } from "./shared-cache.server";
 import { simplifyPath } from "./simplify-path";
 import type { HomeLive, HomeShowers, HomeSkyline, HomeTraffic, HomeTrain } from "./home-types";

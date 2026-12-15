@@ -6,8 +6,8 @@ import { freshDrive } from "./fresh-drive.server";
 import { sharedAnswer } from "./shared-cache.server";
 
 /** The race trip: the daily commute Nalu was built for (same ends as Browse's H-1 check). */
-export const RACE_FROM = { name: "Kapolei", ...KAPOLEI_POINT };
-export const RACE_TO = { name: "downtown Honolulu", ...DOWNTOWN_POINT };
+export const SAMPLE_FROM = { name: "Kapolei", ...KAPOLEI_POINT };
+export const SAMPLE_TO = { name: "downtown Honolulu", ...DOWNTOWN_POINT };
 
 /**
  * One real check of a trip between two points: live traffic for the car and one
@@ -78,7 +78,7 @@ export async function checkTripNow(
 }
 
 /** The Kapolei to downtown check is shared by the live sample card, the picker's Kapolei to Downtown pair and the home strip's eastbound line for this long (TomTom free-quota budget). */
-export const TRIP_CHECK_MAX_AGE_MS = 10 * 60_000;
+const TRIP_CHECK_MAX_AGE_MS = 10 * 60_000;
 const TRIP_CHECK_KEY = "home-trip-check-v1";
 
 export type SharedTripCheck = Awaited<ReturnType<typeof checkTripNow>> & { checkedAt: number };
@@ -90,7 +90,7 @@ export type SharedTripCheck = Awaited<ReturnType<typeof checkTripNow>> & { check
  */
 export async function sharedTripCheck(now: Date = new Date()): Promise<SharedTripCheck | null> {
   const entry = await sharedAnswer<SharedTripCheck>(TRIP_CHECK_KEY, TRIP_CHECK_MAX_AGE_MS, () =>
-    checkTripNow(RACE_FROM, RACE_TO, now)
+    checkTripNow(SAMPLE_FROM, SAMPLE_TO, now)
       .then((check) => ({ ...check, checkedAt: now.getTime() }))
       .catch(() => null),
   );

@@ -1,7 +1,7 @@
 import { DOWNTOWN_POINT, KAPOLEI_POINT } from "@/lib/commute-model";
 import { honoluluParts } from "@/lib/commute-formatting";
 import { plannerClient } from "@/lib/transit-plan.server";
-import { sharedTripCheck } from "./home-race.server";
+import { sharedTripCheck } from "./trip-check.server";
 import { readShared, sharedAnswer, writeShared } from "./shared-cache.server";
 import {
   LIVE_SAMPLE_REFRESH_MS,

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LiveSample } from "./live-sample";
 
-vi.mock("./home-race.server", () => ({ sharedTripCheck: vi.fn(), checkTripNow: vi.fn() }));
+vi.mock("./trip-check.server", () => ({ sharedTripCheck: vi.fn(), checkTripNow: vi.fn() }));
 
 const HST_8AM = Date.UTC(2026, 11, 14, 18, 0, 0);
 const HST_10PM = Date.UTC(2026, 11, 15, 8, 0, 0);

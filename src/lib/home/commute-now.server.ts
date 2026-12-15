@@ -1,5 +1,5 @@
 import { honoluluParts } from "@/lib/commute-formatting";
-import { checkTripNow } from "./home-race.server";
+import { checkTripNow } from "./trip-check.server";
 import {
   PICKER_DAILY_CAP,
   PICKER_PAIR_REFRESH_MS,
