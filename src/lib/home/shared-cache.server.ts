@@ -94,3 +94,20 @@ export function resetSharedCache(): void {
   memory.clear();
   inflight.clear();
 }
+
+/**
+ * Counts one use against a named allowance for today's Honolulu date, kept in the shared cache
+ * (best effort: a lost update can only let a few extra through). False once `cap` is spent.
+ */
+export async function takeDaily(
+  name: string,
+  cap: number,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const day = new Date(now.getTime() - 10 * 3600_000).toISOString().slice(0, 10);
+  const key = `${name}:${day}`;
+  const used = (await readShared<number>(key, 24 * 3600_000))?.value ?? 0;
+  if (used >= cap) return false;
+  await writeShared(key, used + 1, 24 * 3600);
+  return true;
+}

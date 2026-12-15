@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { rateLimit } from "./rate-limit.server";
-import { resetSharedCache, sharedAnswer } from "./home/shared-cache.server";
+import { readShared, resetSharedCache, sharedAnswer, takeDaily } from "./home/shared-cache.server";
 import { z } from "zod";
 import { incidentTouchesRoute, type GeoPoint } from "./drive/incident-correlation";
 import { bypassedCorridors, extractCorridor, type GuidanceInstruction } from "./drive/corridor";
@@ -19,6 +19,10 @@ import {
   breakerState,
   countCall,
   incidentBoxFor,
+  snappedBox,
+  INCIDENT_CLEAR_MAX_AGE_MS,
+  NAV_INCIDENT_DAILY_CAP,
+  NAV_INCIDENT_MAX_AGE_MS,
   inTomtomHours,
   incidentMaxAgeMs,
   isFallbackOutcome,
@@ -26,7 +30,6 @@ import {
   quotaSpent,
   readTypical,
   rememberTypical,
-  sharedIncidents,
   tomtomAvailable,
   tomtomRoutingAllowed,
   typicalKey,
@@ -52,6 +55,8 @@ const schema = z.object({
   bearing: z.number().min(0).max(360).optional(),
   /** Active navigation and manual refreshes bypass the two-minute server cache. */
   forceRefresh: z.boolean().optional(),
+  /** Active turn-by-turn navigation: allows a per-trip incident read every 5 min, within a daily cap. */
+  navigating: z.boolean().optional(),
   /**
    * Points on the road the rider is already on, so the route must pass through
    * them. Used to price "stay on my current road" with the same live traffic
@@ -144,6 +149,8 @@ export type DriveTime = {
   }>;
   fetchedAt: number;
   trafficBasis: "live" | "future-estimate";
+  /** When the incident list this answer used was read from TomTom (ms); null when none was read. */
+  incidentsCheckedAt?: number | null;
   /** Who produced the live time. "mapbox" is the fallback when TomTom is out of quota or down. */
   provider?: "tomtom" | "mapbox";
   /**
@@ -466,12 +473,14 @@ async function tomtomDriveTime(
       offRoute,
       nearby: nearbyIncidents,
       available: incidentsAvailable,
+      checkedAt: incidentsCheckedAt,
     } = data.departureTime || lite
       ? {
           onRoute: [] as DriveIncident[],
           offRoute: [] as Array<string | null>,
           nearby: [] as DriveIncident[],
           available: !lite,
+          checkedAt: null as number | null,
         }
       : await fetchIncidents(key, data, path);
 
@@ -519,6 +528,7 @@ async function tomtomDriveTime(
       trafficBasis: data.departureTime ? "future-estimate" : "live",
       provider: "tomtom",
       incidentsAvailable,
+      incidentsCheckedAt,
       hpdChecked: hpd.checked,
     };
 
@@ -726,15 +736,16 @@ async function loadIncidentBox(
  */
 async function fetchIncidents(
   key: string,
-  points: { fromLat: number; fromLon: number; toLat: number; toLon: number; forceRefresh?: boolean | undefined },
+  points: { fromLat: number; fromLon: number; toLat: number; toLon: number; forceRefresh?: boolean | undefined; navigating?: boolean | undefined },
   routePath: GeoPoint[],
 ): Promise<{
   onRoute: DriveIncident[];
   offRoute: Array<string | null>;
   nearby: DriveIncident[];
   available: boolean;
+  checkedAt: number | null;
 }> {
-  const unavailable = { onRoute: [], offRoute: [], nearby: [], available: false };
+  const unavailable = { onRoute: [], offRoute: [], nearby: [], available: false, checkedAt: null };
   const pad = 0.03;
   const trip = {
     minLat: Math.min(points.fromLat, points.toLat) - pad,
@@ -746,16 +757,27 @@ async function fetchIncidents(
   const { key: boxKey, box } = incidentBoxFor(trip);
   try {
     const maxAge = incidentMaxAgeMs(Boolean(points.forceRefresh));
-    // The island box is shared through the edge cache (every instance, one TomTom read per refresh),
-    // and only read 5 AM to 10 PM Honolulu; at night the last answer simply expires.
-    const payload =
-      boxKey === "oahu"
-        ? ((
-            await sharedAnswer<IncidentPayload>(`tomtom-incidents-${boxKey}-v1`, maxAge, async () =>
-              inTomtomHours() ? loadIncidentBox(key, box) : null,
-            )
-          )?.value ?? null)
-        : await sharedIncidents(boxKey, maxAge, () => loadIncidentBox(key, box));
+    // Shared through the edge cache (every instance, one TomTom read per refresh), 5 AM to 10 PM
+    // Honolulu only; at night the last answer simply expires. Active navigation may take its own
+    // trip-box read every 5 min while today's island-wide allowance of such reads lasts.
+    const islandRead = () =>
+      sharedAnswer<IncidentPayload>(`tomtom-incidents-${boxKey}-v1`, maxAge, async () =>
+        inTomtomHours() ? loadIncidentBox(key, box) : null,
+      );
+    let answer: { at: number; value: IncidentPayload } | null = null;
+    if (points.navigating && inTomtomHours()) {
+      const own = snappedBox(trip);
+      const navKey = `tomtom-incidents-nav-${own.key}-v1`;
+      // A read this trip's box already has (any rider's, under 5 min old) costs nothing; only a new one spends the day's allowance.
+      answer = await readShared<IncidentPayload>(navKey, NAV_INCIDENT_MAX_AGE_MS);
+      if (!answer && (await takeDaily("tomtom-incidents-nav-v1", NAV_INCIDENT_DAILY_CAP)))
+        answer = await sharedAnswer<IncidentPayload>(navKey, NAV_INCIDENT_MAX_AGE_MS, () =>
+          loadIncidentBox(key, own.box),
+        );
+    }
+    answer ??= await islandRead();
+    const checkedAt = answer?.at ?? null;
+    const payload = answer?.value ?? null;
     if (!payload) return unavailable;
     const out: DriveIncident[] = [];
     const offRoute: Array<string | null> = [];
@@ -807,7 +829,9 @@ async function fetchIncidents(
       if (!incidentAffectsTrip(candidate)) continue;
       if (out.length < 3) out.push(candidate);
     }
-    return { onRoute: out, offRoute, nearby, available: true };
+    // "Clear" never rests on an incident list older than 20 min: past that it reads as unavailable.
+    const fresh = checkedAt !== null && Date.now() - checkedAt <= INCIDENT_CLEAR_MAX_AGE_MS;
+    return { onRoute: out, offRoute, nearby, available: fresh, checkedAt };
   } catch (error) {
     console.error("TomTom incidents error", error);
     return unavailable;

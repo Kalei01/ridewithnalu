@@ -227,3 +227,16 @@ export const pickerAnswerShown = (
   aged: boolean | undefined,
   nowMs: number,
 ) => sampleIsCurrent(sample, nowMs) || (aged === true && nowMs - sample.checkedAt <= PICKER_STALE_MAX_MS);
+
+/** A reading past the 15-minute "current" window (the picker serves these up to 60 min, labelled). */
+export const sampleIsAged = (sample: Pick<LiveSample, "checkedAt">, nowMs: number) =>
+  !sampleIsCurrent(sample, nowMs);
+
+/** "8:12 AM" in Honolulu, the time an aged reading was taken. */
+export function sampleClock(checkedAt: number): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "Pacific/Honolulu",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(checkedAt));
+}

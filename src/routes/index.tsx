@@ -236,6 +236,7 @@ import { liveTripSteps } from "@/lib/live-trip-steps";
 
 import { plannerRpc } from "@/lib/transit-plan";
 import { planTrip } from "@/lib/trip-plan-client";
+import { incidentAgeNote } from "@/lib/drive/provider-note";
 import { dropDeparted } from "@/lib/rail/departed";
 import { tripCheckingSteps, weatherSummaryText } from "@/lib/loading-labels";
 import { honoluluDaysBetween, shiftOptionDays } from "@/lib/service-day";
@@ -1864,6 +1865,7 @@ function Index() {
         toLat: to.lat,
         toLon: to.lon,
         forceRefresh: forceRefresh || takeForcedTrafficRefresh(),
+        ...(forceRefresh ? { navigating: true } : {}),
       },
     });
   /**
@@ -2011,6 +2013,7 @@ function Index() {
         toLat: driveTo.lat as number,
         toLon: driveTo.lon as number,
         forceRefresh: true,
+        navigating: true,
         ...(requestBearing === null ? {} : { bearing: requestBearing }),
       };
       const fresh = await fetchDriveTime({ signal: controller.signal, data: baseRequest });
@@ -5101,7 +5104,11 @@ function Index() {
           navMuted={navMuted}
           navPath={navPath}
           nextTurn={nextTurn}
-          incidentNotice={incidentNotice ?? routeNotice}
+          incidentNotice={(() => {
+            const notice = incidentNotice ?? routeNotice;
+            const age = notice ? incidentAgeNote(navBasis?.incidentsCheckedAt, Date.now()) : null;
+            return notice && age ? { ...notice, text: `${notice.text} · ${age}` } : notice;
+          })()}
           nowSeconds={nowSeconds}
           openSettingsAt={openSettingsAt}
           rerouting={rerouting}

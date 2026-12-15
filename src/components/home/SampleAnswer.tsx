@@ -1,6 +1,6 @@
 import { Bus, Car, ChevronRight, TrainFront } from "lucide-react";
 import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
-import { type LiveSample } from "@/lib/home/live-sample";
+import { sampleClock, sampleIsAged, type LiveSample } from "@/lib/home/live-sample";
 import { SourcesLine } from "@/components/SourcesLine";
 
 const ICONS = { drive: Car, skyline: TrainFront, bus: Bus } as const;
@@ -29,7 +29,10 @@ export function SampleAnswer({
   openHref?: string | null | undefined;
   onOpen?: (() => void) | undefined;
 }) {
-  const confident = sample.pick !== null;
+  // Older than 15 minutes: shown for how things compared then, never as a current pick.
+  const aged = sampleIsAged(sample, nowMs);
+  const asOf = sampleClock(sample.checkedAt);
+  const confident = sample.pick !== null && !aged;
   return (
     <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {openHref ? null : (
@@ -53,13 +56,15 @@ export function SampleAnswer({
         <p className="mt-2 text-base leading-6 text-muted-foreground">
           {sample.driveSource === "mapbox" || sample.rows.some((r) => r.empty === "unchecked")
             ? "Traffic data is thin right now, so Nalu won’t pick."
-            : `${(sample.reason ?? "Too close to call right now").replace(/[.\s]+$/, "")}. Here is how they compare.`}
+            : aged
+              ? `This check is from ${asOf}, so Nalu won’t pick from it. Here is how they compared.`
+              : `${(sample.reason ?? "Too close to call right now").replace(/[.\s]+$/, "")}. Here is how they compare.`}
         </p>
       )}
       <ul className="mt-3 grid gap-1.5">
         {sample.rows.map((row) => {
           const Icon = ICONS[row.key];
-          const isPick = sample.pick === row.key;
+          const isPick = confident && sample.pick === row.key;
           return (
             <li
               key={row.key}
@@ -75,7 +80,7 @@ export function SampleAnswer({
               </span>
               <span className="text-base font-bold tabular-nums">
                 {row.minutes !== null
-                  ? formatDriveMinutes(row.minutes)
+                  ? `${formatDriveMinutes(row.minutes)}${aged && row.key !== "drive" ? " at " + asOf : ""}`
                   : row.empty === "unchecked"
                     ? "Can’t check"
                     : "No trip now"}
@@ -88,7 +93,11 @@ export function SampleAnswer({
         <p className="mt-2 text-sm leading-5 text-muted-foreground">{parkRideNote}</p>
       ) : null}
       <SourcesLine
-        lead="Drive is live road time (parking not included); Skyline and bus follow the timetable."
+        lead={
+          aged
+            ? `As of ${asOf}: drive was live road time then (parking not included); Skyline and bus times are from that check and may already have left.`
+            : "Drive is live road time (parking not included); Skyline and bus follow the timetable."
+        }
         checkedAt={sample.checkedAt}
         nowMs={nowMs}
         driveProvider={sample.driveSource}

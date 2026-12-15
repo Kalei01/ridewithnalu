@@ -17,6 +17,8 @@ import { incidentCategoryLabel, localRoadName } from "./traffic-incidents";
 import { tidyClosure } from "./roadwork";
 import { honoluluSeconds } from "./commute-formatting";
 import { simplifyPath } from "./home/simplify-path";
+import { OVERNIGHT_CHECK_NOTE, incidentAgeNote } from "./drive/provider-note";
+import { inTomtomHours } from "./drive/tomtom-guard";
 
 type LatLon = { lat: number; lon: number };
 
@@ -600,11 +602,11 @@ export function buildRightNow(input: {
       items: [],
       closures: closureList,
     };
-  return { status: "calm", line: calmLine(checks), items: [], closures: closureList };
+  return { status: "calm", line: calmLine(checks, nowMs), items: [], closures: closureList };
 }
 
 /** One honest line for "nothing to report": only roads that were actually checked. */
-export function calmLine(checks: RoadCheck[]): string {
+export function calmLine(checks: RoadCheck[], nowMs?: number): string {
   const answered = checks.filter((c) => c.forward || c.back);
   if (!answered.length) return "Can’t check traffic right now";
   const compared = (d: DriveTime | undefined) => d !== undefined && d.typicalChecked !== false;
@@ -618,9 +620,17 @@ export function calmLine(checks: RoadCheck[]): string {
   const incidentsBlind = answered.some((c) =>
     [c.forward, c.back].some((d) => d !== undefined && d.incidentsAvailable === false),
   );
-  if (incidentsBlind) return `${label}: traffic looks normal; crash data limited right now`;
+  if (incidentsBlind) {
+    const paused = nowMs !== undefined && !inTomtomHours(nowMs);
+    return `${label}: traffic looks normal; ${paused ? OVERNIGHT_CHECK_NOTE.charAt(0).toLowerCase() + OVERNIGHT_CHECK_NOTE.slice(1) : "crash data limited right now"}`;
+  }
   const bothWays = withBaseline.every((c) => compared(c.forward) && compared(c.back));
-  return bothWays ? `${label} clear both ways` : `${label} clear`;
+  const clear = bothWays ? `${label} clear both ways` : `${label} clear`;
+  // The oldest incident read behind "clear", when the answers carry one.
+  const reads = answered.flatMap((c) => [c.forward, c.back]).map((d) => d?.incidentsCheckedAt);
+  const oldest = reads.filter((t): t is number => typeof t === "number").sort((a, b) => a - b)[0];
+  const age = nowMs !== undefined ? incidentAgeNote(oldest, nowMs) : null;
+  return age ? `${clear} · ${age.charAt(0).toLowerCase() + age.slice(1)}` : clear;
 }
 
 // ---- Map data -----------------------------------------------------------

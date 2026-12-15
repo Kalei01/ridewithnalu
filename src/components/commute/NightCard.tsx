@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ensurePushSignup } from "@/components/LeaveAlertCard";
 import { clockFromSeconds } from "@/lib/commute-formatting";
 import { scheduleLastBusReminder } from "@/lib/leave-alerts.functions";
-import { isNightTime, nightStatus, rideshareLinks, type NightOption } from "@/lib/night/night-status";
+import { nightCardLikely, nightStatus, rideshareLinks, type NightOption } from "@/lib/night/night-status";
 import { savePushSubscription } from "@/lib/push.functions";
 
 type Leg = {
@@ -60,7 +60,7 @@ export function NightCard({
   // The late-night card ("No more buses or Skyline tonight", about 262 px with Uber and Lyft) lands
   // above the verdict when the search answers. Hold its room meanwhile so the verdict doesn't jump.
   if (status.kind === "day")
-    return plannerPending && isNightTime(nowSeconds) ? (
+    return plannerPending && nightCardLikely(nowSeconds) ? (
       <div aria-hidden="true" data-night-reserve className="mt-4 h-[262px]" />
     ) : null;
 

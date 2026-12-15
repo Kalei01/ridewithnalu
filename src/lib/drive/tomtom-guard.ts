@@ -224,6 +224,11 @@ export function incidentBoxFor(trip: Box): { key: string; box: Box } {
     trip.maxLon <= o.maxLon
   )
     return { key: "oahu", box: o };
+  return snappedBox(trip);
+}
+
+/** A trip's own box snapped outward to a 0.05° grid, so near-identical trips share one read. */
+export function snappedBox(trip: Box): { key: string; box: Box } {
   const g = 0.05;
   const box = {
     minLat: Math.floor(trip.minLat / g) * g,
@@ -234,6 +239,13 @@ export function incidentBoxFor(trip: Box): { key: string; box: Box } {
   const f = (v: number) => v.toFixed(2);
   return { key: `${f(box.minLat)},${f(box.minLon)},${f(box.maxLat)},${f(box.maxLon)}`, box };
 }
+
+/** During active navigation only: one trip-box incident read at most this often ... */
+export const NAV_INCIDENT_MAX_AGE_MS = 5 * 60_000;
+/** ... and at most this many such reads a Honolulu day island-wide (25 x 31 = 775 of the 2,500 a month). */
+export const NAV_INCIDENT_DAILY_CAP = 25;
+/** An incident list older than this never backs a "clear" claim. */
+export const INCIDENT_CLEAR_MAX_AGE_MS = 20 * 60_000;
 
 /** Honolulu hours (5 AM to 10 PM) when Nalu reads TomTom for its shared live lines and the island incident box. */
 export function inTomtomHours(now = Date.now()): boolean {

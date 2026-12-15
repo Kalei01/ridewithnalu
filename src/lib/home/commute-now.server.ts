@@ -10,7 +10,7 @@ import {
   type LiveSample,
 } from "./live-sample";
 import { liveSample, sharedSample, timetableExpired } from "./live-sample.server";
-import { readShared, writeShared } from "./shared-cache.server";
+import { readShared, takeDaily, writeShared } from "./shared-cache.server";
 import {
   isSharedCheckPair,
   pairCacheKey,
@@ -58,13 +58,8 @@ async function buildPair(
  * Counts one fresh picker check against today's island-wide cap (the shared edge cache, keyed by the
  * Honolulu date; best effort, a lost update can only let a few extra through). False once spent.
  */
-export async function takePickerCheck(now: Date, cap: number = PICKER_DAILY_CAP): Promise<boolean> {
-  const key = `commute-now-cap-v1:${new Date(now.getTime() - 10 * 3600_000).toISOString().slice(0, 10)}`;
-  const used = (await readShared<number>(key, 24 * 3600_000))?.value ?? 0;
-  if (used >= cap) return false;
-  await writeShared(key, used + 1, 24 * 3600);
-  return true;
-}
+export const takePickerCheck = (now: Date, cap: number = PICKER_DAILY_CAP) =>
+  takeDaily("commute-now-cap-v1", cap, now);
 
 /** The pair's last good answer, if it is no more than 60 minutes old by its own reading time. */
 async function lastAnswer(key: string, now: Date): Promise<LiveSample | null> {

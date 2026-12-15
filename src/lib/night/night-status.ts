@@ -27,14 +27,19 @@ const TONIGHT_SECONDS = 60 * 60;
 /** The next trip leaving this much later than one means that one was the last. */
 const LAST_GAP_SECONDS = 2 * 3600;
 
-export function nightStatus(nowSeconds: number, options: NightOption[], plannerAnswered: boolean): NightStatus {
+export function nightStatus(
+  nowSeconds: number,
+  options: NightOption[],
+  plannerAnswered: boolean,
+): NightStatus {
   if (!isNightTime(nowSeconds) || !plannerAnswered) return { kind: "day" };
   const leaveOf = (option: NightOption) => option.leave_by_seconds ?? option.depart_seconds;
   const upcoming = options
     .filter((option) => leaveOf(option) >= nowSeconds - 60)
     .sort((a, b) => leaveOf(a) - leaveOf(b));
   const first = upcoming[0] ?? null;
-  if (!first || leaveOf(first) - nowSeconds > TONIGHT_SECONDS) return { kind: "none_tonight", first };
+  if (!first || leaveOf(first) - nowSeconds > TONIGHT_SECONDS)
+    return { kind: "none_tonight", first };
   const next = upcoming[1];
   // Only call it the last one when the planner's later trips are hours away.
   if (!next || leaveOf(next) - leaveOf(first) > LAST_GAP_SECONDS) {
@@ -58,4 +63,14 @@ export function rideshareLinks(to: { lat: number; lon: number; name: string }) {
   lyft.searchParams.set("destination[latitude]", lat);
   lyft.searchParams.set("destination[longitude]", lon);
   return { uber: uber.toString(), lyft: lyft.toString() };
+}
+
+/**
+ * Whether the night card will almost surely appear once the search answers, used only to hold its
+ * room. The same window the card itself is about: after 10 PM (Skyline has finished and the last
+ * buses are going) until 5 AM. At 9:30 PM service is still running, so nothing is held.
+ */
+export function nightCardLikely(nowSeconds: number) {
+  const s = ((nowSeconds % 86400) + 86400) % 86400;
+  return isNightTime(nowSeconds) && (s >= 22 * 3600 || s < 5 * 3600);
 }

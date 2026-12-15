@@ -227,6 +227,38 @@ describe("TomTom call savings", () => {
     expect(usageSnapshot().tomtomIncidents.used).toBe(1);
   });
 
+  it("active navigation reads its own trip box at most 25 times a day, then falls back to the shared island box", async () => {
+    vi.stubEnv("TOMTOM_API_KEY", "test-key");
+    respond.mockClear();
+    vi.stubGlobal("fetch", respond);
+    const incidentCalls = () => respond.mock.calls.filter((c) => String(c[0]).includes("incidentDetails")).length;
+    // 30 different trips, all navigating: each would take its own box read.
+    for (let i = 0; i < 30; i += 1)
+      await lookupDriveTime({ ...data, toLat: 21.31 + (i % 8) * 0.05, toLon: -157.66 - Math.floor(i / 8) * 0.06, forceRefresh: true, navigating: true });
+    // 25 own-box reads, plus one island read shared by every trip past the cap
+    expect(incidentCalls()).toBe(26);
+    // the same trip again within 5 minutes costs no further read
+    await lookupDriveTime({ ...data, toLat: 21.31, toLon: -157.66, forceRefresh: true, navigating: true });
+    expect(incidentCalls()).toBe(26);
+  });
+
+  it("a rider who is not navigating never spends the navigation allowance", async () => {
+    vi.stubEnv("TOMTOM_API_KEY", "test-key");
+    respond.mockClear();
+    vi.stubGlobal("fetch", respond);
+    for (let i = 0; i < 5; i += 1)
+      await lookupDriveTime({ ...data, toLat: 21.3 + i * 0.01, forceRefresh: true });
+    expect(respond.mock.calls.filter((c) => String(c[0]).includes("incidentDetails")).length).toBe(1);
+  });
+
+  it("keeps the incident list's own read time on the answer", async () => {
+    vi.stubEnv("TOMTOM_API_KEY", "test-key");
+    respond.mockClear();
+    vi.stubGlobal("fetch", respond);
+    const drive = await lookupDriveTime(data);
+    expect(drive?.incidentsCheckedAt).toBe(Date.now());
+  });
+
   it("the lite health probe is a single routing call", async () => {
     vi.stubEnv("TOMTOM_API_KEY", "test-key");
     respond.mockClear();
