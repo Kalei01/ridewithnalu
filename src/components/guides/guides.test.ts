@@ -72,7 +72,7 @@ describe("Skyline facts do not rot silently", () => {
   it("name a timetable end date that has not passed", () => {
     const m = /valid through ([A-Z][a-z]{2}) (\d{1,2}), (\d{4})/.exec(SKYLINE_FACTS_CHECKED);
     expect(m, "SKYLINE_FACTS_CHECKED should say 'valid through Mon D, YYYY'").not.toBeNull();
-    const end = Date.UTC(Number(m![3]), MONTHS.indexOf(m![1]), Number(m![2]), 23, 59, 59);
+    const end = Date.UTC(Number(m![3]), MONTHS.indexOf(m![1]!), Number(m![2]), 23, 59, 59);
     expect(end).toBeGreaterThan(Date.now());
   });
 });
