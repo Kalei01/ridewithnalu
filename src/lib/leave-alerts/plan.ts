@@ -151,7 +151,11 @@ export function leaveMessage(plan: LeavePlan, placeLabel: string, toHome = false
     };
   }
   const parking = plan.parkingMinutes > 1 ? " plus parking" : "";
-  const traffic = plan.trafficDelayMinutes >= 10 ? " Traffic is heavier than usual." : "";
+  // TomTom's delay is measured against an empty road, not a usual day, so say how much it adds.
+  const traffic =
+    plan.trafficDelayMinutes >= 10
+      ? ` Traffic is adding about ${Math.round(plan.trafficDelayMinutes)} min.`
+      : "";
   return {
     title: leaveTitle,
     body: `Leave by ${clock(plan.leaveBySeconds)} to get there by ${clock(plan.arriveSeconds)}. ${plan.transitOnTime ? "Driving is faster today" : "No bus or train makes it in time, so drive"}: about ${plan.driveMinutes} min${parking}.${traffic}`,

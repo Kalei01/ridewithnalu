@@ -3,7 +3,7 @@ import { MapPinned, Route, Timer } from "lucide-react";
 
 /**
  * Why Nalu, answered where a visitor decides. Each line states what Nalu does (central verdict reason,
- * leave-time alerts and the "heavier than usual" note, drive + Skyline + bus rows). No claim about what other apps lack.
+ * leave-time alerts and the traffic-delay note, drive + Skyline + bus rows). No claim about what other apps lack.
  */
 const POINTS = [
   {
@@ -14,7 +14,7 @@ const POINTS = [
   {
     icon: Timer,
     lead: "Knows when to leave.",
-    body: "Can nudge you when it’s time to go, and say when traffic is heavier than usual.",
+    body: "Can nudge you when it’s time to go, and tell you when traffic is slowing your drive.",
   },
   {
     icon: MapPinned,

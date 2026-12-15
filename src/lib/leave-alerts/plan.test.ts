@@ -58,7 +58,7 @@ describe("chooseLeave", () => {
       transit: [],
     })!;
     expect(leaveMessage(plan, "Work").body).toBe(
-      "Leave by 7:26 AM to get there by 8:00 AM. No bus or train makes it in time, so drive: about 30 min plus parking. Traffic is heavier than usual.",
+      "Leave by 7:26 AM to get there by 8:00 AM. No bus or train makes it in time, so drive: about 30 min plus parking. Traffic is adding about 12 min.",
     );
   });
 
