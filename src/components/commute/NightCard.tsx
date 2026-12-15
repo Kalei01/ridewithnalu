@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ensurePushSignup } from "@/components/LeaveAlertCard";
 import { clockFromSeconds } from "@/lib/commute-formatting";
 import { scheduleLastBusReminder } from "@/lib/leave-alerts.functions";
-import { nightStatus, rideshareLinks, type NightOption } from "@/lib/night/night-status";
+import { isNightTime, nightStatus, rideshareLinks, type NightOption } from "@/lib/night/night-status";
 import { savePushSubscription } from "@/lib/push.functions";
 
 type Leg = {
@@ -42,11 +42,14 @@ export function NightCard({
   nowSeconds,
   options,
   plannerAnswered,
+  plannerPending = false,
   destination,
 }: {
   nowSeconds: number;
   options: Option[];
   plannerAnswered: boolean;
+  /** The search is still running: at night its answer card is coming, so its room is held. */
+  plannerPending?: boolean;
   destination: { lat: number; lon: number; name: string } | null;
 }) {
   const [busy, setBusy] = useState(false);
@@ -54,7 +57,12 @@ export function NightCard({
   const saveSub = useServerFn(savePushSubscription);
   const schedule = useServerFn(scheduleLastBusReminder);
   const status = nightStatus(nowSeconds, options, plannerAnswered);
-  if (status.kind === "day") return null;
+  // The late-night card ("No more buses or Skyline tonight", about 262 px with Uber and Lyft) lands
+  // above the verdict when the search answers. Hold its room meanwhile so the verdict doesn't jump.
+  if (status.kind === "day")
+    return plannerPending && isNightTime(nowSeconds) ? (
+      <div aria-hidden="true" data-night-reserve className="mt-4 h-[262px]" />
+    ) : null;
 
   const links = destination ? rideshareLinks(destination) : null;
   const rideshare = links && (

@@ -16,6 +16,8 @@ import { introductionHidden, markWelcomeSeen } from "@/lib/welcome-seen";
 import { WhyNalu } from "@/components/WhyNalu";
 import { Waves } from "./Waves";
 import { SeasonGreeting } from "@/components/seasonal/SeasonGreeting";
+// Inlined in the page: the same icon is the tab icon (a separate fetch), so the logo must not be a second request.
+import naluIcon from "../../../public/icons/nalu-icon.svg?inline";
 import "./home.css";
 
 const LiveIsland = lazy(() => import("./LiveIsland"));
@@ -142,7 +144,7 @@ export function HomeLanding({
               aria-label="Open Nalu"
             >
               <img
-                src="/icons/nalu-icon.svg"
+                src={naluIcon}
                 alt=""
                 aria-hidden="true"
                 width={40}

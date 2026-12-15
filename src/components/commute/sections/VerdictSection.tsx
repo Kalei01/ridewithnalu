@@ -131,6 +131,7 @@ export function VerdictSection(props: VerdictSectionProps) {
           nowSeconds={nowSeconds}
           options={options}
           plannerAnswered={!optionsLoading && !optionsFailed}
+          plannerPending={optionsLoading}
           destination={
             tripDirection.to.lat !== null && tripDirection.to.lon !== null
               ? { lat: tripDirection.to.lat, lon: tripDirection.to.lon, name: tripArrivalLabel }
