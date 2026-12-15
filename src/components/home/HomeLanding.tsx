@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { RiderNote } from "@/components/RiderNote";
+import { ShareNalu } from "@/components/ShareNalu";
 import { CommutePicker } from "@/components/CommutePicker";
 import { UsageCount } from "@/components/UsageCount";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
@@ -244,6 +245,7 @@ export function HomeLanding({
               Put it on your phone
             </Link>
           </p>
+          <ShareNalu className="mt-1 w-full sm:w-auto" />
 
           <LiveStrip />
         </div>

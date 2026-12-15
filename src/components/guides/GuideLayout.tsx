@@ -1,3 +1,4 @@
+import { ShareNalu } from "@/components/ShareNalu";
 import type { ReactNode } from "react";
 import { markWelcomeSeen } from "@/lib/welcome-seen";
 import { tripHref, type GuideDestination } from "./destinations";
@@ -223,6 +224,9 @@ export function OpenNaluCta({ destination }: { destination?: GuideDestination | 
           Open Nalu for your live answer
         </Link>
       )}
+      <div className="mt-3">
+        <ShareNalu className="w-full sm:w-auto" />
+      </div>
     </section>
   );
 }
