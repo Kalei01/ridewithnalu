@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { captureRef, normalizeRef, refFromUrl, visitRef } from "./ref-source";
+import { captureRef, channelForHost, landingRef, normalizeRef, refFromUrl, visitRef } from "./ref-source";
 
 describe("link tags", () => {
   it("reads ?ref= first, then utm_source", () => {
@@ -46,5 +46,30 @@ describe("guide to app link tag carry-through", () => {
   it("is empty for a visit with no tag", () => {
     browser("");
     expect(visitRef()).toBeNull();
+  });
+});
+
+describe("where a visitor came from", () => {
+  it("names AI assistants, search and social, and calls other sites just \"site\"", () => {
+    expect(channelForHost("chatgpt.com")).toBe("chatgpt");
+    expect(channelForHost("claude.ai")).toBe("claude");
+    expect(channelForHost("www.google.com")).toBe("google");
+    expect(channelForHost("gemini.google.com")).toBe("gemini");
+    expect(channelForHost("l.facebook.com")).toBe("facebook");
+    expect(channelForHost("some-blog.example.org")).toBe("site");
+    expect(channelForHost("")).toBeNull();
+  });
+
+  it("reads utm_source=chatgpt.com as chatgpt", () => {
+    expect(refFromUrl("?utm_source=chatgpt.com")).toBe("chatgpt");
+    expect(refFromUrl("?ref=west&utm_source=chatgpt.com")).toBe("west");
+  });
+
+  it("uses the referrer only when there is no tag, and never for Nalu's own pages", () => {
+    expect(landingRef("", "https://www.google.com/", "ridenalu.com")).toBe("google");
+    expect(landingRef("?ref=guide-hours", "https://www.google.com/", "ridenalu.com")).toBe("guide-hours");
+    expect(landingRef("", "https://ridenalu.com/guides", "ridenalu.com")).toBeNull();
+    expect(landingRef("", "", "ridenalu.com")).toBeNull();
+    expect(landingRef("", "not a url", "ridenalu.com")).toBeNull();
   });
 });
