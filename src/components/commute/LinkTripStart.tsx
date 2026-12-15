@@ -23,11 +23,14 @@ export function LinkTripStart({
   onChooseStart,
   onRetryLocation,
   preview,
+  nowMs,
 }: {
   destination: string;
   mode: "locating" | "pick-start";
   /** The commute picker's own answer for this pair, shown while the app's full check runs. */
   preview?: LiveSample | null | undefined;
+  /** The screen's ticking clock (ms), so the preview's age updates with it. */
+  nowMs: number;
   onPickStart: (place: StartPick) => void;
   /** From the locating screen: skip waiting for location and type a start instead. */
   onChooseStart: () => void;
@@ -52,7 +55,7 @@ export function LinkTripStart({
             {destination}
           </h1>
           {mode === "locating" ? (
-            <Locating onChooseStart={onChooseStart} preview={preview ?? null} />
+            <Locating onChooseStart={onChooseStart} preview={preview ?? null} nowMs={nowMs} />
           ) : (
             <PickStart onPickStart={onPickStart} onRetryLocation={onRetryLocation} />
           )}
@@ -71,9 +74,11 @@ const ROWS = [
 function Locating({
   onChooseStart,
   preview,
+  nowMs,
 }: {
   onChooseStart: () => void;
   preview: LiveSample | null;
+  nowMs: number;
 }) {
   // After a few seconds of waiting, the way out becomes a clear button.
   const [slow, setSlow] = useState(false);
@@ -84,7 +89,7 @@ function Locating({
   if (preview)
     return (
       <div role="status" aria-live="polite" className="mt-3">
-        <SampleAnswer sample={preview} nowMs={Date.now()} />
+        <SampleAnswer sample={preview} nowMs={nowMs} />
         <p className="mt-3 text-xs leading-5 text-muted-foreground">
           Nalu is running its own full check for your trip now.
         </p>

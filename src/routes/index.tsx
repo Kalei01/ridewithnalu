@@ -4689,6 +4689,7 @@ function Index() {
         <LinkTripStart
           destination={linkTrip.name}
           mode={linkScreen}
+          nowMs={now.getTime()}
           preview={
             pickerPreview &&
             samePickerPoint(pickerPreview.to, linkTrip) &&
@@ -4944,7 +4945,7 @@ function Index() {
             aria-label="Earlier check from the commute picker"
             className="glass-panel -mx-2 mt-5 rounded-2xl px-5 py-5"
           >
-            <SampleAnswer sample={pickerPreview.sample} nowMs={Date.now()} />
+            <SampleAnswer sample={pickerPreview.sample} nowMs={now.getTime()} />
             <p className="mt-3 text-xs leading-5 text-muted-foreground">
               Nalu is running its own full check for your trip now.
             </p>
