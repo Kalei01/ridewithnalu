@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { PICKER_REF_PREFIX } from "@/lib/home/picker-handoff";
 import { Bus, CarFront, ChevronDown } from "lucide-react";
 import {
   SkylineMap,
@@ -279,7 +280,7 @@ function SkylineGuidePage() {
         </section>
 
         <CommutePicker
-          refTag="picker-guide-hours"
+          refTag={`${PICKER_REF_PREFIX}guide-hours`}
           suggestedDestination="downtown"
           lead={WHY_NALU_LINE}
         />

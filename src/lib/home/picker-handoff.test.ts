@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LIVE_SAMPLE_SHOW_MS, type LiveSample } from "./live-sample";
-import { handoffKey, readHandoff, saveHandoff, showPickerPreview } from "./picker-handoff";
+import { PICKER_REF_PREFIX, handoffKey, isPickerRef, readHandoff, saveHandoff, showPickerPreview } from "./picker-handoff";
 
 const FROM = { lat: 21.3359, lon: -158.0583 };
 const TO = { lat: 21.308645, lon: -157.861772 };
@@ -102,5 +102,15 @@ describe("showPickerPreview", () => {
     expect(showPickerPreview({ ...base, sample: sample(NOW - LIVE_SAMPLE_SHOW_MS - 1) })).toBe(
       false,
     );
+  });
+});
+
+describe("picker ref tags", () => {
+  it("recognises picker refs, including the inline variants, and nothing else", () => {
+    expect(PICKER_REF_PREFIX).toBe("picker-");
+    for (const ref of ["picker-home", "picker-guide-hours", "picker-guide-parking-inline"])
+      expect(isPickerRef(ref)).toBe(true);
+    for (const ref of ["", "home", "guide-picker-x", "Picker-home", null, undefined])
+      expect(isPickerRef(ref)).toBe(false);
   });
 });

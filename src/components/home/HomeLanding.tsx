@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { PICKER_REF_PREFIX } from "@/lib/home/picker-handoff";
 import { CommutePicker } from "@/components/CommutePicker";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
@@ -162,7 +163,7 @@ export function HomeLanding({
           </h1>
           <WhyNalu className="mt-3" />
 
-          <CommutePicker refTag="picker-home" onOpen={markWelcomeSeen} className="mt-4" />
+          <CommutePicker refTag={`${PICKER_REF_PREFIX}home`} onOpen={markWelcomeSeen} className="mt-4" />
         </div>
       </div>
 

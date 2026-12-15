@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { PICKER_REF_PREFIX } from "@/lib/home/picker-handoff";
 import { Bus, CarFront, ChevronDown } from "lucide-react";
 import { SkylineLineDiagram } from "@/components/guides/SkylineLineDiagram";
 import {
@@ -253,7 +254,7 @@ function SkylineParkAndRidePage() {
         </section>
 
         <CommutePicker
-          refTag="picker-guide-parking"
+          refTag={`${PICKER_REF_PREFIX}guide-parking`}
           suggestedDestination="downtown"
           lead={WHY_NALU_LINE}
           parkRideNote="The Skyline row includes driving to a station (parking time not included)."

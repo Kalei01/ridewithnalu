@@ -8,6 +8,12 @@ import { sampleIsCurrent, type LiveSample } from "./live-sample";
  */
 const PREFIX = "nalu-picker-handoff-v1:";
 
+/** Funnel ref tags from the commute picker all start with this (picker-home, picker-guide-hours, ...). */
+export const PICKER_REF_PREFIX = "picker-";
+/** True when a ref (the `ref` URL parameter) came from the commute picker. */
+export const isPickerRef = (ref: string | null | undefined): boolean =>
+  typeof ref === "string" && ref.startsWith(PICKER_REF_PREFIX);
+
 export type PickerPoint = { lat: number; lon: number };
 type Stored = { v: 1; from: PickerPoint; to: PickerPoint; sample: LiveSample };
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;

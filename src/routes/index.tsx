@@ -154,7 +154,7 @@ import {
 } from "@/lib/share-trip";
 import { LinkTripStart } from "@/components/commute/LinkTripStart";
 import { SampleAnswer } from "@/components/home/SampleAnswer";
-import { readHandoff, samePickerPoint, showPickerPreview } from "@/lib/home/picker-handoff";
+import { isPickerRef, readHandoff, samePickerPoint, showPickerPreview } from "@/lib/home/picker-handoff";
 import { LIVE_SAMPLE_SHOW_MS, type LiveSample } from "@/lib/home/live-sample";
 import { createTripStopFinder, type StopRpc } from "@/lib/trip-stops";
 import { refFromUrl } from "@/lib/ref-source";
@@ -4574,7 +4574,7 @@ function Index() {
     // The destination's stop lookups need no start point: begin them now, not after location.
     stopFinder.warmDestination(shared);
     // From the commute picker: its already-checked answer for this exact pair, shown at once.
-    if (sharedStart && (refFromUrl(window.location.search) ?? "").startsWith("picker-")) {
+    if (sharedStart && isPickerRef(refFromUrl(window.location.search))) {
       const earlier = readHandoff(sharedStart, shared, Date.now());
       if (earlier)
         setPickerPreview({
