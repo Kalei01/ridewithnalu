@@ -8,6 +8,7 @@ Last updated: 2026-12-13 (weekly review). Keep ≤ 60 lines; see README.md. Gate
 - zod 3.x runtime dep has a memory-exhaustion advisory (GHSA-mrhx-c7xc-m3w5; fix = zod 4, cross-major). `bun audit` 6 (1 high, 5 mod; 5 are dev tooling).
 - Mapbox drive time shown as "Confident call"/"Moving steady" with no baseline or incident data (drive.functions.ts:571, VerdictDomain.tsx:143). 🔴 with MAIN since Oct 25; matters only when TomTom is refused.
 - Save-commute card can store a generic quick-pick/guide-chip point as exact Home/Work (keep-prompts.ts:51-57, 117-145); car default stored as if chosen (index.tsx ~470, 701, 4490). 🔴 with MAIN (Dec 13).
+- CSP is report-only with no report endpoint: decide by Jan 15 whether to add a report route or enforce.
 
 ## Follow-ups for next Sunday
 - Before Dec 24: Skyline hours text/holidays (nalu-ai.server.ts:613; SkylineNowCard "every day"). Funnel rate limit; quote-consent rule in nalu-lead.md. HDOT "on your route" matching.
