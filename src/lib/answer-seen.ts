@@ -3,8 +3,9 @@
  * its "Free account" section only to those riders: a first-time visitor is asked to try a trip
  * first, not to sign up. Kept in the phone's own storage; nothing is sent anywhere.
  */
+import { VISITS_KEY } from "@/lib/keep-prompts";
+
 export const ANSWERED_KEY = "nalu-answered-v1";
-const VISITS_KEY = "nalu-visits-v1";
 
 export function markAnswerSeen(): void {
   try {
