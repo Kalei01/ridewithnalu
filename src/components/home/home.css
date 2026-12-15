@@ -375,6 +375,10 @@
   border: 1px solid var(--nh-line);
   background: var(--nh-card);
 }
+/* A card that sits over the hero: opaque, so the wave lines never cross its text. */
+.nh-card-solid {
+  background: color-mix(in srgb, var(--color-background) 96%, white);
+}
 .nh-swipe-card {
   width: min(78vw, 20rem);
   flex-shrink: 0;

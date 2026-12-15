@@ -210,7 +210,7 @@ export function CommutePicker({
 
   return (
     <section
-      className={`nh-card min-w-0 px-4 py-4 ${className}`}
+      className={`nh-card nh-card-solid min-w-0 px-4 py-4 ${className}`}
       aria-labelledby="commute-picker-title"
     >
       <h2
