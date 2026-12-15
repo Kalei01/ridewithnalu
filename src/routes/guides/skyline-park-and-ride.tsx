@@ -155,6 +155,7 @@ function LotName({ lot }: { lot: Lot }) {
 function SkylineParkAndRidePage() {
   return (
     <GuideLayout
+      whyNalu
       breadcrumb="Skyline station parking"
       title="Skyline station parking: the four park-and-ride lots"
       faqs={FAQS}

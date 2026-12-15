@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { markWelcomeSeen } from "@/lib/welcome-seen";
+import { ShareExperienceLink } from "@/components/TellNalu";
 
 /** `onOpen` lets the introduction on "/" switch to the app in place. */
 export function LegalFooter({ onOpen }: { onOpen?: (() => void) | undefined } = {}) {
@@ -15,6 +16,7 @@ export function LegalFooter({ onOpen }: { onOpen?: (() => void) | undefined } = 
           <Link to="/terms" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Terms</Link>
           <Link to="/disclaimer" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Disclaimer</Link>
           <Link to="/oahu-commute" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Oʻahu commute guide</Link>
+          <Link to="/how-nalu-works" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">How Nalu works</Link>
           <Link to="/guides" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Guides</Link>
           <Link to="/roadwork" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Roadwork</Link>
           <Link
@@ -25,8 +27,9 @@ export function LegalFooter({ onOpen }: { onOpen?: (() => void) | undefined } = 
             }}
             className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground"
           >
-            Open Nalu
+            Plan my trip
           </Link>
+          <ShareExperienceLink className="px-2" />
         </nav>
       </div>
       <p className="mt-4 border-t border-white/8 pt-4">© 2026 Nalu. Information is provided for general commute planning purposes.</p>

@@ -87,7 +87,7 @@ function Fallback({
  * live answer in place, from the same central verdict the app uses. Nothing is preselected and
  * nothing is checked until both are tapped. Honest by construction: the answer says how old it is,
  * is hidden once past 15 minutes, and never names a pick on a fallback drive time or an unchecked way.
- * "Use my location" never asks for location here: it hands the trip to the app, which plans from the
+ * "Start from where you are" never asks for location here: it hands the trip to the app, which plans from the
  * rider's own spot. Generic areas are never offered as a saved Home or Work.
  */
 export function CommutePicker({
@@ -227,15 +227,6 @@ export function CommutePicker({
         aria-labelledby="picker-from"
         className="-mx-4 mt-1.5 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <button
-          type="button"
-          aria-pressed={gps}
-          onClick={() => setFromId(GPS)}
-          className={chipClass(gps)}
-        >
-          <MapPin aria-hidden="true" className="size-4" />
-          Use my location
-        </button>
         {PICKER_AREAS.map((item) => (
           <button
             key={item.id}
@@ -248,6 +239,15 @@ export function CommutePicker({
             {item.label}
           </button>
         ))}
+        <button
+          type="button"
+          aria-pressed={gps}
+          onClick={() => setFromId(GPS)}
+          className={chipClass(gps)}
+        >
+          <MapPin aria-hidden="true" className="size-4" />
+          Start from where you are
+        </button>
       </div>
       <p className="mt-1 min-h-4 text-xs leading-4 text-muted-foreground">
         {area && area.spot !== area.label ? `Starting at ${area.spot}` : ""}

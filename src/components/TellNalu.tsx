@@ -179,3 +179,33 @@ export function TellNaluLink({ tripNote }: { tripNote?: string | undefined }) {
     </>
   );
 }
+
+/**
+ * A small text link that opens the same form, with its "You can quote this" box, for riders who
+ * want to say how Nalu worked for them. A label, not a prompt: it never opens by itself.
+ */
+export function ShareExperienceLink({ className = "" }: { className?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`inline-flex min-h-11 items-center text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground ${className}`}
+      >
+        Share your experience
+      </button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Share your experience</DialogTitle>
+            <DialogDescription>
+              How did Nalu do on your trip? Tick the box if we may quote you.
+            </DialogDescription>
+          </DialogHeader>
+          <TellNaluForm onDone={() => setOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

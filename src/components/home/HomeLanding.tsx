@@ -19,6 +19,8 @@ import { LegalFooter } from "@/components/LegalFooter";
 import { GUIDES, TRIP_GUIDES } from "@/components/guides/guides";
 import { useReveal } from "@/hooks/use-reveal";
 import { introductionHidden, markWelcomeSeen } from "@/lib/welcome-seen";
+import { readShowAccountSection } from "@/lib/answer-seen";
+import { WhyNalu } from "@/components/WhyNalu";
 import { LiveStrip } from "./LiveStrip";
 import { Waves } from "./Waves";
 import { SeasonGreeting } from "@/components/seasonal/SeasonGreeting";
@@ -191,6 +193,9 @@ export function HomeLanding({
   useEffect(() => {
     if (markSeenOnMount && !introductionHidden()) markWelcomeSeen();
   }, [markSeenOnMount]);
+  // First-time visitors try a trip before they hear about accounts; decided after hydration.
+  const [showAccount, setShowAccount] = useState(false);
+  useEffect(() => setShowAccount(readShowAccountSection()), []);
 
   return (
     <main className="nh min-h-[100dvh] overflow-x-clip text-foreground">
@@ -219,7 +224,7 @@ export function HomeLanding({
               onClick={start}
               className="inline-flex min-h-11 items-center rounded-full border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-muted-foreground transition hover:text-foreground"
             >
-              Open the app
+              Plan my trip
             </Link>
           </div>
 
@@ -228,12 +233,9 @@ export function HomeLanding({
           <h1 className="mt-8 text-[2.6rem] font-black leading-[1.02] tracking-[-0.04em] sm:text-6xl">
             Your Oʻahu commute, <span className="text-[var(--nalu-platinum-2)]">figured out.</span>
           </h1>
-          <p className="mt-3 text-lg leading-7 text-muted-foreground">
-            Drive, TheBus or Skyline? Nalu checks live traffic and the timetable, then tells you the
-            fastest way and when to leave.
-          </p>
+          <WhyNalu className="mt-3" />
 
-          <CommutePicker refTag="picker-home" onOpen={markWelcomeSeen} className="mt-6" />
+          <CommutePicker refTag="picker-home" onOpen={markWelcomeSeen} className="mt-4" />
           <UsageCount className="mt-3" />
           <RiderNote className="mt-4" />
           <p className="mt-3 text-sm text-muted-foreground">
@@ -355,6 +357,7 @@ export function HomeLanding({
               ))}
             </ul>
           </details>
+          {showAccount && (
           <details id="account" className="nh-details nh-card mt-2 px-4">
             <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
               <h2 className="text-lg font-bold">Free account</h2>
@@ -370,6 +373,7 @@ export function HomeLanding({
               <AccountSection compact />
             </div>
           </details>
+          )}
         </nav>
 
         <div className="pb-8">

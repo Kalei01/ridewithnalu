@@ -4,6 +4,7 @@ import { VerdictDomain } from "@/components/commute/VerdictDomain";
 import { TripChoiceCards } from "@/components/commute/TripChoiceCards";
 import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
 import { tripAccessLabel } from "@/lib/trip-access";
+import { SourcesLine } from "@/components/SourcesLine";
 import { sourceFreshnessLabel } from "@/lib/commute-model";
 
 export type VerdictSectionProps = {
@@ -297,6 +298,20 @@ export function VerdictSection(props: VerdictSectionProps) {
               </div>
             </details>
           )}
+          {configured &&
+            !commitment &&
+            !optionsLoading &&
+            !driveLoading &&
+            drive &&
+            driveTripEstimate.source.fetchedAt !== null && (
+              <SourcesLine
+                className="mt-3"
+                checkedAt={driveTripEstimate.source.fetchedAt}
+                nowMs={now.getTime()}
+                driveProvider={drive.provider === "mapbox" ? "mapbox" : "tomtom"}
+                hasTransit={activeRegion().hasTransit}
+              />
+            )}
         </>
       </VerdictDomain>
     </>

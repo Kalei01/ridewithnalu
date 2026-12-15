@@ -5,6 +5,11 @@ Last updated: 2026-12-13 (weekly review cleanup; trimmed from 83 lines — finis
 - Backlog: `docs/experience/backlog.md`; seasons: `docs/experience/seasonal.md`; direction: `docs/product/direction.md`.
 - The Premium UX routine is PAUSED (cost, Oct 24). Builds run as sessions for NALU MAIN.
 
+## Trust and conversion build (Dec 15, for MAIN, committed locally, NOT pushed)
+- "Why Nalu" 3 points (`WhyNalu.tsx`) on /welcome under the headline, one-line version on both Skyline guides; "Facts checked" line from one constant (`FACTS_CHECKED_ON`/`FACTS_FEED` in guides.ts; re-check facts against the Dec 6 TheBus feed, then bump). Sources line under picker answer + app verdict (`SourcesLine`), `/how-nalu-works`, security headers (`src/lib/security-headers.ts`, CSP report-only), account section hidden until an answer or visit 2 (`answer-seen.ts`).
+- Rider quotes: `src/content/rider-quotes.ts` only; never write or sample text. Carousel appears at 3+ entries. "Share your experience" opens Tell Nalu.
+- **Rider quotes: how a note becomes a quote.** The weekly review looks in feedback notes for the consent marker (last line `[OK to quote`). Only those. Copy the words exactly (no edits, fixes or trimming), attribute as the rider chose (first name, initials or "A Nalu rider"; default "A Nalu rider"), add area only if they said it, `received` = date of the note, `consent` = "Ticked 'You can quote this' in Tell Nalu". Add as a new entry in rider-quotes.ts; never invent or paraphrase.
+
 ## Dec 13 weekly-review follow-ups (built for MAIN, committed locally, NOT pushed)
 - Link-trip car default now saved with the commitment (`accessFromLink`, only for "vehicle"); restored note + "Based on: … (assumed)". Funnel server fn rate-limited 60/min. Typed "OK to quote" (any case, bracketed or not) stripped before the checkbox marker; nalu-lead.md has the quote rule.
 - Trip result: removed the big "Drive route" copy (row has it) and the duplicate "Live driving time" in Drive details when Drive is the pick; spacer holds the answer row's room while checking. Not touched: verdict twice (nalu-voice line) and drive time in Drive details (not exact repeats).

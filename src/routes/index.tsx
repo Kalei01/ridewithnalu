@@ -144,7 +144,7 @@ import {
 } from "@/lib/trip-habits";
 import { rescueAdvice } from "@/lib/nalu-ai.functions";
 import { finishTripLog, startTripLog } from "@/lib/trip-log";
-import { TellNaluLink } from "@/components/TellNalu";
+import { ShareExperienceLink, TellNaluLink } from "@/components/TellNalu";
 import {
   parseSharedDestination,
   parseSharedStart,
@@ -5059,9 +5059,14 @@ function Index() {
           )}
 
         {!commitment && (
-          <TellNaluLink
-            tripNote={`Trip to ${tripArrivalLabel} (${planMode === "arrive-by" ? "arrive by" : "leave now"})`}
-          />
+          <>
+            <TellNaluLink
+              tripNote={`Trip to ${tripArrivalLabel} (${planMode === "arrive-by" ? "arrive by" : "leave now"})`}
+            />
+            <div className="flex justify-center">
+              <ShareExperienceLink />
+            </div>
+          </>
         )}
 
         {!commitment &&

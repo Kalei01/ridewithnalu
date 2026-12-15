@@ -8,7 +8,14 @@
  * LAST_UPDATED and the affected pages when the timetable or fares change.
  */
 
-export const LAST_UPDATED = "October 2026";
+/**
+ * The one place the "Facts checked" line comes from. It is the month the facts were last checked
+ * and the timetable edition they were checked against; it is never today's date. When the facts
+ * are re-checked (new TheBus timetable, fares), change these and LAST_MODIFIED_ISO together.
+ */
+export const FACTS_CHECKED_ON = "October 2026";
+export const FACTS_FEED = "TheBus timetable valid Sept 28 to Dec 5, 2026";
+export const LAST_UPDATED = `${FACTS_CHECKED_ON}, against the ${FACTS_FEED}`;
 
 /** Machine-readable twin of LAST_UPDATED (schema.org dateModified). Bump with it when a guide's facts or content change. */
 export const LAST_MODIFIED_ISO = "2026-10-15";

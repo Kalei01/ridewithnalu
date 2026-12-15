@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BrowsePreviewRouteImport } from './routes/browse-preview'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
+import { Route as HowNaluWorksRouteImport } from './routes/how-nalu-works'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as OahuCommuteRouteImport } from './routes/oahu-commute'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -57,6 +58,11 @@ const BrowsePreviewRoute = BrowsePreviewRouteImport.update({
 const DisclaimerRoute = DisclaimerRouteImport.update({
   id: '/disclaimer',
   path: '/disclaimer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowNaluWorksRoute = HowNaluWorksRouteImport.update({
+  id: '/how-nalu-works',
+  path: '/how-nalu-works',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InstallRoute = InstallRouteImport.update({
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/browse-preview': typeof BrowsePreviewRoute
   '/disclaimer': typeof DisclaimerRoute
+  '/how-nalu-works': typeof HowNaluWorksRoute
   '/install': typeof InstallRoute
   '/oahu-commute': typeof OahuCommuteRoute
   '/privacy': typeof PrivacyRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/browse-preview': typeof BrowsePreviewRoute
   '/disclaimer': typeof DisclaimerRoute
+  '/how-nalu-works': typeof HowNaluWorksRoute
   '/install': typeof InstallRoute
   '/oahu-commute': typeof OahuCommuteRoute
   '/privacy': typeof PrivacyRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/browse-preview': typeof BrowsePreviewRoute
   '/disclaimer': typeof DisclaimerRoute
+  '/how-nalu-works': typeof HowNaluWorksRoute
   '/install': typeof InstallRoute
   '/oahu-commute': typeof OahuCommuteRoute
   '/privacy': typeof PrivacyRoute
@@ -336,6 +345,7 @@ export interface FileRouteTypes {
     | '/'
     | '/browse-preview'
     | '/disclaimer'
+    | '/how-nalu-works'
     | '/install'
     | '/oahu-commute'
     | '/privacy'
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
     | '/'
     | '/browse-preview'
     | '/disclaimer'
+    | '/how-nalu-works'
     | '/install'
     | '/oahu-commute'
     | '/privacy'
@@ -408,6 +419,7 @@ export interface FileRouteTypes {
     | '/'
     | '/browse-preview'
     | '/disclaimer'
+    | '/how-nalu-works'
     | '/install'
     | '/oahu-commute'
     | '/privacy'
@@ -445,6 +457,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BrowsePreviewRoute: typeof BrowsePreviewRoute
   DisclaimerRoute: typeof DisclaimerRoute
+  HowNaluWorksRoute: typeof HowNaluWorksRoute
   InstallRoute: typeof InstallRoute
   OahuCommuteRoute: typeof OahuCommuteRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -499,6 +512,13 @@ declare module '@tanstack/react-router' {
       path: '/disclaimer'
       fullPath: '/disclaimer'
       preLoaderRoute: typeof DisclaimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-nalu-works': {
+      id: '/how-nalu-works'
+      path: '/how-nalu-works'
+      fullPath: '/how-nalu-works'
+      preLoaderRoute: typeof HowNaluWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/install': {
@@ -725,6 +745,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BrowsePreviewRoute: BrowsePreviewRoute,
   DisclaimerRoute: DisclaimerRoute,
+  HowNaluWorksRoute: HowNaluWorksRoute,
   InstallRoute: InstallRoute,
   OahuCommuteRoute: OahuCommuteRoute,
   PrivacyRoute: PrivacyRoute,

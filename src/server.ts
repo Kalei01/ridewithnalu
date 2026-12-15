@@ -4,6 +4,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { reportServerError } from "./lib/sentry-server";
 import { canonicalRedirect, withHsts } from "./lib/canonical-redirect";
+import { withSecurityHeaders } from "./lib/security-headers";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -51,18 +52,22 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const redirect = canonicalRedirect(request);
-    if (redirect) return redirect;
+    if (redirect) return withSecurityHeaders(redirect);
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withHsts(request, await normalizeCatastrophicSsrResponse(response));
+      return withSecurityHeaders(
+        withHsts(request, await normalizeCatastrophicSsrResponse(response)),
+      );
     } catch (error) {
       console.error(error);
       await reportServerError(error, "server");
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      return withSecurityHeaders(
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+      );
     }
   },
 };

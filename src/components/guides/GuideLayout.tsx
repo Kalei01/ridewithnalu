@@ -1,4 +1,6 @@
 import { ShareNalu } from "@/components/ShareNalu";
+import { ShareExperienceLink } from "@/components/TellNalu";
+import { WhyNaluLine } from "@/components/WhyNalu";
 import type { ReactNode } from "react";
 import { markWelcomeSeen } from "@/lib/welcome-seen";
 import { tripHref, type GuideDestination } from "./destinations";
@@ -42,6 +44,7 @@ export function GuideLayout({
   lastUpdated,
   strip,
   showDiagram = true,
+  whyNalu = false,
 }: {
   breadcrumb: string;
   eyebrow?: string;
@@ -56,6 +59,8 @@ export function GuideLayout({
   destination?: GuideDestination;
   /** "Nalu's take": a few plain sentences in Nalu's voice, built only from facts already on the page. */
   take?: string;
+  /** One line on why Nalu rather than a map app, with a link to the comparison (the two Skyline guides). */
+  whyNalu?: boolean;
   /** Overrides the shared "Last updated" label for a page that changed after the other guides. */
   lastUpdated?: string;
   /** "What to know": a few big figures from facts already on the page (StatTiles). */
@@ -102,7 +107,10 @@ export function GuideLayout({
           </p>
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">{title}</h1>
           <div className="mt-5 text-lg leading-8 text-foreground/90">{intro}</div>
-          <p className="mt-4 text-base text-muted-foreground">Last updated: {lastUpdated ?? LAST_UPDATED}</p>
+          <p className="mt-4 text-base text-muted-foreground">
+            Facts checked: {lastUpdated ?? LAST_UPDATED}
+          </p>
+          {whyNalu && <WhyNaluLine className="mt-3" />}
         </header>
 
         {strip && <div className="mt-8">{strip}</div>}
@@ -221,7 +229,7 @@ export function OpenNaluCta({ destination }: { destination?: GuideDestination | 
         </a>
       ) : (
         <Link to="/" onClick={markWelcomeSeen} className={className}>
-          Open Nalu for your live answer
+          Plan my trip
         </Link>
       )}
       <div className="mt-3">
@@ -237,7 +245,10 @@ function GuideFooter() {
     <footer className="mt-12 border-t border-border pt-6 text-base text-muted-foreground">
       <nav aria-label="Site" className="flex flex-wrap gap-x-5 gap-y-1">
         <Link to="/" className={linkClass}>
-          Open Nalu
+          Plan my trip
+        </Link>
+        <Link to="/how-nalu-works" className={linkClass}>
+          How Nalu works
         </Link>
         <Link to="/guides" className={linkClass}>
           Guides
@@ -257,6 +268,7 @@ function GuideFooter() {
         <Link to="/disclaimer" className={linkClass}>
           Disclaimer
         </Link>
+        <ShareExperienceLink className="text-base" />
       </nav>
       <p className="mt-4">
         Times and fares are for general planning. Service can change; check thebus.org for current

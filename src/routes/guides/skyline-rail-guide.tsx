@@ -226,6 +226,7 @@ const CARD_TEXT = "sg-card grid gap-3 p-4 text-base leading-7 text-muted-foregro
 function SkylineGuidePage() {
   return (
     <GuideLayout
+      whyNalu
       breadcrumb="Skyline rail guide"
       title="Skyline rail guide: hours, stations and fares"
       faqs={FAQS}

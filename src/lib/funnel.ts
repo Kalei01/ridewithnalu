@@ -8,6 +8,7 @@ import { honoluluDateKey } from "@/lib/commute-formatting";
 import { isAutomatedVisitor } from "@/lib/automated-visitor";
 import { captureRef, visitRef } from "@/lib/ref-source";
 import { recordFunnelStep } from "@/lib/funnel.functions";
+import { markAnswerSeen } from "@/lib/answer-seen";
 import { answerSpeedStep, type FunnelStep } from "@/lib/funnel-steps";
 
 const KEY = "nalu-funnel-day-v1";
@@ -32,6 +33,7 @@ function readSeen(day: string): Seen {
  */
 export function funnelStep(step: FunnelStep, tag?: string) {
   if (typeof window === "undefined") return;
+  if (step === "answer_shown") markAnswerSeen();
   try {
     if (isAutomatedVisitor({ userAgent: navigator.userAgent, webdriver: navigator.webdriver }))
       return;

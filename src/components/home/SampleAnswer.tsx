@@ -1,14 +1,13 @@
 import { Bus, Car, ChevronRight, TrainFront } from "lucide-react";
 import { formatDriveMinutes } from "@/lib/drive/traffic-summary";
-import { sampleAgeMinutes, type LiveSample } from "@/lib/home/live-sample";
+import { type LiveSample } from "@/lib/home/live-sample";
+import { SourcesLine } from "@/components/SourcesLine";
+import { ShareExperienceLink } from "@/components/TellNalu";
 
 const ICONS = { drive: Car, skyline: TrainFront, bus: Bus } as const;
 const TITLES = { drive: "Drive", skyline: "Skyline", bus: "Bus" } as const;
 export const OPEN_BUTTON =
   "mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full bg-primary px-5 text-base font-bold text-primary-foreground transition active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
-
-const agoText = (minutes: number) =>
-  minutes < 1 ? "Checked just now" : `Checked ${minutes} min ago`;
 
 /**
  * One checked answer (the central verdict's pick, reason and the three rows), with its age.
@@ -35,7 +34,7 @@ export function SampleAnswer({
   return (
     <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       <p className="text-xs text-muted-foreground">
-        {sample.from} → {sample.to} · {agoText(sampleAgeMinutes(sample, nowMs))}
+        {sample.from} → {sample.to}
       </p>
       {startNote ? (
         <p className="mt-1 text-xs leading-5 text-muted-foreground">{startNote}</p>
@@ -90,12 +89,19 @@ export function SampleAnswer({
       <p className="mt-2 text-xs leading-5 text-muted-foreground">
         Drive is live road time (parking not included). Skyline and bus follow the timetable.
       </p>
+      <SourcesLine
+        checkedAt={sample.checkedAt}
+        nowMs={nowMs}
+        driveProvider={sample.driveSource}
+        className="mt-1"
+      />
       {openHref ? (
         <a href={openHref} onClick={onOpen} className={OPEN_BUTTON}>
           Open in Nalu
           <ChevronRight aria-hidden="true" className="size-4" />
         </a>
       ) : null}
+      {openHref ? <ShareExperienceLink className="mt-1" /> : null}
     </div>
   );
 }
