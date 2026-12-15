@@ -32,6 +32,14 @@ Josh's goal: find out what people are really looking for, show them how Nalu hel
 4. **Record** intents, funnel numbers and the decision in the log entry and in `docs/passdown/seo.md`. Bring Josh in only through the Sunday summary, or by notification if something is broken.
 Honesty rules for anything that invites a visitor to use Nalu: say what Nalu actually does and does not do (it cannot tell whether a lot has space), no fake urgency or scarcity, no pressure wording, no sign-up wall, and keep the core answer free. Ask transit-accuracy to check every claim the copy makes about the app.
 
+## Weekly freshness sweep (standing, Josh, Dec 15, 2026)
+Josh: nothing on the site may look or be out of date. **Every Monday run**, after the guide-to-app check. Cheap first, fix only what is actually stale.
+1. **Find dated text.** Grep the public pages (`src/routes/guides/*`, `src/routes/*.tsx`, `src/components/home/*`, `src/components/guides/*`, `src/lib/guides.ts`, `public/` metadata, the sitemap and JSON-LD `dateModified`) for: "Last updated", "Facts checked", "as of", month names with a year, past years, "this week", "this year", "coming soon", "opens in", timetable date ranges, fares, and event guides (marathon, holidays) whose date has passed.
+2. **Check each fact against its source, not memory.** Timetable facts (Skyline hours, first and last trains, frequency, routes, stations): the current GTFS feed through the existing read-only server code or `/api/public/skyline-now` and `/api/public/health` (timetable valid-until). Fares: `HOLO_FARES` and the official source. Skyline openings and service changes: HART or City announcements found by search. Anything you cannot verify gets "about", or comes out; never guess.
+3. **Fix.** Wrong or stale facts: correct them, then update the "Facts checked" constants (`FACTS_CHECKED_ON`, `FACTS_FEED` in `src/lib/guides.ts`) and `dateModified` only for pages whose facts you actually re-checked. Never bump a date without re-checking. Past events: switch them to past tense, or point to the next one. Wording that sounds robotic, salesy or defensive: rewrite it plainly (no "not a scam", no "no address needed" style reassurance). Any claim about what the app does: ask transit-accuracy before shipping.
+4. **Record** "freshness: N pages checked, M fixed (what)" in the log and `docs/passdown/seo.md`. Commit through the usual gate. Bring Josh in only for facts that need his decision.
+This counts as a standing actionable item, so the Monday run gate says RUN.
+
 ## Writing
 - Facts only from primary/reputable sources; record them in each page's `// Sources (checked <date>)` comment; if a fact can't be sourced, leave it out; watch for overclaims.
 - Professional, natural local voice; correct ʻokina/kahakō; no tourist Hawaiian. Nalu decides and hands off to Google/Apple Maps; never compete with them. Core answer and safety stay free.
