@@ -222,7 +222,8 @@ const ICONS: Record<StripItem["id"], typeof Car> = {
 };
 
 /**
- * What is live right now, listed under the map: Nalu's one line and each real check. Unchecked
+ * What is live right now, listed under the map: each real check (or Nalu's one line when there
+ * are none). Unchecked
  * items are left out, and with nothing to say it renders nothing (no empty box).
  */
 function LiveNow() {
@@ -234,7 +235,8 @@ function LiveNow() {
   }, []);
   const seconds = data ? honoluluNowSeconds(data, now) : 0;
   const items = useMemo(() => (data ? stripItems(data, seconds) : []), [data, seconds]);
-  const line = data ? homeLineFor(data, seconds) : null;
+  // Nalu's one line restates the checks below it, so it only shows when there are no checks.
+  const line = data && items.length === 0 ? homeLineFor(data, seconds) : null;
   if (!line && items.length === 0) return null;
   return (
     <ul className="mt-4 grid gap-2" aria-live="polite">

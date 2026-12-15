@@ -309,6 +309,7 @@ export function VerdictSection(props: VerdictSectionProps) {
                 checkedAt={driveTripEstimate.source.fetchedAt}
                 nowMs={now.getTime()}
                 driveProvider={drive.provider === "mapbox" ? "mapbox" : "tomtom"}
+                forecast={drive.trafficBasis === "future-estimate"}
                 hasTransit={activeRegion().hasTransit}
               />
             )}

@@ -19,8 +19,13 @@ describe("sourcesParts", () => {
     ]);
   });
   it("drops the timetables when there is no transit part", () => {
-    expect(sourcesParts({ checkedAt: null, nowMs: NOW, driveProvider: "tomtom", hasTransit: false })).toEqual([
-      "TomTom traffic",
-    ]);
+    expect(
+      sourcesParts({ checkedAt: null, nowMs: NOW, driveProvider: "tomtom", hasTransit: false }),
+    ).toEqual(["TomTom traffic"]);
+  });
+  it("calls a later-departure drive time a forecast", () => {
+    expect(
+      sourcesParts({ checkedAt: null, nowMs: 0, driveProvider: "tomtom", forecast: true }),
+    ).toContain("TomTom traffic forecast");
   });
 });

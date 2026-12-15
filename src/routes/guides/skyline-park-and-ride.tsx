@@ -286,7 +286,7 @@ function SkylineParkAndRidePage() {
           </h2>
           <p className="text-base font-semibold text-foreground">
             Minutes on the train to the airport (Lelepaua), Lagoon Drive (Ahua) and Kahauiki, from
-            TheBus timetable through Dec 5, 2026
+            TheBus timetable valid through Mar 6, 2027
           </p>
           <ol className="grid gap-4">
             {LOTS.map((lot, i) => {

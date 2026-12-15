@@ -9,6 +9,8 @@ export type SourcesInput = {
   driveProvider: "tomtom" | "mapbox";
   /** False for regions or answers with no TheBus/Skyline part. */
   hasTransit?: boolean;
+  /** A drive time for a later departure is a traffic forecast, not a live reading. */
+  forecast?: boolean;
 };
 
 export function checkedAgoText(checkedAt: number, nowMs: number): string {
@@ -19,7 +21,13 @@ export function checkedAgoText(checkedAt: number, nowMs: number): string {
 export function sourcesParts(input: SourcesInput): string[] {
   const parts: string[] = [];
   if (input.checkedAt !== null) parts.push(checkedAgoText(input.checkedAt, input.nowMs));
-  parts.push(input.driveProvider === "mapbox" ? "Mapbox route estimate" : "TomTom traffic");
+  parts.push(
+    input.driveProvider === "mapbox"
+      ? "Mapbox route estimate"
+      : input.forecast
+        ? "TomTom traffic forecast"
+        : "TomTom traffic",
+  );
   if (input.hasTransit !== false) parts.push("TheBus & Skyline timetables");
   return parts;
 }

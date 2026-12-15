@@ -89,7 +89,7 @@ function IslandSection() {
   return (
     <section aria-labelledby="live-island" className="pb-8 pt-4">
       <h2 id="live-island" className="text-2xl font-black tracking-tight">
-        Oʻahu, live
+        Oʻahu right now
       </h2>
       <p className="mt-1 text-base leading-6 text-muted-foreground">
         Skyline trains where the timetable puts them, and what is live right now.
