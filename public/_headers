@@ -1,0 +1,7 @@
+# Static files are served by Cloudflare directly, outside the Worker, so they get the same
+# security headers here (pages and API responses get them in src/lib/security-headers.ts).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=(), bluetooth=(), serial=()
