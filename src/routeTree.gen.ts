@@ -35,7 +35,6 @@ import { Route as GuidesUhManoaWithoutParkingRouteImport } from './routes/guides
 import { Route as ApiPublicCommuteNowRouteImport } from './routes/api/public/commute-now'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicHomeLiveRouteImport } from './routes/api/public/home-live'
-import { Route as ApiPublicHomeRaceRouteImport } from './routes/api/public/home-race'
 import { Route as ApiPublicHomeUsageRouteImport } from './routes/api/public/home-usage'
 import { Route as ApiPublicImportGtfsRouteImport } from './routes/api/public/import-gtfs'
 import { Route as ApiPublicLeaveAlertsRouteImport } from './routes/api/public/leave-alerts'
@@ -181,11 +180,6 @@ const ApiPublicHomeLiveRoute = ApiPublicHomeLiveRouteImport.update({
   path: '/api/public/home-live',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHomeRaceRoute = ApiPublicHomeRaceRouteImport.update({
-  id: '/api/public/home-race',
-  path: '/api/public/home-race',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicHomeUsageRoute = ApiPublicHomeUsageRouteImport.update({
   id: '/api/public/home-usage',
   path: '/api/public/home-usage',
@@ -254,7 +248,6 @@ export interface FileRoutesByFullPath {
   '/api/public/commute-now': typeof ApiPublicCommuteNowRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/home-live': typeof ApiPublicHomeLiveRoute
-  '/api/public/home-race': typeof ApiPublicHomeRaceRoute
   '/api/public/home-usage': typeof ApiPublicHomeUsageRoute
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
@@ -291,7 +284,6 @@ export interface FileRoutesByTo {
   '/api/public/commute-now': typeof ApiPublicCommuteNowRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/home-live': typeof ApiPublicHomeLiveRoute
-  '/api/public/home-race': typeof ApiPublicHomeRaceRoute
   '/api/public/home-usage': typeof ApiPublicHomeUsageRoute
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
@@ -329,7 +321,6 @@ export interface FileRoutesById {
   '/api/public/commute-now': typeof ApiPublicCommuteNowRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/home-live': typeof ApiPublicHomeLiveRoute
-  '/api/public/home-race': typeof ApiPublicHomeRaceRoute
   '/api/public/home-usage': typeof ApiPublicHomeUsageRoute
   '/api/public/import-gtfs': typeof ApiPublicImportGtfsRoute
   '/api/public/leave-alerts': typeof ApiPublicLeaveAlertsRoute
@@ -368,7 +359,6 @@ export interface FileRouteTypes {
     | '/api/public/commute-now'
     | '/api/public/health'
     | '/api/public/home-live'
-    | '/api/public/home-race'
     | '/api/public/home-usage'
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
@@ -405,7 +395,6 @@ export interface FileRouteTypes {
     | '/api/public/commute-now'
     | '/api/public/health'
     | '/api/public/home-live'
-    | '/api/public/home-race'
     | '/api/public/home-usage'
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
@@ -442,7 +431,6 @@ export interface FileRouteTypes {
     | '/api/public/commute-now'
     | '/api/public/health'
     | '/api/public/home-live'
-    | '/api/public/home-race'
     | '/api/public/home-usage'
     | '/api/public/import-gtfs'
     | '/api/public/leave-alerts'
@@ -480,7 +468,6 @@ export interface RootRouteChildren {
   ApiPublicCommuteNowRoute: typeof ApiPublicCommuteNowRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicHomeLiveRoute: typeof ApiPublicHomeLiveRoute
-  ApiPublicHomeRaceRoute: typeof ApiPublicHomeRaceRoute
   ApiPublicHomeUsageRoute: typeof ApiPublicHomeUsageRoute
   ApiPublicImportGtfsRoute: typeof ApiPublicImportGtfsRoute
   ApiPublicLeaveAlertsRoute: typeof ApiPublicLeaveAlertsRoute
@@ -675,13 +662,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHomeLiveRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/home-race': {
-      id: '/api/public/home-race'
-      path: '/api/public/home-race'
-      fullPath: '/api/public/home-race'
-      preLoaderRoute: typeof ApiPublicHomeRaceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/home-usage': {
       id: '/api/public/home-usage'
       path: '/api/public/home-usage'
@@ -770,7 +750,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCommuteNowRoute: ApiPublicCommuteNowRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicHomeLiveRoute: ApiPublicHomeLiveRoute,
-  ApiPublicHomeRaceRoute: ApiPublicHomeRaceRoute,
   ApiPublicHomeUsageRoute: ApiPublicHomeUsageRoute,
   ApiPublicImportGtfsRoute: ApiPublicImportGtfsRoute,
   ApiPublicLeaveAlertsRoute: ApiPublicLeaveAlertsRoute,

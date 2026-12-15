@@ -8,16 +8,12 @@ import {
   ChevronDown,
   ChevronRight,
   Construction,
-  Navigation,
-  TrainFront,
 } from "lucide-react";
 import { LegalFooter } from "@/components/LegalFooter";
 import { MoreBlock } from "@/components/MoreBlock";
 import { GUIDES, TRIP_GUIDES } from "@/components/guides/guides";
-import { useReveal } from "@/hooks/use-reveal";
 import { introductionHidden, markWelcomeSeen } from "@/lib/welcome-seen";
 import { WhyNalu } from "@/components/WhyNalu";
-import { LiveStrip } from "./LiveStrip";
 import { Waves } from "./Waves";
 import { SeasonGreeting } from "@/components/seasonal/SeasonGreeting";
 import "./home.css";
@@ -32,14 +28,6 @@ const FEATURES = [
 ] as const;
 
 const FAQ = [
-  [
-    "Does Nalu replace Google Maps or Apple Maps?",
-    "No. Nalu answers one question: is it faster to drive or take TheBus or Skyline right now, and when should you leave. It’s built for Oʻahu.",
-  ],
-  [
-    "Where does the information come from?",
-    "Driving times come from live traffic (TomTom). Bus and Skyline times come from TheBus’s official timetable. Weather comes from the National Weather Service.",
-  ],
   [
     "Is Nalu free?",
     "Yes. No account is needed to check a trip. A free account saves your places and turns on alerts. Getting home safe will always be free.",
@@ -96,7 +84,6 @@ function IslandSection() {
     <div>
       <div className="nh-island-card nh-island-placeholder" />
       <div className="mt-3 h-5" />
-      <div className="mt-5 nh-card h-[5.5rem]" />
     </div>
   );
   return (
@@ -105,7 +92,7 @@ function IslandSection() {
         Oʻahu, live
       </h2>
       <p className="mt-1 text-base leading-6 text-muted-foreground">
-        Skyline trains where the timetable puts them; the drive into town from a live traffic check.
+        Skyline trains where the timetable puts them, and what is live right now.
       </p>
       <div ref={holder} className="mt-4">
         {show ? (
@@ -116,54 +103,6 @@ function IslandSection() {
           placeholder
         )}
       </div>
-    </section>
-  );
-}
-
-function HowItWorks() {
-  const ref = useReveal<HTMLOListElement>(0.35);
-  return (
-    <section aria-labelledby="how-nalu-works" className="py-6">
-      <h2 id="how-nalu-works" className="text-2xl font-black tracking-tight">
-        How it works
-      </h2>
-      <ol ref={ref} className="nh-rail-scroll mt-4 pb-1">
-        <li className="nh-card nh-swipe-card p-4">
-          <div className="nh-demo flex items-center gap-2 px-3 text-lg font-bold">
-            <Navigation aria-hidden="true" className="size-5 text-[var(--nh-car)]" />
-            <span className="nh-typed">Ala Moana</span>
-          </div>
-          <p className="mt-3 text-lg font-bold">1. Say where</p>
-          <p className="mt-1 text-base leading-6 text-muted-foreground">
-            Type a place. Nalu starts from where you are now.
-          </p>
-        </li>
-        <li className="nh-card nh-swipe-card p-4">
-          <div className="nh-demo grid content-center gap-2 px-3">
-            {(["var(--nh-car)", "var(--nh-rail)", "var(--nh-bus)"] as const).map((color, i) => (
-              <div key={color} className="nh-bar" style={{ width: `${[92, 70, 80][i]}%` }}>
-                <span style={{ background: color }} />
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 text-lg font-bold">2. Nalu compares</p>
-          <p className="mt-1 text-base leading-6 text-muted-foreground">
-            Driving with live traffic, Skyline (with a car to the station or not) and TheBus.
-          </p>
-        </li>
-        <li className="nh-card nh-swipe-card p-4">
-          <div className="nh-demo flex items-center px-3">
-            <span className="nh-go inline-flex items-center gap-2 rounded-full bg-[var(--color-recommended)]/15 px-3 py-1.5 text-base font-bold text-[var(--color-recommended)]">
-              <TrainFront aria-hidden="true" className="size-4" />
-              Leave by 7:42
-            </span>
-          </div>
-          <p className="mt-3 text-lg font-bold">3. Go</p>
-          <p className="mt-1 text-base leading-6 text-muted-foreground">
-            One answer and when to leave, with the other ways right below it.
-          </p>
-        </li>
-      </ol>
     </section>
   );
 }
@@ -222,17 +161,11 @@ export function HomeLanding({
           <WhyNalu className="mt-3" />
 
           <CommutePicker refTag="picker-home" onOpen={markWelcomeSeen} className="mt-4" />
-
-          <LiveStrip />
         </div>
       </div>
 
       <div className="nh-pad-x mx-auto w-full max-w-3xl">
         <IslandSection />
-
-        <div className="border-t border-white/10">
-          <HowItWorks />
-        </div>
 
         <section aria-labelledby="features" className="border-t border-white/10 py-6">
           <h2 id="features" className="text-2xl font-black tracking-tight">

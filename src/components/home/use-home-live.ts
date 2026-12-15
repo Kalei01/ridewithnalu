@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { HomeLive, HomeRace } from "@/lib/home/home-types";
+import type { HomeLive } from "@/lib/home/home-types";
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(path, { headers: { accept: "application/json" } });
@@ -17,17 +17,6 @@ export function useHomeLive(enabled = true) {
     refetchInterval: 2 * 60_000,
     refetchIntervalInBackground: false,
     retry: 1,
-  });
-}
-
-/** The race demo's trip, checked when the map comes into view so the tap is instant. */
-export function useHomeRace(enabled: boolean) {
-  return useQuery({
-    queryKey: ["home-race"],
-    queryFn: () => getJson<HomeRace>("/api/public/home-race"),
-    enabled,
-    staleTime: 3 * 60_000,
-    retry: 0,
   });
 }
 
