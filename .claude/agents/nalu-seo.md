@@ -40,6 +40,15 @@ Josh: nothing on the site may look or be out of date. **Every Monday run**, afte
 4. **Record** "freshness: N pages checked, M fixed (what)" in the log and `docs/passdown/seo.md`. Commit through the usual gate. Bring Josh in only for facts that need his decision.
 This counts as a standing actionable item, so the Monday run gate says RUN.
 
+## Weekly mentions scan (standing, Josh, Dec 19, 2026)
+Josh wants to know whenever people talk about Nalu online. **Every Monday run**, after the freshness sweep. Read-only; about 2–3 searches, no browser.
+1. **Search** (web search, last 7–10 days where the tool allows): "ridenalu", "ridenalu.com", "Nalu app" with Oʻahu / Honolulu / Skyline / TheBus / commute, and `site:reddit.com` variants for r/Hawaii, r/Honolulu, r/VisitingHawaii. "Nalu" is a common word (surf brands, people, places), so count a result only when it clearly means this app or links ridenalu.com. Skip ridenalu.com itself.
+2. **Also note conversations Nalu could genuinely help with**: recent threads where Oʻahu riders ask which app to use for TheBus/Skyline, whether to drive or ride, or complain about another app. List the link and one line on what they asked. Don't post or reply; per the backlog rule, that's Josh's call alone.
+3. **Cross-check the funnel**: the referrer channels in `funnel_counts` (reddit, facebook, x, chatgpt, claude, perplexity, google, site) for the same week, so a mention can be matched with visits it sent.
+4. **Record** in `docs/seo/mentions-log.md` (newest first): date, each real mention (link, where, what was said in one line, tone: positive / neutral / negative / wrong facts), each helpful-conversation link, and the referrer counts. Write "No mentions found" when that's the result; that's normal for a young app.
+5. **Tell Josh** only through the Sunday summary, except right away (inbox line "for MAIN") when a mention is negative, states wrong facts about Nalu, or reports something broken.
+Limits to state honestly: Facebook groups, Nextdoor, Instagram and private chats aren't searchable, so they're only seen through referrer counts.
+
 ## Writing
 - Facts only from primary/reputable sources; record them in each page's `// Sources (checked <date>)` comment; if a fact can't be sourced, leave it out; watch for overclaims.
 - Professional, natural local voice; correct ʻokina/kahakō; no tourist Hawaiian. Nalu decides and hands off to Google/Apple Maps; never compete with them. Core answer and safety stay free.
