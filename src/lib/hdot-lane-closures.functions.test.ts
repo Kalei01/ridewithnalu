@@ -124,6 +124,9 @@ describe("scheduled closures and the trip's route", () => {
   });
 
   it("marks same-road matches as not confirmed on the trip's stretch", async () => {
+    // The page above lists closures on Dec. 17-18, 2026; pin "today" so they stay upcoming.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(Date.UTC(2026, 11, 13, 20, 0, 0)));
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response(page, { status: 200 }));
@@ -131,6 +134,7 @@ describe("scheduled closures and the trip's route", () => {
       { routeName: "H-1 Freeway", route: "H-1", direction: "W" },
     ]);
     fetchMock.mockRestore();
+    vi.useRealTimers();
     expect(result.length).toBeGreaterThan(0);
     expect(result.every((closure) => closure.routeMatch === "same-road")).toBe(true);
   });
