@@ -79,6 +79,8 @@ Original list:
 
 - REPORT (weekly review 2026-12-13, mobile-design/transit-accuracy): link trips: CLS 0.115 as the answer, keep-this card and map settle (reserve space for the card/map); trip result still repeats facts (verdict twice, drive time three times, route three times, "Live driving time" twice); keep-this card says "Home: where you are now · Work: <destination>" — for a link trip "Work" is an assumption, and the card can store a generic quick-pick/guide-chip point as exact Home/Work (keep-prompts.ts, see report); no "use my location" retry on the location-denied start picker; Skyline guide card text "Usual hours ... every day" is hard-coded (derive from the timetable; no weekday service Dec 24, 25, 31, Jan 1); plain apostrophe in "Drive to UH West O'ahu (Keone'ae)"; still open: "H-1 East" vs "eastbound", "28min", tap targets <44 px (logo 40, breadcrumbs 20, map controls 40x44, Tell Nalu Close 16 wide).
 
+- REPORT (weekly review 2026-12-20, mobile-design): link trip still repeats facts (verdict twice, drive time 4x, "Live driving time"/"Live traffic" twice); Browse tab CLS 0.21 with location granted (0.117 without; Skyline/map section settling); picker answer ("Nalu says: Drive") sits at the bottom of the first screen, rows below the fold; landing example "about 36 min sooner" vs live picker 46 min reads as a contradiction (label "for example"); aged picker rows: drive row lacks the "at 8:12 AM" suffix (live-sample.ts:128); Browse no-location Skyline card says "data-derived West Oahu station" (jargon, no ʻokina); tap targets <44 px: "How Nalu works" link 94x24, guide links/breadcrumbs 20 tall, logo 40, "Project details →" 16.
+
 ## Not yet checked (no tool access in test runs)
 Morning rush; Skyline-stopped-at-night and not-yet-running rows; a live verdict flip; map tiles and camera feel; signed-in features; real iPhone/Safari/VoiceOver.
 
@@ -160,3 +162,4 @@ Design: map on top, one sheet with PEEK (Where to? + Nalu's one line + one live 
 - TODO (2026-10-21, from greeting no-jump review) Seasonal pill: set data-season/data-season-phase in the server HTML or head script so the tint doesn't pop in after hydration; consider a midnight-crossing hydration guard.
 - 2026-10-25 Weekly review: wording/label items from mobile-design and transit-accuracy added above.
 - 2026-12-13 Weekly review: conversion-push findings added above.
+- 2026-12-20 Weekly review: mobile-design items added above.

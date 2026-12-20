@@ -1,25 +1,26 @@
 # Passdown — Weekly Review (Sun 9:47 AM HST) and Repository Steward
-Last updated: 2026-12-13 (weekly review). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
+Last updated: 2026-12-20 (weekly review). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
 
 ## Decisions waiting on Josh
 - Supabase Pro ($25/mo: backups + more memory) — deferred for budget; don't push it, mention only if a risk appears.
 
 ## Open P0/P1
-- zod 3.x runtime dep has a memory-exhaustion advisory (GHSA-mrhx-c7xc-m3w5; fix = zod 4, cross-major). `bun audit` 6 (1 high, 5 mod; 5 are dev tooling).
-- Mapbox drive time shown as "Confident call"/"Moving steady" with no baseline or incident data (drive.functions.ts:571, VerdictDomain.tsx:143). 🔴 with MAIN since Oct 25; matters only when TomTom is refused.
-- Save-commute card can store a generic quick-pick/guide-chip point as exact Home/Work (keep-prompts.ts:51-57, 117-145); car default stored as if chosen (index.tsx ~470, 701, 4490). 🔴 with MAIN (Dec 13).
-- CSP is report-only with no report endpoint: decide by Jan 15 whether to add a report route or enforce.
+- None. (Dec 13 P1/P2 items all verified fixed Dec 20; zod advisory gone; overdue routes removed; CI verify green.)
+- Open 🔴 for MAIN: anonymous visitors can use up the TomTom caps (per-colo/per-instance limits; WAF rate rule or shared counter); health endpoint can echo raw error text (health.server.ts:30-34, 51); privacy page omits the per-phone device_sources record (0061, ~120 days).
+- TomTom budget margin: incidents worst case 2.36k/2.5k — read the dashboard around Jan 1.
+- CSP report-only, decision by Jan 15 (report endpoint or enforce; HSTS also missing on static files).
 
 ## Follow-ups for next Sunday
-- Before Dec 24: Skyline hours text/holidays (nalu-ai.server.ts:613; SkylineNowCard "every day"). Funnel rate limit; quote-consent rule in nalu-lead.md. HDOT "on your route" matching.
-- Standing P2 each week until done: prune `docs/experience` (23 MB); index.tsx 5,030 lines (split stalled).
-- Check Dec 14 / Dec 21 Monday SEO guide→app read: this week 102 guide landings → 5 `guide-hours` app landings, 6 trips total. Confirm this Sunday's timetable import (import_log id 16) ran; valid to 2027-03-06.
-- First-Sunday monthly slice due Jan 3 (steward full, transit-accuracy, security-keys, product ideas).
+- Jan 3 first-Sunday monthly slice: full steward audit, transit-accuracy, security-keys, product ideas; trim logs (oldest entries Oct 5–7 cross 90 days Jan 3–5).
+- Name the slow planner function (~4.8 s, 351 calls) before any speed migration; planner DB is flat since Dec 6. Spend (Supabase Pro / compute) only if Josh asks.
+- Standing: prune `docs/experience` (23 MB, Josh's call); index.tsx 5,192 lines (split stalled); tests for trip-check.server.ts, how-nalu-works.tsx, fresh-drive.server.ts.
+- BUSINESS SNAPSHOT: weekly users 27 vs 108 (Dec 20); channels now visible (google 8, duckduckgo 1); 12 of 100 new phones came back; 1 trip tried. Watchman: stop logging the Airport Skyline note.
 
 ## Last cleanup
-- 2026-12-13: premium.md 83→29 lines and inbox.md 72→25 trimmed (finished builds condensed, entries before Nov 29 removed); other passdowns within limits; logs dated within 90 days (oldest Oct 5–7); 9 reports. docs/experience 23 MB (Josh to say if finished screenshots can go).
+- 2026-12-20: nothing to trim (passdowns within limits: premium.md 53/60, lead-memory 104/150; logs dated within 90 days; 10 reports). docs/experience 23 MB (Josh to say if finished screenshots can go).
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- 2026-12-20 R+ (5 specialists ran; 2 small fixes: vite 8.1.7 deps 8→5 (5c05013) and a clock-pinned test (d1a1d49); 4 escalated; report docs/reviews/2026-12-20.md)
 - 2026-12-13 R+ (4 specialists ran, performance skipped; 0 fixes; 4 escalated; docs cleanup; report docs/reviews/2026-12-13.md)
 - 2026-12-06 R+ (5 specialists + pre-push review ran; 1 🟡 fix: dependencies 42→6, 57deeef; 4 escalated; report docs/reviews/2026-12-06.md)
 - 2026-11-29 R0 (quiet week; timetable resolved by the new feed; no specialists; own checks only; report docs/reviews/2026-11-29.md)

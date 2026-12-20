@@ -5,6 +5,14 @@ Every fix an agent makes without Josh's approval, under the Autonomous Fix Safet
 Entry format:
 
 ```
+### 2026-12-20 HST — Dependency patch (vite 8.1.7) and a clock-pinned test
+- Class: 🟡 dependency lockfile + one exact patch pin (in-range); 🟢 test-only clock pin
+- Issue: `bun audit` 8 (1 critical: Vite dev server remote code execution, GHSA-p4f5-76q4-ffq7, <8.1.7, dev server only; 7 moderate). Separately, `hdot-lane-closures.functions.test.ts` "marks same-road matches" began failing on Dec 20 (also on the unmodified baseline): its fixture closures are dated Dec 17-18, 2026 and the lookup reads the real clock.
+- Fix: `bun audit fix` (in-range): `package.json` vite 8.1.6 -> 8.1.7; lockfile semver 7.8.5 -> 7.8.6, 6.3.1 -> 6.3.2 (commit 5c05013). Audit 8 -> 5 (all moderate, dev tooling). Test: pinned only `Date` to Dec 13 inside that one test, assertions unchanged (commit d1a1d49); product code untouched.
+- Validation: typecheck 0; 134 files / 1150 tests pass; build 0; lint of the touched test clean; sha512 of vite/semver matches `npm view`; `bun audit --prod` clean; pushed, live build d1a1d49c8e5d, health ok, 7 pages 200, live trip rows fine; CI verify and quality green on the commit.
+- Confidence: high
+- Rollback: `git revert 5c05013` (dependencies) and/or `git revert d1a1d49` (test)
+
 ### 2026-12-06 HST — Dependency security update: audit 42 -> 6 (P1 from the monthly security audit)
 - Class: 🟡 (lockfile plus one exact patch pin; in-range only; runtime packages touched)
 - Issue: `bun audit` 42 advisories (2 critical, 19 high, 17 moderate, 4 low); most newly published since the Oct 18 pass (undici, zod 4.6.x, DOMPurify, re2js, websocket-driver, cross-spawn; seroval no longer critical).
