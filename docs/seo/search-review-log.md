@@ -233,3 +233,17 @@ Three weekly runs (Nov 2, Nov 9, Nov 16) were queued while the session was idle;
 - Marathon guide: intro and first FAQ now say the 2026 race has happened and name the 2027 weekend; "Last updated" December 2026, dateModified and sitemap lastmod 2026-12-14. No other text changed. Tests 1,116 pass, typecheck and build pass.
 
 **Not done:** no new guide prompts (too early to judge the current ones); permit-preview section kept as the record of what the City listed.
+
+## 2026-12-21 (Mon): weekly guide-to-app check, no changes
+
+**Evidence**
+- Search Console, 28 days to Dec 21: 5,935 impressions, 56 clicks, position 9.7 (Dec 14: 5,988, 56, 9.2). Flat. Daily impressions held at about 150 to 240; the top guides sit at positions 6.7 (parking, 23 clicks) and 9.4 (hours, 16 clicks, 3,125 impressions; it was 8.9 a week ago).
+- Intent unchanged: "skyline hours" 158 impressions at position 9.3, "rail hours" 83, "skyline parking" 26, airport directions 25, "mililani transit center" 23, "kapolei rail station parking" 21 (1 click), "oahu lane closures" 20. New: "nalu app" 24 impressions, all on /install at position 12.4. /how-nalu-works is indexed but gets 1 impression (position 81).
+- Funnel Dec 14 to Dec 21: 31 guide landings (9, 7, 4, 2, 4, 3, 1, 1 by day; holiday dip, and the Dec 12 marathon spike has passed), 0 phones came into the app from a guide prompt, 1 trip tried (from the home page). Since Dec 5: 161 guide landings, 6 phones into the app from guide prompts, 3 trips tried (about 2 per 100; target 3 per 100).
+- Live check: the rail guide, parking guide, marathon guide and /how-nalu-works all return 200 with the right titles.
+
+**Decision:** no change. Only about 30 visitors have seen the guides since the Dec 15 build (picker, share button, trust block), so nothing can be judged yet, and the holidays are slowing the pace. Next read Jan 4 and again around Jan 18, once about 100 landings have passed. If it is still near 2 per 100 after that, next in order: match prompts on the airport guide, then a live answer on the page.
+
+**Watch:** the hours guide drifted from position 8.9 to 9.4 since the Dec 13 and 15 page additions. One week is not enough to call it a cause; recheck Jan 4 and look at page weight if it keeps sliding.
+
+**Not done:** no page edits, no reviewers or build needed (log and passdown only).

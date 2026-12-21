@@ -22,6 +22,7 @@ Last updated: 2026-10-11 (main session, seeded). Keep ≤ 60 lines; see README.m
 - App station names live since e3a3638; guides can now be updated (English name first, Hawaiian second; table in docs/product/direction.md).
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- R0 (Dec 21)
 - R+ (Dec 14)
 - R+ (Dec 7)
 - R0 (Nov 30)
@@ -35,4 +36,4 @@ Last updated: 2026-10-11 (main session, seeded). Keep ≤ 60 lines; see README.m
 - R0 (Oct 8)
 
 ## Last run
-- Mon Dec 14: RUN OK. 5,988 impressions, 56 clicks; hours-guide panel sent 5 phones to the app (1 trip tried), too early to judge; judge Dec 21 and Jan 4 (picker and Skyline-now card now share the guides). Marathon guide set to past tense, 2027 weekend Dec 11-12 added. Marathon advisory check retired.
+- Mon Dec 21: RUN OK, no changes. 5,935 impressions, 56 clicks (flat); 31 guide landings this week (holiday dip), 0 prompt taps, 3 trips tried per 161 landings since Dec 5. Too few landings since the Dec 15 build to judge; next read Jan 4 and about Jan 18. Watch hours-guide position (8.9 to 9.4).
