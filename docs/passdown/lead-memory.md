@@ -21,7 +21,7 @@ The full working memory of NALU MAIN COMMAND (1), written before it was archived
 | Monthly AI-visibility reminder (1st, 9:51 AM) | fresh each time | trig_01DpgFyMbUyJx3ZaZcgQbn1j |
 - Routine instructions now live in `docs/agents/routines/` (edit the file, not the schedule).
 - OLD schedules are disabled, not deleted (deleting a schedule deletes the sessions it started): trig_01QCwmtYU2ZHYjifd26oYFgG, trig_016zR7zTvdto6qPirJjEVBKb, trig_018WJBnLAGD9BvDv8xDM7qJw, Premium trig_019g8aU9fGqEwsMhGkDk3nuN (paused for cost since Oct 24), old SEO trig_01G52vVGE2zPsacpy4hddJzs.
-- Main sessions: (6) is current; (5) session_01UMtVvcTCVWeiZH6Aye65C3 handed over Dec 23 at 639k context (Oct 24 – Dec 23).
+- Main sessions: (6) session_01AbdZZD16CHYA6ff566kJRB is current; (5) session_01UMtVvcTCVWeiZH6Aye65C3 handed over Dec 23 at 639k context (Oct 24 – Dec 23).
 
 ## Dec 23 hand-over (MAIN 5 → 6) — read this first
 - Josh's model choice (Dec 23): Sonnet 5.6, effort high, for MAIN and specialists (security-keys and Ask Nalu stay Haiku 5.5). He thought he had Opus 5.6; the switch he made was Sonnet 5.6.
