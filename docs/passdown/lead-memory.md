@@ -10,33 +10,28 @@ The full working memory of NALU MAIN COMMAND (1), written before it was archived
 - Doesn't want: gas calculators, household features, turn-by-turn, competing with Google/Apple Maps, posting on Reddit.
 - Authorizations: standing DB authorization (low/medium risk, additive, reviewed, rollback, off-peak, logged) in `.claude/agents/nalu-lead.md`. On Oct 8 he also said in chat that low/medium-risk data deletes/edits and dropping tables/columns are OK; writing that into nalu-lead.md was blocked by the safety classifier, so agents must NOT rely on it unless Josh adds it to that file himself.
 
-## Sessions and routines (ids)
+## Sessions and routines (ids) — renewed Dec 23
 | What | Session | Routine |
 |---|---|---|
-| Daily Watchman + Triage (Mon/Wed/Fri 6:13 AM HST since Oct 24; Sonnet) | session_01TJ7WDquPEP65LxzQjWqgik | trig_01QCwmtYU2ZHYjifd26oYFgG |
-| SEO Discovery (Mon 5:58 AM since Oct 24; Sonnet) | session_01BG5hLoo9ouvcMu3fp3NuNN | trig_016zR7zTvdto6qPirJjEVBKb |
-| Premium UX Review — PAUSED Oct 24 (cost) | session_019KNNRgXASyVD5M3m2Mej5p | trig_019g8aU9fGqEwsMhGkDk3nuN |
-| Weekly Review (Sun 9:47 AM; Sonnet since Oct 24) | session_01TwJBnK8b32BJpuhkQjC2CA | trig_018WJBnLAGD9BvDv8xDM7qJw |
-| Monthly AI-visibility reminder (1st, 9:51 AM) | fresh session each time | trig_01DpgFyMbUyJx3ZaZcgQbn1j |
-| Lead succession check (daily 4:07 AM, Haiku, fresh session) | fresh session each time | trig_01QVM39wDoGm31gcJmKvquA5 |
-| Old SEO routine, paused — never delete (deleting a routine deletes sessions it started, incl. the SEO session) | — | trig_01G52vVGE2zPsacpy4hddJzs |
-| Ask Nalu (Haiku, Josh's Q&A, read-only) | session_01AF2Z9Cn94gfyTG3Me8jHYN | — |
-| Phase 0 cleanups + Tell Nalu form polish (Sonnet, running Oct 11) | session_01ULFH1z7nveUdq7axXkUNbS | — |
-- Routine prompts can only be edited from their own session, and those sessions refuse relayed requests. On Oct 11 the main session asked all four to adopt run-gates.md; Watchman refused (needs Josh in that session); Josh was asked to say "yes, apply the update the main session sent" in each.
-- **Main session:** NALU — MAIN COMMAND (5) = session_01UMtVvcTCVWeiZH6Aye65C3 (since Oct 24 HST, fresh for cost). (4) session_01RaHbdcHV5NWx2c4yog64Z9 handed over Oct 24; its lead-check routines trig_01SJgjnkiLDSVA98wSmmkhvh (Sun) and trig_01WomGiSHPk4McDZEFr4gAEp (Wed) are DISABLED for cost — the Sunday Weekly Review covers lead checks; never re-enable without Josh. (3) session_01JUpKU1VHoS7rkFjoAghuEG handed over Oct 15 at Josh's request; (2) session_01Pht53rQRrui3wEyD3k2m3K; (1) archived. The fire_trigger inbox (trig_018dVqisHDihRPYq9mBE1qtP) is DISABLED: agents write their own line at the top of docs/passdown/inbox.md (CLAUDE.md).
-- The main session's own reminders (lead checks, Phase 1/2 triggers) move with the main session at each handover.
+| Daily Watchman + Triage (Mon/Wed/Fri 6:13 AM HST; Sonnet 5.6) | session_01AbdZZC3WGPzpccgvWNEPq7 | trig_01Sj9XZevm7fqPrKgGQNtTZA |
+| SEO Discovery (Mon 5:58 AM; Sonnet 5.6) | session_01AbdZZBsnP39pxdcwZbimhv | trig_019HqzQm79QLKffRzgyvkSkc |
+| Weekly Review (Sun 9:47 AM; Sonnet 5.6) | session_01AbdZZ9njxrNha56MShWSSy | trig_012ZqeCBfSogKHc4M9jB91fU |
+| Ask Nalu (Haiku, Josh's Q&A, read-only) | session_01AbdZZALf6ZugHLZi2fSrME | — |
+| Lead succession check (daily 4:07 AM, Haiku, fresh session) | fresh each time | trig_01QVM39wDoGm31gcJmKvquA5 |
+| Monthly AI-visibility reminder (1st, 9:51 AM) | fresh each time | trig_01DpgFyMbUyJx3ZaZcgQbn1j |
+- Routine instructions now live in `docs/agents/routines/` (edit the file, not the schedule).
+- OLD schedules are disabled, not deleted (deleting a schedule deletes the sessions it started): trig_01QCwmtYU2ZHYjifd26oYFgG, trig_016zR7zTvdto6qPirJjEVBKb, trig_018WJBnLAGD9BvDv8xDM7qJw, Premium trig_019g8aU9fGqEwsMhGkDk3nuN (paused for cost since Oct 24), old SEO trig_01G52vVGE2zPsacpy4hddJzs.
+- Main sessions: (6) is current; (5) session_01UMtVvcTCVWeiZH6Aye65C3 handed over Dec 23 at 639k context (Oct 24 – Dec 23).
 
-- Oct 15 (MAIN 4): Josh-requested guide redesign DONE — all 11 guides + hub live in the glow-card look (Skyline map component, strips, option cards), each batch reviewed by transit-accuracy/mobile-design/security-keys; head/FAQ unchanged. Promo video v1 (Leave-now, Drive only) in scratchpad; v2 needs a daytime re-record (Arrive by can't plan tomorrow). Startup credits: run 3 done, queue waits on Josh.
-
-- Oct 16–17 (MAIN 4): wife's Oct 16 commute (H-1 E accident) → nav fixes LIVE 75717bb (reroute stale bearing, maneuver passing, start grace/poor-GPS escape; local wording I-H1→H-1, HUD direction label, Salt Lake/18B landmark labels; accident alerts what+where once per id, opposite-carriageway filter fails open). All reviewers OK. UNVERIFIED: TomTom incidents `id` field with a live incident (if incidents vanish, check fields first); check her Monday drive log in debug_logs.
-
-- Oct 18 lead review: funnel recording looks broken since the new Home (Oct 14): from Oct 15 only `landed_intro` rows, no landed_app/trip_tried/answer_shown although real trips ran (debug_logs Oct 16) → the "−76% weekly users" may be mostly tracking. Queued with the dependency pass (Sonnet). Browse redesign: phases 1–2 on /browse-preview, phase 3 waits for Josh's go. Weekly budget in warning zone until ~Tue Oct 20 1 PM HST. MAIN (4) context ~505k (succession at ~650k).
-
-- Oct 21: reroute-with-reason LIVE (78ec8d5 + a531590): stay on her road unless saves ≥ max(5 min,15%), reason from the differing stretch only, decline detection on ramp geometry, closure always reroutes, transit re-plans every 5 min while driving. TomTom Orbis v3 path pricing = top-level GeoJSON `path` LineString (follows the polyline; waypoints field refuses Points). Open: test for too-soon+closure branch; log only status code on TomTom 400; check her next drive log.
-
-- Oct 21–22: TomTom free monthly quota exhausted → Mapbox fallback LIVE (12494e8, 1c14c73 local names), usage cuts, HPD police reports display-only — HPD feed WORKS since 0048502 (plain URL; 149 rows, newest ~12 min; fields date,time,type,address,area — no coordinates, so only road+cross-street matches show). Follow-up: drop the always-empty filtered query (wastes a request). Browse redesign mockup sent to Josh (scratchpad/browse-design), awaiting his feedback before phases 3–4. Google for Startups follow-up drafted in Gmail.
-
-- Oct 22 QUEUED (after HPD-geolocation + Browse phase 3 builds finish): "works both ways" fix from transit-accuracy audit — HIGH: trip-direction.ts:29-31 inbound from westness (should be destinationIsHome/toggle only); transit-plan.ts:463/536/554 westbound skips fetchOutbound/park-and-ride; index.tsx:3312 Skyline row hidden when inbound. MED: service-hours station, nalu-voice/home-now "drive home"=westbound, H-1 card only Kapolei↔downtown, nalu-ai rail station list one-direction, H-2 East/West. LOW: Kapolei default when location denied, quick-pick places town-only, pulses fixed windows. Test both directions town↔Kapolei, Kāneʻohe↔Kapolei, North Shore↔Pearl Harbor.
+## Dec 23 hand-over (MAIN 5 → 6) — read this first
+- Josh's model choice (Dec 23): Sonnet 5.6, effort high, for MAIN and specialists (security-keys and Ask Nalu stay Haiku 5.5). He thought he had Opus 5.6; the switch he made was Sonnet 5.6.
+- **Josh's main focus: conversion** (visitors → people who use Nalu). Rules he gave in Dec: cohesive and elegant, never "slapped on" or "splattered" (no information overload); plain words, nothing robotic or defensive; never write fake reviews (anonymous real rider quote is fine); he won't message friends; organic only (no posting/outreach by us); show him copy before shipping when he asks.
+- LIVE (Dec 13–15, all reviewed): two-tap commute picker (home + 2 Skyline guides); answer-first link trips; save-commute + Home Screen prompts; "Is Skyline running right now?"; why-Nalu 3 lines (his approved wording); one More block; /how-nalu-works; sources line; security headers; TomTom budget caps (routes 13.6k/20k, incidents 2.36k/2.5k worst case). Full detail: inbox.md entries Dec 13–15.
+- Weekly mentions scan added Dec 19 (docs/seo/mentions-log.md); baseline: nobody online mentions Nalu yet.
+- Measure: SEO Jan 4 and ~Jan 18 (guide→app taps; Dec 21 read too few: ~30 guide landings, 0 guide taps). Weekly users 23–27 (Dec 20) vs ~100 mid-Dec (spike was marathon week).
+- Open for MAIN (from reviews, docs/passdown/weekly-review.md): anonymous visitors can use up the TomTom caps (needs WAF rule or shared counter); health endpoint may echo raw error text; privacy page omits device_sources; CSP report-only decision by Jan 15; HSTS missing on static files; CRON_SECRET match for the leave-alert cron never verified (since Oct 14).
+- Open for Josh: About page with his first name (biggest trust gap); parking time not in drive times; link trips skip the access question; Cloudflare build log (false red check); New Browse preview (Dev panel toggle) still waits for his "switch it"; startup-credits queue in docs/business/startup-credits/ waits on him; Google sign-in (Google Identity Services) not yet tested on a phone.
+- Not Nalu's business, don't touch: Four Horsemen trading chats, Claims Copilot/Jarvis (its own daily routine), fight-video chat.
 
 ## Josh's tools — verdicts (Oct 15, MAIN (4))
 No claude.ai plugins enabled (ListPlugins empty; ~/.claude/plugins empty). Nothing installed or enabled; no paid generations run.
@@ -65,40 +60,3 @@ No claude.ai plugins enabled (ListPlugins empty; ~/.claude/plugins empty). Nothi
 ## Open owner items (remind only in the Sunday report)
 Cloudflare WAF rate limit on /_serverFn/; AirNow key likely wrong; optional CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID; one-line "yes" in each routine session for the gate update; Pro plan when budget allows.
 - Josh, Oct 13: (1) organic traffic only. He won't pitch, do outreach, submit listings or post on Reddit; never ask. (2) Fix forward: every change is an update, and we revert only if absolutely necessary (riders broken, no quick forward fix).
-- State at the Oct 15 hand-over (carried over from Oct 14; plus: Gmail says Supabase project ridewithnalu-42d6da was paused Oct 11 — likely the old Lovable project, live is nsoameosqsnumjivkmyv; confirm at next check):
-  - LIVE: Phase 2 (one server request per trip); the Skyline 8-option-cap fix (916b4e2, ae30373; alert CLOSED Oct 14 after the rush-hour Watchman); the Lovable cleanup; motion M1–M18; the new home page (8e78842; /welcome-classic is removable on/after Oct 21); Browse and the commute page in the new look; the commute-page fixes after Josh's feedback (rain removed, top band fixed, traffic bar kept).
-  - OPEN / for MAIN: (a) Airport→Waikīkī showed Drive and Skyline "Can't check … right now" on Oct 14 (inbox line); check whether it repeats. (b) CRON_SECRET match after the Lovable cleanup is unverified (leave-alert cron). (c) Phase 3 split paused at 4,492 lines; resume when the budget allows. (d) Dependency upgrade pass. (e) Arrive By with a car: Workers CPU read. (f) A Halloween seasonal motif was added by the Premium routine (e0e7333): check that Josh is OK with it, since visual changes need a preview first.
-  - Budget: the 7-day limit has been in the warning zone since Oct 14 and resets Tue Oct 20 ~1 PM HST. Use Sonnet, one build at a time.
-  - Josh's standing rules this week: organic SEO only (no pitching, listings or Reddit); fix forward; no walking or parking estimates; no auto-open of a saved commute; leave-by alerts undecided; preview link + Josh's approval before any main-screen visual change; animations must never cover content or lag.
-- State at the Oct 15 hand-over (adds to Oct 14 above; Oct 14 items a–f still open unless noted):
-  - LIVE Oct 15: live-nav top cards clear the iPhone status bar/Dynamic Island (safe-area); alerts question also shows on first open of the installed app; blocked-notifications help dialog (src/components/NotificationHelp.tsx: numbered steps, drawn iOS Settings row, Check again). Web apps cannot open iPhone Settings (Apple) — told Josh.
-  - LIVE Oct 15, UNTESTED on a phone: Google sign-in via Google Identity Services on ridenalu.com (src/lib/social-sign-in.ts; falls back to the old Supabase redirect). Josh added https://ridenalu.com as JS origin. security-keys: no critical/high. NEXT: Josh tests in Safari + Home Screen app; if Google shows ridenalu.com, tell him to remove the supabase.co entry/redirect only if the fallback is no longer needed (keep it while fallback exists) and submit Google brand verification (Branding: Nalu, logo, /privacy, /terms, domain ridenalu.com).
-  - Startup-credits campaign (Josh's prompt; agents on Sonnet): docs/business/startup-credits/ (tracker, FOUNDER_APPROVAL_QUEUE.md, PACKETS.md). Google for Startups: Josh emailed Oct 15, auto-ack only, follow up Oct 22. Cloudflare inquiry is a Gmail DRAFT for Josh to send; Supabase via web form supabase.com/partners. Open asks to Josh: Nalu start month/year; paid Google Workspace in last 31 days; card on Cloudflare (domain bought Oct 4, so likely on file). Anthropic program closed; AWS/Microsoft rejected (migration).
-  - Email: hello@ridenalu.com forwards to Josh's Gmail (jreverio01@gmail.com). Gmail + Google Calendar connectors exist. The auto-mode classifier BLOCKS agents sending email on Josh's behalf even with his chat approval → use Gmail drafts; Josh taps Send. Sending as hello@: Gmail "Send mail as" + Resend SMTP (pending Josh).
-  - Connectors (Oct 15): Gmail, Google Calendar (useful); Google Drive (not signed in; useful for reports); ElevenLabs x2 (park; paid voice); Floot (not useful — suggest removal); Expedia, Hugging Face (not useful now). Plugins were not visible to (3); (4) to audit.
-  - Paused Supabase project "ridewithnalu-42d6da" (emails Oct 10–11) is NOT production; live project nsoameosqsnumjivkmyv "NEW NALU" healthy.
-
-## Dec 13 conversion push (Josh: "convert visitors into users")
-- Live: live answer card (home + 2 Skyline guides, refs home-sample/guide-*-live); link trips answer-first (no prompts before the answer; "Planned with a car. No car?" switch; start picker); save-commute card + Home Screen from 2nd visit; "Is Skyline running right now?" on skyline-rail-guide; honest weekly count (hidden <50); quote consent; share = destination + ref=share; one shared Kapolei→Downtown check. Outreach drafts: docs/marketing/outreach-drafts.md (Josh posts).
-- Judge with the Monday SEO funnel check Dec 26 / Jan 9 (refs above + skyline-now, reddit-*, etc.).
-- Open for Josh: link trips skip the per-trip access question (revert = one line); Drive row is road time (destinationAccess adds 0); LiveStrip vs the live card on home (merge?); Cloudflare build log (Workers Builds check false red).
-- Dec 15 builds: commute picker (home + 2 Skyline guides, handoff to the app); speed work; trust/design pass; TomTom budget checked, worst case routes 13.6k/20k, incidents 2.36k/2.5k per day. Code-health cleanup follows (date test, shared constants, trip-check rename, driveQueryKey).
-
-## State at the Oct 24 hand-over (MAIN 4 → 5) — read this first
-- COST is Josh's top concern (Oct 24: "drastically cut costs"). Follow "Cost rules" in lead.md: specialists pinned Sonnet (security-keys Haiku); routines cut to Watchman M/W/F, SEO Mon, Weekly Review Sun (all Sonnet); Premium + lead checks paused. One build at a time; batch his feedback; small UI = mobile-design only + secret grep; fix reviewer Lows yourself. Note (MAIN 4): routines fire into persistent sessions that keep their own model, so the Sonnet switch may not apply — treat routine cost as cut by frequency only.
-- LIVE since Oct 22–23:
-  - **Both-directions planning** (363cb41, ba0a712): inbound only from destination=Home or the toggle; rail + park-and-ride planned both ways; reversed trips pass p_dest_stop null (bogus 21-min Hālawa→Haleʻiwa fixed, now 94 min real); door guard; service hours checked at boarding (full) and arrival (after last train only); H-2 North/South; TomTom in-flight dedupe in lookupDriveTime/lookupTrafficMinutes.
-  - LOW leftovers: Kapolei default when location denied; town-only quick picks; fixed pulse windows; nalu-ai hard-coded Skyline hours 4:00–22:30 at nalu-ai.server.ts:612 (verify vs timetable) and name-based station lookup.
-  - Perf decision pending with Josh: trimming the 4 extra station searches on car trips home (default kept full search).
-- **New Browse sheet** (src/components/commute/browse/*), at /browse-preview and in the app Browse tab when the owner turns on Dev panel → "New Browse (preview)" (localStorage nalu-browse-sheet-v1; BROWSE_SHEET_AT_HOME stays false).
-  - Rounds 3–6 live: Right now leads with live traffic (crash/HPD/slowdowns); one "Road closures · N on roads you use · M this week" row; tap any pin or list item raises sheet to half with its card first + X.
-  - Place chips at peek with drive time (TomTom only, ≤ 2 extra lookups, hidden if Mapbox/stale >10 min/<300 m).
-  - Nalu home button → /welcome; tap a traffic road → Traffic card ("toward town/Kapolei", from the check's own ends, never geometry bearings).
-  - Incident icons: crash red/car, HPD amber/shield, closure orange/cone, roadwork yellow/wrench, legend in Layers.
-  - Live bus tags "416 · 3 min" on an open stop card (TheBus vehicle positions, >2 min dropped), Live/Scheduled tags only when some row is live.
-  - NEXT: Josh lives with it, then says "switch it" → render BrowseSheetScreen at "/" (flip BROWSE_SHEET_AT_HOME; old BrowseScreen stays for revert). Known gaps: no "Nalu" tab inside sheet besides home button; closures have no coordinates (no map pins); taps near stop pins open the stop, not traffic.
-  - Not yet verified with real TheBus data: ask Josh whether buses show when he taps a stop.
-- **TomTom** returned 403 again Oct 23–24 (health: "TomTom paused 15 min", Mapbox fallback serving). Likely the monthly quota again. Asked Josh to check the dashboard; chip times are hidden while on Mapbox. If quota is out: cut TomTom draws further (Browse road checks refresh, health probe), do not buy pay-as-you-go (Josh: free only).
-- HPD follow-ups: use the new `location` field for exact pins; drop the always-empty filtered query; verify more gazetteer nodes; bare "Moanalua" ambiguity.
-- Browse later ideas (only if Josh asks): closure map geometry, time-of-day tint, motion phase 4.
-- Housekeeping: `git stash@{0}` is an old HPD WIP superseded by 946e943 — safe to drop after a look. Scratchpad screenshots die with session 4; nothing there is needed.
