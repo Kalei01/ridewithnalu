@@ -1,6 +1,6 @@
 # Nalu — main passdown (everyone)
 
-Read first, every session. Rules for keeping it current and small: `docs/passdown/README.md`. Each scheduled agent also has its own file in this folder. Last updated: 2026-12-23 (lead handover to MAIN (6)).
+Read first, every session. Rules for keeping it current and small: `docs/passdown/README.md`. Each scheduled agent also has its own file in this folder. Last updated: 2026-12-27 (weekly review cleanup).
 
 ## Owner and ground rules
 - Josh, not a developer: plain English, real evidence only, never invent numbers.
@@ -16,11 +16,8 @@ Read first, every session. Rules for keeping it current and small: `docs/passdow
 ## In progress (who owns it)
 | Item | Owner / where | State |
 |---|---|---|
-| Drive ETA looks ~10 min long (Josh, Mon Oct 12: Nalu 43 vs Google/Apple 31–33) | Closed (finding only) | NO bug. Live 7:23 AM HST Home→Merchant St: 41 min live / 43 typical, 34.2 km, normal Fort Weaver→H-1 East→Nimitz route, no padding, no heading sent; TomTom's own estimate is just higher than Google's. Josh trimmed scope: no alert, no options, no Tuesday repeats. No code changed. Re-check script: `scripts/diag/drive-eta-check.mjs`. |
-| Skyline row says "No Skyline trip" (Kapolei → downtown, afternoons too) | FIX LIVE Oct 13 ~6:55 PM HST (916b4e2 + ae30373) | The 8-option cap no longer drops every Skyline trip: each row keeps its best trip on top of the 8, and Arrive By paging ignores that extra trip. Replay: only the 3 wrongly empty Kapolei rows changed. Alert stays OPEN until the Watchman's weekday rush-hour first try shows Skyline. Premium M1 etc. no longer wait on this. |
 | Station names in the app (English + Hawaiian smaller/muted underneath) | Session "NALU — Skyline station names in app (Sonnet)"; branch `wip/station-names` | Shipped to `cloudflare` (see git log "Merge station names"); live since e3a3638; Skyline was closed at check time, so the two-line names still need a look on a daytime Skyline trip. Follow-up: guide/SEO pages use the same names (`docs/seo/backlog.md`). |
 | Fix plan (Phases 0–5) | `docs/architecture/fix-plan.md` | Approved Oct 11. Phase 0 DONE Oct 11 (f6f9204: combined search off; 2b0ecfd: Lovable no-ops removed; left for Josh: Lovable fallbacks in `docs/maintenance/autofix-log.md`); Phase 1 DONE Oct 12 (recording, no repro; fold into Phase 2); Phase 2 LIVE Oct 13 (e9daeec, switch ON; result + follow-ups in fix-plan.md). Lovable cleanup DONE Oct 14. Phase 3 started Oct 14: Browse screen + 6 Commute sections moved (pure moves), index.tsx ~4,490 lines; next session moves the hook/state code — see `docs/architecture/index-split.md`. |
-| Home page redesign ("/") | Opus build session; `docs/passdown/premium.md` | LIVE on "/" Oct 14 (8e78842, Josh approved). Old intro (/welcome-classic) removed Dec 13. |
 | Trust & authority pages (About, How Nalu decides, footer, listings) | After Phase 2 | Moved by Josh's plan approval; Sonnet build + one Opus check of the About page. Brief in `docs/seo/backlog.md`. |
 
 ## Parked / waiting
@@ -44,6 +41,5 @@ Alerts `docs/maintenance/alerts.md` · autonomous fixes `docs/maintenance/autofi
 - Oct 14: Lovable leftovers removed in one cleanup (sign-in broker, LOVABLE_* fallbacks, previewAuthStorage, `.lovable/`, bunfig excludes). Kept: build wrapper, `VITE_LOVABLE_CONNECTOR_*` env names, AGENTS.md. Business stats grant: Josh is granting EXECUTE on usage_stats()/funnel_stats().
 - Oct 13 (lead) build queue after Phase 2, one at a time: (1) Lovable cleanup DONE Oct 14; (2) dependency upgrade pass (Sonnet, security-keys); (3) Phase 3 split of src/routes/index.tsx, one area per session; (4) Arrive By with car: Workers CPU read. SEO pass items 7–11 run in the SEO routine from Thu (1–2 per run). Stats access granted by Josh, verified Oct 13.
 - Oct 14 (research): Hawaiʻi traffic sources — no usable travel-time feed (GoAkamai turned travel times off Oct 2021; cameras only, terms forbid reuse). Keep TomTom. Doc: `docs/architecture/hawaii-traffic-sources.md`. Optional: calibration log, zipper schedule note.
-- Oct 13 7:36 PM HST (lead): Skyline P1 cap fix verified live (Kapolei shows Skyline 1 hr 9 min). Running: home-page redesign (Opus, session_01J8CSxRNuqVPwbv5hKnrm5f, preview first, Josh approves before '/' switches); motion M1+ (Sonnet, session_01Rj5Dqod2RBQ5WzmkUcGKj8, off '/'). Phase 3 split paused at 4,492 lines; resume after these.
 - Oct 15 (lead, Josh asked): alerts question now also shows on the first open of the installed Home Screen app (not only after sign-in); "blocked" messages give exact iPhone/Android Settings steps. Already-allowed phones are signed up silently, no question.
 - Oct 15 (lead): Google sign-in moved to Google Identity Services on ridenalu.com (falls back to the old Supabase redirect); blocked-alerts help dialog live. security-keys: no critical/high. Waiting on Josh phone test (Safari + Home Screen app); then Josh removes the supabase.co entry and submits Google brand verification.
