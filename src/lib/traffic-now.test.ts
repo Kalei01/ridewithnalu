@@ -99,3 +99,19 @@ describe("landmark", () => {
     expect(landmark("H1E PALI OFF")).toBeUndefined();
   });
 });
+
+describe("landmark notes", () => {
+  it("drops free text about vehicles, lanes, people and homes", () => {
+    for (const note of [
+      "LEFT LANE BLOCKED",
+      "VEH INTO POLE",
+      "SEE CAD",
+      "CONTACT MR LEE",
+      "BLUE TOYOTA TACOMA",
+      "SMITH RESIDENCE",
+      "MAYOR WRIGHT HOUSING",
+      "WAENA APARTMENTS",
+    ])
+      expect(landmark(note), note).toBeUndefined();
+  });
+});

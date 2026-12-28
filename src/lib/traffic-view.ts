@@ -18,6 +18,8 @@ export type TrafficReport = {
   atMs: number;
   /** Where to draw it. Only when we could place the report itself; `exact` false means nearby. */
   spot?: { lat: number; lon: number; radiusM: number; exact: boolean };
+  /** Middle of the police district. For ordering by nearness only: never drawn or measured aloud. */
+  zone?: { lat: number; lon: number };
 };
 
 export type TrafficNow = {
@@ -102,3 +104,14 @@ export const localSpelling = (value: string) =>
     (out, [plain, local]) => out.replace(new RegExp(`\\b${plain}\\b`, "g"), local),
     value,
   );
+
+type Point = { lat: number; lon: number };
+
+/** Nearest first (by the report's spot, else its police district); unplaceable ones last. */
+export function byNearest(reports: TrafficReport[], me: Point): TrafficReport[] {
+  const miles = (r: TrafficReport) => {
+    const at = r.spot ?? r.zone;
+    return at ? milesBetween(me, at) : Number.POSITIVE_INFINITY;
+  };
+  return [...reports].sort((a, b) => miles(a) - miles(b) || b.atMs - a.atMs);
+}

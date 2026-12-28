@@ -24,7 +24,7 @@ export const getTrafficNow = createServerFn({ method: "GET" })
   .middleware([limit])
   .handler(async (): Promise<TrafficNow> => {
     const { fetchHpdRows, newestHpdRow } = await import("./drive/hpd-incidents");
-    const { defaultGeoDeps } = await import("./drive/hpd-geolocate");
+    const { areaCentroid, defaultGeoDeps } = await import("./drive/hpd-geolocate");
     const { sharedIncidents } = await import("./drive/tomtom-guard");
     const { trafficReports } = await import("./traffic-now");
     const { trafficSpot } = await import("./traffic-spots");
@@ -64,7 +64,8 @@ export const getTrafficNow = createServerFn({ method: "GET" })
           place: localSpelling(rest.place),
           area: rest.area ? localSpelling(rest.area) : null,
         };
-        return spot ? { ...report, spot } : report;
+        const zone = areaCentroid(input.area);
+        return { ...report, ...(spot ? { spot } : {}), ...(zone ? { zone } : {}) };
       }),
     );
     return { ...base, checked: true, checkedAtMs: feed.atMs, stale: !fresh, reports };

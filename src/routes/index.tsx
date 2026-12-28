@@ -412,7 +412,6 @@ function Index() {
     forcedTrafficRefresh.current = true;
     await Promise.allSettled([
       queryClient.invalidateQueries({ queryKey: ["drive"] }),
-      queryClient.invalidateQueries({ queryKey: ["browse-h1"] }),
     ]);
     forcedTrafficRefresh.current = false;
   }
@@ -2746,77 +2745,6 @@ function Index() {
     chooseArriveBy(clockInputValue(typicalArrival));
   }, [hydrated, arriveByInput, typicalArrival]);
 
-  // The Browse traffic card follows the rider's own route (both ways) once a
-  // trip is set; the Kapolei <-> downtown corridor is only the starting default.
-  const riderRoute =
-    configured &&
-    setup.homeLat !== null &&
-    setup.homeLon !== null &&
-    setup.destLat !== null &&
-    setup.destLon !== null
-      ? {
-          a: { lat: setup.homeLat, lon: setup.homeLon },
-          b: { lat: setup.destLat, lon: setup.destLon },
-        }
-      : null;
-  const sameAsDriveRow =
-    riderRoute !== null &&
-    riderRoute.a.lat === driveFrom.lat &&
-    riderRoute.a.lon === driveFrom.lon &&
-    riderRoute.b.lat === driveTo.lat &&
-    riderRoute.b.lon === driveTo.lon;
-  const forwardTrip = riderRoute ?? { a: KAPOLEI_POINT, b: DOWNTOWN_POINT };
-  const returnTrip = riderRoute ? { a: riderRoute.b, b: riderRoute.a } : { a: DOWNTOWN_POINT, b: KAPOLEI_POINT };
-  const {
-    data: eastboundTraffic,
-    isLoading: eastboundTrafficLoading,
-    isError: eastboundTrafficFailed,
-    refetch: refetchEastboundTraffic,
-  } = useQuery({
-    // The rider's own way there shares the Drive row's query (same key, same
-    // data) whenever it is the same drive; otherwise it is a Browse-only check.
-    queryKey: riderRoute
-      ? ["drive", forwardTrip.a.lat, forwardTrip.a.lon, forwardTrip.b.lat, forwardTrip.b.lon]
-      : ["browse-h1", "eastbound"],
-    enabled: hydrated && (browseActive || sameAsDriveRow),
-    staleTime: 5 * 60_000,
-    refetchInterval: riderRoute ? (browseActive ? 5 * 60_000 : false) : 5 * 60_000,
-    retry: 1,
-    queryFn: () =>
-      fetchDriveTime({
-        data: {
-          fromLat: forwardTrip.a.lat,
-          fromLon: forwardTrip.a.lon,
-          toLat: forwardTrip.b.lat,
-          toLon: forwardTrip.b.lon,
-          forceRefresh: takeForcedTrafficRefresh(),
-        },
-      }),
-  });
-
-  const {
-    data: westboundTraffic,
-    isLoading: westboundTrafficLoading,
-    isError: westboundTrafficFailed,
-    refetch: refetchWestboundTraffic,
-  } = useQuery({
-    queryKey: ["browse-h1", "westbound", returnTrip.a.lat, returnTrip.a.lon, returnTrip.b.lat, returnTrip.b.lon],
-    // Only while Browse is open, and no polling: the other way is context.
-    enabled: hydrated && browseActive,
-    staleTime: 15 * 60_000,
-    retry: 1,
-    queryFn: () =>
-      fetchDriveTime({
-        data: {
-          fromLat: returnTrip.a.lat,
-          fromLon: returnTrip.a.lon,
-          toLat: returnTrip.b.lat,
-          toLon: returnTrip.b.lon,
-          forceRefresh: takeForcedTrafficRefresh(),
-        },
-      }),
-  });
-
   // Real service hours for the rail station, used when nothing is reachable.
   // Hours at the station the rider boards, whichever way the trip goes.
   const railHoursStopId = reverseTrip
@@ -4174,10 +4102,9 @@ function Index() {
     forcedTrafficRefresh.current = true;
     const tasks: Array<Promise<unknown>> = [
       queryClient.invalidateQueries({ queryKey: ["drive"] }),
-      queryClient.invalidateQueries({ queryKey: ["browse-h1"] }),
     ];
     if (browseActive) {
-      tasks.push(refetchBrowseDepartures(), refetchEastboundTraffic(), refetchWestboundTraffic());
+      tasks.push(refetchBrowseDepartures());
     }
     await Promise.allSettled(tasks);
     forcedTrafficRefresh.current = false;
@@ -4748,9 +4675,6 @@ function Index() {
         browseWeatherLine={browseWeatherLine}
         browseWeatherSummary={browseWeatherSummary}
         browseWork={browseWork}
-        eastboundTraffic={eastboundTraffic}
-        eastboundTrafficFailed={eastboundTrafficFailed}
-        eastboundTrafficLoading={eastboundTrafficLoading}
         feederBuses={feederBuses}
         gate={gate}
         locationDenied={locationDenied}
@@ -4782,18 +4706,6 @@ function Index() {
         timeText={timeText}
         trainsEveryMinutes={trainsEveryMinutes}
         user={user}
-        westboundTraffic={westboundTraffic}
-        trafficLabels={
-          riderRoute
-            ? {
-                title: "Your drive",
-                first: `To ${setup.destinationName || "destination"}`,
-                second: "Return trip",
-              }
-            : undefined
-        }
-        westboundTrafficFailed={westboundTrafficFailed}
-        westboundTrafficLoading={westboundTrafficLoading}
       />
       )}
       </>

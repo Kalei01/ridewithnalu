@@ -14,7 +14,20 @@ export type NearbyMapStop = {
   arrivals: Array<{ label: string; time: string; minutesAway: number }>;
 };
 
+export type MapIncident = {
+  id: string;
+  lat: number;
+  lon: number;
+  radiusM: number;
+  exact: boolean;
+  /** Red for accidents and closures, yellow for the rest. */
+  serious: boolean;
+  label: string;
+};
+
 type NearbyTransitMapProps = {
+  /** Traffic reports, nearest first. While there are any, the map opens wide enough to show them. */
+  incidents?: MapIncident[];
   userPoint: { lat: number; lon: number };
   stops: NearbyMapStop[];
   selectedStopId: string | null;
@@ -61,6 +74,7 @@ function markerIcon(kind: "rail" | "bus", selected: boolean) {
 }
 
 export default function NearbyTransitMap({
+  incidents = [],
   userPoint,
   stops,
   selectedStopId,
@@ -208,24 +222,97 @@ export default function NearbyTransitMap({
     map.panBy([0, delta / 2], { animate: !prefersReducedMotion(), duration: 0.28 });
   }, [coverBottom]);
 
-  // Fit the viewport once per set of stops, never on each GPS tick.
+  const incidentSignature = incidents
+    .map((i) => i.id)
+    .sort()
+    .join("|");
+  const fitSignature = incidents
+    .slice(0, 3)
+    .map((i) => i.id)
+    .sort()
+    .join("|");
+  const incidentsRef = useRef(incidents);
+  incidentsRef.current = incidents;
+  const incidentLayerRef = useRef<L.LayerGroup | null>(null);
+
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || fittedStopsRef.current === stopsSignature) return;
-    fittedStopsRef.current = stopsSignature;
-    const points: L.LatLngExpression[] = [
-      [userRef.current.lat, userRef.current.lon],
-      ...stops.map((stop) => [stop.lat, stop.lon] as L.LatLngTuple),
-    ];
+    if (!map) return;
+    incidentLayerRef.current?.remove();
+    const layer = L.layerGroup().addTo(map);
+    incidentLayerRef.current = layer;
+    for (const item of incidentsRef.current) {
+      const color = item.serious ? "#ef4444" : "#facc15";
+      const at: L.LatLngTuple = [item.lat, item.lon];
+      const mark = item.exact
+        ? L.circleMarker(at, {
+            radius: 9,
+            color: "#fff",
+            weight: 2,
+            fillColor: color,
+            fillOpacity: 1,
+          })
+        : L.circle(at, {
+            radius: item.radiusM,
+            color,
+            weight: 3,
+            fillColor: color,
+            fillOpacity: 0.3,
+          });
+      const tooltip = document.createElement("span");
+      tooltip.textContent = item.label;
+      mark.bindTooltip(tooltip, { direction: "top" }).addTo(layer);
+      // A dot in the middle keeps a small circle visible when the map is zoomed out.
+      if (!item.exact)
+        L.circleMarker(at, {
+          radius: 6,
+          color: "#fff",
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 1,
+        })
+          .bindTooltip(tooltip.cloneNode(true) as HTMLElement, { direction: "top" })
+          .addTo(layer);
+    }
+    return () => {
+      layer.remove();
+    };
+  }, [incidentSignature]);
+
+  /** The rider plus the three nearest reports; with no reports, the rider and nearby stops. */
+  const viewPoints = (): L.LatLngExpression[] => [
+    [userRef.current.lat, userRef.current.lon],
+    ...(incidentsRef.current.length
+      ? incidentsRef.current.slice(0, 3).map((i) => [i.lat, i.lon] as L.LatLngTuple)
+      : stops.map((stop) => [stop.lat, stop.lon] as L.LatLngTuple)),
+  ];
+
+  const touchedRef = useRef(false);
+  useEffect(() => {
+    const node = nodeRef.current;
+    const touched = () => (touchedRef.current = true);
+    node?.addEventListener("pointerdown", touched);
+    return () => node?.removeEventListener("pointerdown", touched);
+  }, []);
+
+  // Fit the viewport once per set of stops and reports, never on each GPS tick.
+  useEffect(() => {
+    const map = mapRef.current;
+    const signature = `${stopsSignature}#${fitSignature}`;
+    if (!map || fittedStopsRef.current === signature) return;
+    // Once the rider has moved the map themselves, a new report doesn't yank it back.
+    if (fittedStopsRef.current !== null && touchedRef.current) return;
+    fittedStopsRef.current = signature;
+    const points = viewPoints();
     map.invalidateSize({ animate: false });
     if (points.length > 1)
       map.fitBounds(L.latLngBounds(points), {
-        paddingTopLeft: [56, 56],
+        paddingTopLeft: [56, 130],
         paddingBottomRight: [56, 56 + coverRef.current],
         maxZoom: 13,
       });
     else map.setView([userRef.current.lat, userRef.current.lon], 14);
-  }, [stopsSignature]);
+  }, [stopsSignature, fitSignature]);
 
   // The live dot slides to the new position without moving the viewport.
   useEffect(() => {
@@ -238,13 +325,10 @@ export default function NearbyTransitMap({
   const fitNearby = () => {
     const map = mapRef.current;
     if (!map) return;
-    const points: L.LatLngExpression[] = [
-      [userPoint.lat, userPoint.lon],
-      ...stops.map((stop) => [stop.lat, stop.lon] as L.LatLngTuple),
-    ];
+    const points = viewPoints();
     if (points.length > 1)
       map.flyToBounds(L.latLngBounds(points), {
-        paddingTopLeft: [56, 56],
+        paddingTopLeft: [56, 130],
         paddingBottomRight: [56, 56 + coverRef.current],
         maxZoom: 13,
         ...flyMotion(0.4),
@@ -265,6 +349,32 @@ export default function NearbyTransitMap({
         className="absolute right-3 top-16 z-[500] flex flex-col items-end gap-2"
         aria-label="Map controls"
       >
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon"
+            onClick={fitNearby}
+            aria-label="Fit nearby stops"
+            title="Fit nearby stops"
+            className="size-11 border border-border bg-background/95 shadow-lg backdrop-blur-md"
+          >
+            <Maximize className="size-5" />
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon"
+            onClick={recenter}
+            aria-label="Recenter on my location"
+            title="Recenter on my location"
+            className="size-11 border border-border bg-background/95 shadow-lg backdrop-blur-md"
+          >
+            <LocateFixed className="size-5" />
+          </Button>
+        </div>
+      </div>
+      <div className="absolute bottom-6 left-3 z-[500]">
         <div className="flex overflow-hidden rounded-md border border-border bg-background/95 shadow-lg backdrop-blur-md">
           <Button
             type="button"
@@ -291,30 +401,6 @@ export default function NearbyTransitMap({
             <Satellite /> Satellite
           </Button>
         </div>
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            size="icon"
-            onClick={fitNearby}
-            aria-label="Fit nearby stops"
-            title="Fit nearby stops"
-            className="size-11 border border-border bg-background/95 shadow-lg backdrop-blur-md"
-          >
-            <Maximize className="size-5" />
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="icon"
-            onClick={recenter}
-            aria-label="Recenter on my location"
-            title="Recenter on my location"
-            className="size-11 border border-border bg-background/95 shadow-lg backdrop-blur-md"
-          >
-            <LocateFixed className="size-5" />
-          </Button>
-        </div>
       </div>
       {previewStop && (
         <div
@@ -328,27 +414,45 @@ export default function NearbyTransitMap({
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-foreground">{previewStop.stopName}</p>
               <p className="text-xs text-muted-foreground">
-                {previewStop.kind === "rail" ? "Skyline station" : "TheBus stop"} · scheduled departures
+                {previewStop.kind === "rail" ? "Skyline station" : "TheBus stop"} · scheduled
+                departures
               </p>
             </div>
-            <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label="Close stop preview"
-              onClick={() => setPreviewStopId(null)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 shrink-0"
+              aria-label="Close stop preview"
+              onClick={() => setPreviewStopId(null)}
+            >
               <X className="size-4" />
             </Button>
           </div>
           <div className="mt-2 flex gap-2 overflow-x-auto" aria-live="polite">
-            {previewStop.arrivals.length ? previewStop.arrivals.slice(0, 3).map((arrival, index) => (
-              <div key={`${arrival.time}-${index}`} className="min-w-20 rounded-lg bg-surface-raised px-2 py-1.5">
-                <p className="truncate text-xs font-semibold text-foreground">{arrival.label}</p>
-                <p className="text-sm font-bold tabular-nums text-primary">{arrival.minutesAway} min</p>
-                <p className="text-xs tabular-nums text-muted-foreground">{arrival.time}</p>
-              </div>
-            )) : (
+            {previewStop.arrivals.length ? (
+              previewStop.arrivals.slice(0, 3).map((arrival, index) => (
+                <div
+                  key={`${arrival.time}-${index}`}
+                  className="min-w-20 rounded-lg bg-surface-raised px-2 py-1.5"
+                >
+                  <p className="truncate text-xs font-semibold text-foreground">{arrival.label}</p>
+                  <p className="text-sm font-bold tabular-nums text-primary">
+                    {arrival.minutesAway} min
+                  </p>
+                  <p className="text-xs tabular-nums text-muted-foreground">{arrival.time}</p>
+                </div>
+              ))
+            ) : (
               <p className="text-xs text-muted-foreground">No upcoming scheduled departures.</p>
             )}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button size="sm" variant="outline" disabled={actionBusy} onClick={() => onSetStart(previewStop)}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={actionBusy}
+              onClick={() => onSetStart(previewStop)}
+            >
               Set as Start
             </Button>
             <Button size="sm" disabled={actionBusy} onClick={() => onSetDestination(previewStop)}>

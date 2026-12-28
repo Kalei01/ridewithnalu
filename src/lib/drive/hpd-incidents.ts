@@ -62,6 +62,7 @@ export const HPD_ATTRIBUTION = "Honolulu Police Department via Honolulu Open Dat
 export const HPD_MAX_AGE_MS = 90 * 60_000;
 const HPD_CACHE_MS = 5 * 60_000;
 const HPD_FAILURE_BACKOFF_MS = 2 * 60_000;
+const PLACE_DEADLINE_MS = 2_500;
 const HST_OFFSET_MS = -10 * 3600_000;
 /** A placed report is listed with a route within this distance. */
 const ON_ROUTE_M = 300;
@@ -393,7 +394,15 @@ export function hpdIncidentsForRoute(
         confidence = geo.confidence;
         radiusM = geo.radiusM;
         direction = geo.direction;
+        // A street under or beside the road the rider is on must not be announced: the route
+        // has to drive one of the report's own streets.
+        const drivesIt =
+          route.roads.length === 0 ||
+          addressParts(report.address)
+            .map(normalize)
+            .some((part) => needles.some(({ needle }) => needle.test(part)));
         onRoute =
+          drivesIt &&
           geo.confidence === "exact" &&
           match.distanceM <= IN_WAY_M &&
           (geo.direction === null || heading === true);
@@ -645,7 +654,17 @@ export async function loadHpdReports(
         }
         const parsed = parseHpdRows(result.rows);
         const recent = parsed.filter((r) => now - r.atMs <= HPD_ISLAND_MAX_AGE_MS);
-        const { placed, stats } = await placeHpdBatch(recent, defaultGeoDeps(now));
+        // A cold address lookup must not hold up a drive answer: past the deadline this read
+        // uses what is already known, and the lookups fill the cache for the next one.
+        const live = placeHpdBatch(recent, defaultGeoDeps(now));
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const deadline = new Promise<null>((done) => {
+          timer = setTimeout(() => done(null), PLACE_DEADLINE_MS);
+        });
+        const first = await Promise.race([live, deadline]);
+        clearTimeout(timer);
+        const { placed, stats } =
+          first ?? (await placeHpdBatch(recent, { ...defaultGeoDeps(now), offline: true }));
         return { reports: placed, newestMs: newestHpdRow(result.rows), placement: stats };
       } catch (error) {
         console.warn("[hpd] incidents feed failed", error instanceof Error ? error.name : "error");

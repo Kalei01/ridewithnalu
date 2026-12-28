@@ -13,6 +13,7 @@ import {
   placeHpdBatch,
   resetHpdGeo,
   type GeoDeps,
+  defaultGeoDeps,
 } from "./hpd-geolocate";
 import { hpdIncidentsForRoute, hpdPins, parseHpdRows, type HpdReport } from "./hpd-incidents";
 import { hpdInYourWay, newIncidentAlertMemory, planIncidentAlerts } from "../incident-alerts";
@@ -28,7 +29,7 @@ const crossStreetBody = {
     {
       type: "Cross Street",
       position: { lat: 21.3189, lon: -157.8782 },
-      address: { streetName: "Kamehameha Highway" },
+      address: { streetName: "Kamehameha Highway & Kaiahua Street" },
     },
   ],
 };
@@ -427,7 +428,7 @@ describe("is a police report in your way", () => {
         {
           type: "Cross Street",
           position: { lat: paiwa.lat, lon: paiwa.lon },
-          address: { streetName: "Kamehameha Highway" },
+          address: { streetName: "Kamehameha Highway & Kaiahua Street" },
         },
       ],
     };
@@ -538,5 +539,63 @@ describe("health detail", () => {
     expect(spy).not.toHaveBeenCalled(); // health never spends geocoding quota
     spy.mockRestore();
     expect(probe.detail).toContain("placed 2 of 3 (exact 1, approximate 1)");
+  });
+});
+
+describe("live lookups on Cloudflare", () => {
+  it("calls fetch without a receiver, which the Workers runtime requires", async () => {
+    const real = globalThis.fetch;
+    let receiver: unknown = "unset";
+    globalThis.fetch = function (this: unknown) {
+      receiver = this;
+      return Promise.resolve(new Response("{}"));
+    } as typeof fetch;
+    try {
+      await defaultGeoDeps().fetcher("https://example.test");
+    } finally {
+      globalThis.fetch = real;
+    }
+    expect(receiver === undefined || receiver === globalThis).toBe(true);
+  });
+  it("restores the hyphen in police block numbers", () => {
+    expect(addressCacheKey("450999 Likelike Hwy")).toBe("45-0999 LIKELIKE HWY");
+  });
+});
+
+describe("a street the route never drives", () => {
+  it("is listed, but never announced", async () => {
+    const at = { lat: 21.3189, lon: -157.8782 };
+    const [placed] = (
+      await placeHpdBatch(
+        parseHpdRows([
+          {
+            date: "2026-10-21T00:00:00.000",
+            time: "13:45",
+            type: "TRAFFIC COLLISION",
+            address: "KAMEHAMEHA HWY / KAIAHUA ST",
+            area: "Central",
+          },
+        ]),
+        deps(
+          vi.fn(async () =>
+            json({
+              results: [
+                {
+                  type: "Cross Street",
+                  position: at,
+                  address: { streetName: "Kamehameha Highway & Kaiahua Street" },
+                },
+              ],
+            }),
+          ),
+        ),
+      )
+    ).placed;
+    const path = [
+      { lat: at.lat, lon: at.lon - 0.01 },
+      { lat: at.lat, lon: at.lon + 0.01 },
+    ];
+    const found = hpdIncidentsForRoute([placed!], { path, roads: ["H-1 East"] }, NOW)[0]!;
+    expect(found.onRoute).toBe(false);
   });
 });

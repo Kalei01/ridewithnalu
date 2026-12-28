@@ -52,9 +52,9 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { HOLO_FARES } from "@/lib/fares";
-import { H1ConditionsCard, TONE_CLASS } from "@/components/commute/H1ConditionsCard";
-import { TrafficTile } from "@/components/commute/TrafficTile";
-import { RoadworkTile } from "@/components/commute/RoadworkTile";
+import { TONE_CLASS } from "@/components/commute/H1ConditionsCard";
+import { TrafficTile, useTrafficNow } from "@/components/commute/TrafficTile";
+import { RECENT_MS, byNearest, clock, isDriverReport, milesBetween } from "@/lib/traffic-view";
 
 const NearbyTransitMap = lazy(() => import("@/components/NearbyTransitMap"));
 
@@ -74,10 +74,6 @@ export type BrowseScreenProps = {
   browseWeatherLine: import("@/components/commute/H1ConditionsCard").WeatherLine | null;
   browseWeatherSummary: string;
   browseWork: { lat: number; lon: number; label: string } | null;
-  trafficLabels?: { title: string; first: string; second: string } | undefined;
-  eastboundTraffic: NoInfer<import("@/lib/drive.functions").DriveTime> | undefined;
-  eastboundTrafficFailed: boolean;
-  eastboundTrafficLoading: boolean;
   feederBuses: NoInfer<
     {
       alight_stop_name: string;
@@ -126,10 +122,9 @@ export type BrowseScreenProps = {
   timeText: string;
   trainsEveryMinutes: number | null;
   user: import("@supabase/supabase-js").User | null;
-  westboundTraffic: NoInfer<import("@/lib/drive.functions").DriveTime> | undefined;
-  westboundTrafficFailed: boolean;
-  westboundTrafficLoading: boolean;
 };
+
+const MAP_MILES = 12;
 
 export function BrowseScreen(props: BrowseScreenProps) {
   const {
@@ -148,10 +143,6 @@ export function BrowseScreen(props: BrowseScreenProps) {
     browseWeatherLine,
     browseWeatherSummary,
     browseWork,
-    eastboundTraffic,
-    trafficLabels,
-    eastboundTrafficFailed,
-    eastboundTrafficLoading,
     feederBuses,
     gate,
     locationDenied,
@@ -183,16 +174,31 @@ export function BrowseScreen(props: BrowseScreenProps) {
     timeText,
     trainsEveryMinutes,
     user,
-    westboundTraffic,
-    westboundTrafficFailed,
-    westboundTrafficLoading,
   } = props;
-  const trafficLoading = eastboundTrafficLoading || westboundTrafficLoading;
-  const trafficUnavailable =
-    eastboundTrafficFailed ||
-    westboundTrafficFailed ||
-    (!trafficLoading && (!eastboundTraffic || !westboundTraffic));
   const profileName = profileFirstName(user);
+  const { data: traffic } = useTrafficNow(Boolean(browseUserPoint));
+  // Road reports with a known spot, from the last 90 minutes, nearest first.
+  const mapIncidents =
+    browseUserPoint && traffic?.checked
+      ? byNearest(
+          traffic.reports.filter(
+            (r) => r.spot && !isDriverReport(r) && traffic.nowMs - r.atMs <= RECENT_MS,
+          ),
+          browseUserPoint,
+        )
+          // Farther than this would zoom the map out to half the island.
+          .filter((r) => milesBetween(browseUserPoint, r.spot!) <= MAP_MILES)
+          .map((r) => ({
+            id: r.id,
+            ...r.spot!,
+            serious: r.kind === "collision" || r.kind === "closure",
+            label: `${r.label}, ${r.place}, ${clock(r.atMs)}`,
+          }))
+      : [];
+  // Skyline has its own half of the card, so this list is buses only.
+  const busStops = nearbyStops.filter((stop) => stop.routeType !== 1);
+  const selectedBusStop =
+    busStops.find((stop) => stop.stopId === selectedNearbyStop?.stopId) ?? busStops[0] ?? null;
   // "Nearest" only when it is: a rider can pick another station, and without location we don't know.
   const skylineTitle =
     browseUserPoint &&
@@ -249,7 +255,14 @@ export function BrowseScreen(props: BrowseScreenProps) {
               </Button>
             </div>
           </header>
-          <Tagline className="mt-2" />
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <Tagline />
+            {browseWeather && (
+              <p className="min-w-0 text-right text-xs leading-4 text-muted-foreground">
+                {browseWeatherSummary}
+              </p>
+            )}
+          </div>
           {!activeRegion().hasTransit && (
             <p className="mt-2 w-fit rounded-full border border-warning/40 bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
               Test: {activeRegion().name} · driving and rides only
@@ -261,7 +274,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
           {/* The Home/Work shortcut cards below already start these trips in one tap. */}
 
           <DataExpiryNotice />
-          <TrafficTile className="mt-4" />
+          <TrafficTile className="mt-4" near={browseUserPoint} />
           {!online && (
             <p
               role="status"
@@ -360,6 +373,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
               >
                 <NearbyTransitMap
                   userPoint={browseUserPoint}
+                  incidents={mapIncidents}
                   stops={nearbyStops.map((stop) => ({
                     stopId: stop.stopId,
                     stopName: stop.stopName,
@@ -395,421 +409,416 @@ export function BrowseScreen(props: BrowseScreenProps) {
           </section>
         )}
 
-        {browseUserPoint && (
-          <details open className="nh-card nh-details mt-4">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-              <Bus aria-hidden="true" className="size-5 text-muted-foreground" />
-              <span className="text-base font-bold text-foreground">
-                {nearbyStops.some((s) => s.routeType === 1)
-                  ? "Nearby bus and Skyline stops"
-                  : "Nearby bus stops"}
-              </span>
-              <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">
-                {nearbyStopsLoading && !nearbyStops.length
-                  ? "Looking…"
-                  : `${nearbyStops.length} ${nearbyStops.length === 1 ? "stop" : "stops"}`}
-              </span>
-              <ChevronDown aria-hidden="true" className="nh-chevron size-4 text-muted-foreground" />
-            </summary>
-            <div className="border-t border-white/10 p-4">
-              <div className="nh-rail-scroll pb-3" role="group" aria-label="Choose a nearby stop">
-                {nearbyStops.map((stop) => {
-                  const Icon = stop.routeType === 1 ? TrainFront : Bus;
-                  return (
-                    <button
-                      key={stop.stopId}
-                      type="button"
-                      aria-pressed={selectedNearbyStop?.stopId === stop.stopId}
-                      onClick={() => setSelectedNearbyStopId(stop.stopId)}
-                      className="nh-stop max-w-56"
-                      aria-label={`Show ${nearbyServiceLabel(stop)} at ${titleCase(stop.stopName)}`}
-                    >
-                      <Icon aria-hidden="true" className="size-4 shrink-0" />
-                      <span className="min-w-0">
-                        <span className="block truncate font-semibold">
-                          {nearbyChipTitle(stop)}
-                        </span>
-                        <span className="block text-xs font-medium opacity-80">
-                          {formatDistance(stop.distanceM)}
-                        </span>
+        {/* Skyline, H-1 and Oʻahu weather: off in the SF test. */}
+        {/* Skyline on top, nearby bus stops below: one card for getting on transit. */}
+        {(activeRegion().hasTransit || browseUserPoint) && (
+          <div className="nh-card mt-4 overflow-hidden">
+            {activeRegion().hasTransit && (
+              <>
+                {browseStation && browseFar && !stationExpanded ? (
+                  <button
+                    type="button"
+                    onClick={() => setStationExpanded(true)}
+                    className="flex w-full min-w-0 items-center gap-2 px-4 py-3 text-left text-sm"
+                    aria-label="Show Skyline station details"
+                  >
+                    <TrainFront className="size-5 shrink-0 text-primary" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-bold text-foreground">
+                        {skylineTitle}
                       </span>
-                    </button>
-                  );
-                })}
-              </div>
-              {nearbyStopsLoading && (
-                <p className="text-sm text-muted-foreground">Finding nearby transit…</p>
-              )}
-              {selectedNearbyStop && (
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="font-semibold text-foreground">
-                        {selectedNearbyStop.routeType === 1 ? (
-                          <StationName
-                            name={selectedNearbyStop.stopName}
-                            hawaiianClassName="text-xs font-normal"
-                          />
-                        ) : (
-                          titleCase(selectedNearbyStop.stopName)
+                      <span className="block font-semibold text-foreground">
+                        <StationName name={browseStation.stopName} />
+                      </span>
+                      <span className="block text-muted-foreground">
+                        {browseUserPoint
+                          ? `${formatDistance(distanceM(browseUserPoint, browseStation))} away`
+                          : ""}
+                        {browseUserPoint && trainsEveryMinutes ? " · " : ""}
+                        {trainsEveryMinutes ? `Trains every ${trainsEveryMinutes} min` : ""}
+                      </span>
+                    </span>
+                    <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground" />
+                  </button>
+                ) : (
+                  <section className="p-4" aria-labelledby="browse-station-title">
+                    <div className="-mx-4 -mt-4 mb-3 flex min-h-14 items-center gap-3 border-b border-white/10 px-4 py-3">
+                      <TrainFront aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                      <span className="text-base font-bold text-foreground">{skylineTitle}</span>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h2
+                          id="browse-station-title"
+                          className="text-xl font-semibold text-foreground"
+                        >
+                          <Select
+                            value={browseStation?.stopId ?? ""}
+                            onValueChange={(stopId) => {
+                              const station = browseStations.find(
+                                (item) => item.stop_id === stopId,
+                              );
+                              if (!station) return;
+                              rememberBrowseStation({
+                                stopId: station.stop_id,
+                                stopName: station.stop_name ?? "",
+                                lat: Number(station.stop_lat),
+                                lon: Number(station.stop_lon),
+                                ...(browseStation?.userLat !== undefined
+                                  ? { userLat: browseStation.userLat }
+                                  : {}),
+                                ...(browseStation?.userLon !== undefined
+                                  ? { userLon: browseStation.userLon }
+                                  : {}),
+                              });
+                            }}
+                          >
+                            <SelectTrigger
+                              className="h-auto min-h-11 w-full justify-start gap-2 border-0 bg-transparent px-0 py-1 text-left text-xl font-semibold whitespace-normal shadow-none focus:ring-0 focus-visible:ring-2 [&>span]:line-clamp-none [&>span]:whitespace-normal"
+                              aria-label="Choose Skyline station"
+                            >
+                              <SelectValue
+                                placeholder={
+                                  browseStations.length
+                                    ? "Choose a station"
+                                    : "Finding your station…"
+                                }
+                              />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {browseStations.map((station) => (
+                                <SelectItem key={station.stop_id} value={station.stop_id}>
+                                  <StationName name={station.stop_name} />
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </h2>
+                        {browseStation && <LandmarkHint name={browseStation.stopName} />}
+                      </div>
+                      {browseFar && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Collapse station card"
+                          onClick={() => setStationExpanded(false)}
+                        >
+                          <ChevronDown className="size-4 rotate-180" />
+                        </Button>
+                      )}
+                    </div>
+                    {browseStation && (
+                      <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
+                        {browseUserPoint && (
+                          <span className="rounded-full border border-border px-2 py-0.5 text-foreground">
+                            {formatDistance(distanceM(browseUserPoint, browseStation))} away
+                          </span>
+                        )}
+                        {trainsEveryMinutes && (
+                          <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">
+                            Trains every {trainsEveryMinutes} min
+                          </span>
+                        )}
+                        {stationParking && (
+                          <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-primary">
+                            {stationParking.status === "limited"
+                              ? "Limited parking"
+                              : "Park & Ride available"}
+                            {stationParking.note ? ` · ${stationParking.note}` : ""}
+                          </span>
                         )}
                       </div>
-                      <LandmarkHint name={selectedNearbyStop.stopName} />
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {formatDistance(selectedNearbyStop.distanceM)} away
-                      </p>
-                    </div>
-                    {selectedNearbyStop.arrivals[0] && (
-                      <p className="shrink-0 whitespace-nowrap text-lg font-bold tabular-nums text-primary">
-                        {Math.max(
-                          0,
-                          Math.ceil(
-                            (selectedNearbyStop.arrivals[0].departure_seconds - nowSeconds) / 60,
-                          ),
-                        )}{" "}
-                        min
-                      </p>
                     )}
-                  </div>
-                  <div className="mt-3 divide-y divide-white/10">
-                    {selectedNearbyStop.arrivals.length ? (
-                      selectedNearbyStop.arrivals.slice(0, 3).map((arrival, index) => (
-                        <div
-                          key={`${arrival.departure_seconds}-${index}`}
-                          className="flex items-center gap-2 py-2 text-sm text-foreground"
-                        >
-                          <span className="shrink-0 rounded-md bg-primary/15 px-2 py-1 font-bold text-primary">
-                            {selectedNearbyStop.routeType === 1
-                              ? "Skyline"
-                              : arrival.route_short_name || arrival.route_long_name || "Bus"}
-                          </span>
-                          <span className="min-w-0 flex-1 line-clamp-2 font-medium">
-                            {arrival.headsign
-                              ? selectedNearbyStop.routeType === 1
-                                ? stationLabel(arrival.headsign)
-                                : titleCase(arrival.headsign)
-                              : "Destination unavailable"}
-                          </span>
-                          <span className="shrink-0 font-bold tabular-nums">
-                            {clockFromSeconds(arrival.departure_seconds)}
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        No upcoming scheduled arrivals right now.
-                      </p>
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Scheduled times · TheBus / DTS
-                  </p>
-                  <details className="walking-map-details mt-3 border-t border-white/10 pt-3">
-                    <summary>Show walk to this stop</summary>
-                    <div className="nh-island-card mt-2 rounded-2xl">
-                      <ClientOnly
-                        fallback={
-                          <div
-                            className="h-40 animate-pulse bg-muted"
-                            aria-label="Loading walking map"
-                          />
-                        }
-                      >
-                        <Suspense
-                          fallback={
-                            <div
-                              className="h-40 animate-pulse bg-muted"
-                              aria-label="Loading walking map"
-                            />
-                          }
-                        >
-                          <WalkingMicroMap
-                            from={{ ...browseUserPoint, label: "Your location" }}
-                            to={{
-                              lat: selectedNearbyStop.lat,
-                              lon: selectedNearbyStop.lon,
-                              label: titleCase(selectedNearbyStop.stopName),
-                            }}
-                          />
-                        </Suspense>
-                      </ClientOnly>
-                    </div>
-                  </details>
-                </div>
-              )}
-            </div>
-          </details>
-        )}
-
-        {/* Skyline, H-1 and Oʻahu weather: off in the SF test. */}
-        {activeRegion().hasTransit && (
-          <>
-            {browseStation && browseFar && !stationExpanded ? (
-              <button
-                type="button"
-                onClick={() => setStationExpanded(true)}
-                className="nh-card mt-4 flex w-full min-w-0 items-center gap-2 px-4 py-3 text-left text-sm"
-                aria-label="Show Skyline station details"
-              >
-                <TrainFront className="size-5 shrink-0 text-primary" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-bold text-foreground">{skylineTitle}</span>
-                  <span className="block font-semibold text-foreground">
-                    <StationName name={browseStation.stopName} />
-                  </span>
-                  <span className="block text-muted-foreground">
-                    {browseUserPoint
-                      ? `${formatDistance(distanceM(browseUserPoint, browseStation))} away`
-                      : ""}
-                    {browseUserPoint && trainsEveryMinutes ? " · " : ""}
-                    {trainsEveryMinutes ? `Trains every ${trainsEveryMinutes} min` : ""}
-                  </span>
-                </span>
-                <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground" />
-              </button>
-            ) : (
-              <section className="nh-card mt-4 p-4" aria-labelledby="browse-station-title">
-                <div className="-mx-4 -mt-4 mb-3 flex min-h-14 items-center gap-3 border-b border-white/10 px-4 py-3">
-                  <TrainFront aria-hidden="true" className="size-5 shrink-0 text-primary" />
-                  <span className="text-base font-bold text-foreground">{skylineTitle}</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="min-w-0 flex-1">
-                    <h2 id="browse-station-title" className="text-xl font-semibold text-foreground">
-                      <Select
-                        value={browseStation?.stopId ?? ""}
-                        onValueChange={(stopId) => {
-                          const station = browseStations.find((item) => item.stop_id === stopId);
-                          if (!station) return;
-                          rememberBrowseStation({
-                            stopId: station.stop_id,
-                            stopName: station.stop_name ?? "",
-                            lat: Number(station.stop_lat),
-                            lon: Number(station.stop_lon),
-                            ...(browseStation?.userLat !== undefined
-                              ? { userLat: browseStation.userLat }
-                              : {}),
-                            ...(browseStation?.userLon !== undefined
-                              ? { userLon: browseStation.userLon }
-                              : {}),
-                          });
-                        }}
-                      >
-                        <SelectTrigger
-                          className="h-auto min-h-11 w-full justify-start gap-2 border-0 bg-transparent px-0 py-1 text-left text-xl font-semibold whitespace-normal shadow-none focus:ring-0 focus-visible:ring-2 [&>span]:line-clamp-none [&>span]:whitespace-normal"
-                          aria-label="Choose Skyline station"
-                        >
-                          <SelectValue
-                            placeholder={
-                              browseStations.length ? "Choose a station" : "Finding your station…"
-                            }
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {browseStations.map((station) => (
-                            <SelectItem key={station.stop_id} value={station.stop_id}>
-                              <StationName name={station.stop_name} />
-                            </SelectItem>
+                    {browseStation &&
+                      browseUserPoint &&
+                      browseWalkMinutes !== null &&
+                      browseWalkMinutes > 18 &&
+                      feederBuses.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold text-foreground">
+                          {feederBuses.slice(0, 2).map((bus) => (
+                            <span
+                              key={bus.route_short_name}
+                              className="rounded-full border border-border px-2 py-0.5"
+                            >
+                              <Bus className="mr-1 inline size-3" />
+                              TheBus {bus.route_short_name} · {bus.ride_minutes} min ride · leaves{" "}
+                              {clockFromSeconds(bus.depart_seconds)}
+                            </span>
                           ))}
-                        </SelectContent>
-                      </Select>
-                    </h2>
-                    {browseStation && <LandmarkHint name={browseStation.stopName} />}
-                  </div>
-                  {browseFar && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label="Collapse station card"
-                      onClick={() => setStationExpanded(false)}
-                    >
-                      <ChevronDown className="size-4 rotate-180" />
-                    </Button>
-                  )}
-                </div>
-                {browseStation && (
-                  <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
-                    {browseUserPoint && (
-                      <span className="rounded-full border border-border px-2 py-0.5 text-foreground">
-                        {formatDistance(distanceM(browseUserPoint, browseStation))} away
-                      </span>
-                    )}
-                    {trainsEveryMinutes && (
-                      <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">
-                        Trains every {trainsEveryMinutes} min
-                      </span>
-                    )}
-                    {stationParking && (
-                      <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-primary">
-                        {stationParking.status === "limited"
-                          ? "Limited parking"
-                          : "Park & Ride available"}
-                        {stationParking.note ? ` · ${stationParking.note}` : ""}
-                      </span>
-                    )}
-                  </div>
-                )}
-                {browseStation &&
-                  browseUserPoint &&
-                  browseWalkMinutes !== null &&
-                  browseWalkMinutes > 18 &&
-                  feederBuses.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold text-foreground">
-                      {feederBuses.slice(0, 2).map((bus) => (
-                        <span
-                          key={bus.route_short_name}
-                          className="rounded-full border border-border px-2 py-0.5"
-                        >
-                          <Bus className="mr-1 inline size-3" />
-                          TheBus {bus.route_short_name} · {bus.ride_minutes} min ride · leaves{" "}
-                          {clockFromSeconds(bus.depart_seconds)}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                {browseLocationDenied && browseStation && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Location unavailable · showing a data-derived West Oahu station
-                  </p>
-                )}
-                {browseLocationDenied && locationDenied && (
-                  <Button
-                    variant="link"
-                    onClick={() => openSettingsList()}
-                    className="mt-1 h-auto px-0 text-xs text-muted-foreground"
-                  >
-                    Location blocked · see how to allow it
-                  </Button>
-                )}
-
-                {browseStation && (
-                  <div
-                    className={`mt-4 grid grid-cols-2 gap-3 ${refreshing ? "animate-in fade-in duration-300" : ""}`}
-                    aria-label={`Departures from ${stationLabel(browseStation.stopName)}`}
-                  >
-                    {browseDeparturesLoading && (
-                      <p className="text-sm text-muted-foreground">Loading departures…</p>
-                    )}
-                    {browseDeparturesFailed && (
-                      <p className="col-span-2 text-sm text-warning">
-                        Rail departure times are not available right now.
+                        </div>
+                      )}
+                    {browseLocationDenied && browseStation && (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Location off. Showing a West Oʻahu station; tap the name to change it.
                       </p>
                     )}
-                    {!browseDeparturesLoading &&
-                      !browseDeparturesFailed &&
-                      browseDirections.length === 0 && (
-                        <p className="col-span-2 text-sm text-muted-foreground">
-                          No rail departures are scheduled from this station right now.
-                        </p>
-                      )}
-                    {browseDirections.map((direction) => {
-                      const first = direction[0];
-                      const second = direction[1];
-                      const towardDowntown =
-                        first?.terminus_lon !== null &&
-                        first?.terminus_lon !== undefined &&
-                        first.terminus_lon > browseStation.lon;
-                      const endpoint =
-                        terminusLabel(first?.direction_terminus) ||
-                        stationLabel(first?.trip_headsign) ||
-                        "the end of the line";
-                      const secondsAway = (first?.departure_seconds ?? 0) - nowSeconds;
-                      const minutesAway = Math.max(1, Math.ceil(secondsAway / 60));
-                      const nowDeparture = secondsAway >= -30 && secondsAway < 60;
-                      const soon = secondsAway >= 60 && secondsAway < 20 * 60;
-                      return (
-                        <article
-                          key={`${first?.route_id}-${first?.direction_id ?? "x"}`}
-                          className="browse-departure-card nh-card nh-fade-in min-w-0 p-3"
-                        >
-                          <h3 className="text-sm font-semibold text-foreground">
-                            {towardDowntown ? "Eastbound" : "Westbound"}
-                          </h3>
-                          <p className="mt-0.5 text-xs text-muted-foreground">to {endpoint}</p>
-                          {first && (
-                            <div className="mt-3">
-                              <p className="text-2xl font-semibold tabular-nums text-primary">
-                                {nowDeparture ? (
-                                  <>
-                                    Now{" "}
-                                    <span className="block text-xs font-normal text-muted-foreground">
-                                      {clockFromSeconds(first.departure_seconds)}
-                                    </span>
-                                  </>
-                                ) : soon ? (
-                                  <>
-                                    in {minutesAway} min{" "}
-                                    <span className="block text-xs font-normal text-muted-foreground">
-                                      {clockFromSeconds(first.departure_seconds)}
-                                    </span>
-                                  </>
-                                ) : (
-                                  clockFromSeconds(first.departure_seconds)
-                                )}
-                              </p>
-                              {second && (
-                                <p className="mt-1.5 text-xs text-muted-foreground">
-                                  Miss it? Next train at{" "}
-                                  {clockFromSeconds(second.departure_seconds)}
-                                </p>
-                              )}
-                            </div>
+                    {browseLocationDenied && locationDenied && (
+                      <Button
+                        variant="link"
+                        onClick={() => openSettingsList()}
+                        className="mt-1 h-auto px-0 text-xs text-muted-foreground"
+                      >
+                        Location blocked · see how to allow it
+                      </Button>
+                    )}
+
+                    {browseStation && (
+                      <div
+                        className={`mt-4 grid grid-cols-2 gap-3 ${refreshing ? "animate-in fade-in duration-300" : ""}`}
+                        aria-label={`Departures from ${stationLabel(browseStation.stopName)}`}
+                      >
+                        {browseDeparturesLoading && (
+                          <p className="text-sm text-muted-foreground">Loading departures…</p>
+                        )}
+                        {browseDeparturesFailed && (
+                          <p className="col-span-2 text-sm text-warning">
+                            Rail departure times are not available right now.
+                          </p>
+                        )}
+                        {!browseDeparturesLoading &&
+                          !browseDeparturesFailed &&
+                          browseDirections.length === 0 && (
+                            <p className="col-span-2 text-sm text-muted-foreground">
+                              No rail departures are scheduled from this station right now.
+                            </p>
                           )}
-                        </article>
+                        {browseDirections.map((direction) => {
+                          const first = direction[0];
+                          const second = direction[1];
+                          const towardDowntown =
+                            first?.terminus_lon !== null &&
+                            first?.terminus_lon !== undefined &&
+                            first.terminus_lon > browseStation.lon;
+                          const endpoint =
+                            terminusLabel(first?.direction_terminus) ||
+                            stationLabel(first?.trip_headsign) ||
+                            "the end of the line";
+                          const secondsAway = (first?.departure_seconds ?? 0) - nowSeconds;
+                          const minutesAway = Math.max(1, Math.ceil(secondsAway / 60));
+                          const nowDeparture = secondsAway >= -30 && secondsAway < 60;
+                          const soon = secondsAway >= 60 && secondsAway < 20 * 60;
+                          return (
+                            <article
+                              key={`${first?.route_id}-${first?.direction_id ?? "x"}`}
+                              className="browse-departure-card nh-card nh-fade-in min-w-0 p-3 only:col-span-2"
+                            >
+                              <h3 className="text-sm font-semibold text-foreground">
+                                {towardDowntown ? "Eastbound" : "Westbound"}
+                              </h3>
+                              <p className="mt-0.5 text-xs text-muted-foreground">to {endpoint}</p>
+                              {first && (
+                                <div className="mt-3">
+                                  <p className="text-2xl font-semibold tabular-nums text-primary">
+                                    {nowDeparture ? (
+                                      <>
+                                        Now{" "}
+                                        <span className="block text-xs font-normal text-muted-foreground">
+                                          {clockFromSeconds(first.departure_seconds)}
+                                        </span>
+                                      </>
+                                    ) : soon ? (
+                                      <>
+                                        in {minutesAway} min{" "}
+                                        <span className="block text-xs font-normal text-muted-foreground">
+                                          {clockFromSeconds(first.departure_seconds)}
+                                        </span>
+                                      </>
+                                    ) : (
+                                      clockFromSeconds(first.departure_seconds)
+                                    )}
+                                  </p>
+                                  {second && (
+                                    <p className="mt-1.5 text-xs text-muted-foreground">
+                                      Miss it? Next train at{" "}
+                                      {clockFromSeconds(second.departure_seconds)}
+                                    </p>
+                                  )}
+                                </div>
+                              )}
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      HOLO fare {HOLO_FARES.singleRide} · free TheBus–Skyline transfers for{" "}
+                      {HOLO_FARES.transferWindowHours} hours
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Scheduled times · TheBus / DTS
+                    </p>
+                  </section>
+                )}
+              </>
+            )}
+            {browseUserPoint && (
+              <details open className="nh-details border-t border-white/10">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                  <Bus aria-hidden="true" className="size-5 text-muted-foreground" />
+                  <span className="text-base font-bold text-foreground">Nearby bus stops</span>
+                  <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">
+                    {nearbyStopsLoading && !busStops.length
+                      ? "Looking…"
+                      : `${busStops.length} ${busStops.length === 1 ? "stop" : "stops"}`}
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="nh-chevron size-4 text-muted-foreground"
+                  />
+                </summary>
+                <div className="border-t border-white/10 p-4">
+                  <div
+                    className="nh-rail-scroll pb-3"
+                    role="group"
+                    aria-label="Choose a nearby bus stop"
+                  >
+                    {busStops.map((stop) => {
+                      const Icon = stop.routeType === 1 ? TrainFront : Bus;
+                      return (
+                        <button
+                          key={stop.stopId}
+                          type="button"
+                          aria-pressed={selectedBusStop?.stopId === stop.stopId}
+                          onClick={() => setSelectedNearbyStopId(stop.stopId)}
+                          className="nh-stop max-w-56"
+                          aria-label={`Show ${nearbyServiceLabel(stop)} at ${titleCase(stop.stopName)}`}
+                        >
+                          <Icon aria-hidden="true" className="size-4 shrink-0" />
+                          <span className="min-w-0">
+                            <span className="block truncate font-semibold">
+                              {nearbyChipTitle(stop)}
+                            </span>
+                            <span className="block text-xs font-medium opacity-80">
+                              {formatDistance(stop.distanceM)}
+                            </span>
+                          </span>
+                        </button>
                       );
                     })}
                   </div>
-                )}
-                <p className="mt-3 text-xs text-muted-foreground">
-                  HOLO fare {HOLO_FARES.singleRide} · free TheBus–Skyline transfers for{" "}
-                  {HOLO_FARES.transferWindowHours} hours
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">Scheduled times · TheBus / DTS</p>
-              </section>
+                  {nearbyStopsLoading && (
+                    <p className="text-sm text-muted-foreground">Finding nearby transit…</p>
+                  )}
+                  {selectedBusStop && (
+                    <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-foreground">
+                            {selectedBusStop.routeType === 1 ? (
+                              <StationName
+                                name={selectedBusStop.stopName}
+                                hawaiianClassName="text-xs font-normal"
+                              />
+                            ) : (
+                              titleCase(selectedBusStop.stopName)
+                            )}
+                          </div>
+                          <LandmarkHint name={selectedBusStop.stopName} />
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {formatDistance(selectedBusStop.distanceM)} away
+                          </p>
+                        </div>
+                        {selectedBusStop.arrivals[0] && (
+                          <p className="shrink-0 whitespace-nowrap text-lg font-bold tabular-nums text-primary">
+                            {Math.max(
+                              0,
+                              Math.ceil(
+                                (selectedBusStop.arrivals[0].departure_seconds - nowSeconds) / 60,
+                              ),
+                            )}{" "}
+                            min
+                          </p>
+                        )}
+                      </div>
+                      <div className="mt-3 divide-y divide-white/10">
+                        {selectedBusStop.arrivals.length ? (
+                          selectedBusStop.arrivals.slice(0, 3).map((arrival, index) => (
+                            <div
+                              key={`${arrival.departure_seconds}-${index}`}
+                              className="flex items-center gap-2 py-2 text-sm text-foreground"
+                            >
+                              <span className="shrink-0 rounded-md bg-primary/15 px-2 py-1 font-bold text-primary">
+                                {selectedBusStop.routeType === 1
+                                  ? "Skyline"
+                                  : arrival.route_short_name || arrival.route_long_name || "Bus"}
+                              </span>
+                              <span className="min-w-0 flex-1 line-clamp-2 font-medium">
+                                {arrival.headsign
+                                  ? selectedBusStop.routeType === 1
+                                    ? stationLabel(arrival.headsign)
+                                    : titleCase(arrival.headsign)
+                                  : "Destination unavailable"}
+                              </span>
+                              <span className="shrink-0 font-bold tabular-nums">
+                                {clockFromSeconds(arrival.departure_seconds)}
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-sm text-muted-foreground">
+                            No upcoming scheduled arrivals right now.
+                          </p>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Scheduled times · TheBus / DTS
+                      </p>
+                      <details className="walking-map-details mt-3 border-t border-white/10 pt-3">
+                        <summary>Show walk to this stop</summary>
+                        <div className="nh-island-card mt-2 rounded-2xl">
+                          <ClientOnly
+                            fallback={
+                              <div
+                                className="h-40 animate-pulse bg-muted"
+                                aria-label="Loading walking map"
+                              />
+                            }
+                          >
+                            <Suspense
+                              fallback={
+                                <div
+                                  className="h-40 animate-pulse bg-muted"
+                                  aria-label="Loading walking map"
+                                />
+                              }
+                            >
+                              <WalkingMicroMap
+                                from={{ ...browseUserPoint, label: "Your location" }}
+                                to={{
+                                  lat: selectedBusStop.lat,
+                                  lon: selectedBusStop.lon,
+                                  label: titleCase(selectedBusStop.stopName),
+                                }}
+                              />
+                            </Suspense>
+                          </ClientOnly>
+                        </div>
+                      </details>
+                    </div>
+                  )}
+                </div>
+              </details>
             )}
+          </div>
+        )}
 
+        {activeRegion().hasTransit && (
+          <>
             {gate.allows("ask_nalu") && <AskNaluIfAvailable origin={browseUserPoint} />}
 
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <H1ConditionsCard
-                eastbound={eastboundTraffic}
-                westbound={westboundTraffic}
-                labels={trafficLabels}
-                loading={trafficLoading}
-                unavailable={trafficUnavailable}
-                compact
-                className=""
-              />
-              <details className="nh-card nh-details">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0 truncate text-sm font-semibold text-foreground">
-                    {browseWeatherSummary}
-                  </span>
-                  <ChevronDown className="nh-chevron ml-auto size-4 shrink-0 text-muted-foreground" />
-                </summary>
-                <div className="border-t border-white/10 px-4 py-3">
-                  {browseWeatherLine ? (
-                    <p className={`text-sm ${TONE_CLASS[browseWeatherLine.tone]}`}>
-                      {browseWeatherLine.text}
-                    </p>
-                  ) : browseWeather ? (
-                    <p className="text-sm text-muted-foreground">
-                      No weather or air-quality concerns right now.
-                    </p>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">
-                      {browseWeatherFailed || (!browseStation && browseLocationDenied)
-                        ? "Weather isn’t available right now."
-                        : "Checking weather…"}
-                    </p>
-                  )}
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Weather: NWS · Air quality: AirNow / EPA
-                  </p>
-                </div>
-              </details>
-              <RoadworkTile className="sm:col-span-2" />
+              {/* The reading sits beside the tagline; a card appears only when there's a concern. */}
+              {browseWeatherLine && (
+                <p
+                  className={`nh-card flex min-h-14 items-center px-4 py-3 text-sm ${TONE_CLASS[browseWeatherLine.tone]}`}
+                >
+                  {browseWeatherLine.text}
+                </p>
+              )}
             </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Weather: NWS · Air quality: AirNow / EPA
+            </p>
           </>
         )}
       </div>

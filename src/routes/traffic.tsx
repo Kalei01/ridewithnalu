@@ -11,6 +11,7 @@ import {
   ago,
   clock,
   isDriverReport,
+  byNearest,
   milesBetween,
   trafficHeadline,
   type TrafficNow,
@@ -18,7 +19,6 @@ import {
 } from "@/lib/traffic-view";
 
 const TrafficSpotMap = lazy(() => import("@/components/TrafficSpotMap"));
-const NEAR_MILES = 5;
 type Me = { lat: number; lon: number };
 
 const PAGE_URL = SITE_URL + "/traffic";
@@ -206,6 +206,15 @@ function useMyLocation() {
       { timeout: 10_000, maximumAge: 60_000 },
     );
   };
+  // Already allowed once: sort by nearness straight away, without asking again.
+  useEffect(() => {
+    void navigator.permissions
+      ?.query({ name: "geolocation" })
+      .then((p) => {
+        if (p.state === "granted") ask();
+      })
+      .catch(() => undefined);
+  }, []);
   return { me, state, ask };
 }
 
@@ -239,14 +248,9 @@ function TrafficPage() {
   const recent = road.filter((r) => now - r.atMs <= RECENT_MS);
   const earlier = road.filter((r) => now - r.atMs > RECENT_MS);
   const drivers = data.reports.filter((r) => isDriverReport(r) && now - r.atMs <= RECENT_MS);
-  const near = me
-    ? recent
-        .filter((r) => r.spot && milesBetween(me, r.spot) <= NEAR_MILES)
-        .sort((a, b) => milesBetween(me, a.spot!) - milesBetween(me, b.spot!))
-    : [];
-  const rest = recent.filter((r) => !near.includes(r));
-  const freeways = rest.filter((r) => r.freeway);
-  const streets = rest.filter((r) => !r.freeway);
+  const nearest = me ? byNearest(recent, me) : [];
+  const freeways = me ? [] : recent.filter((r) => r.freeway);
+  const streets = me ? [] : recent.filter((r) => !r.freeway);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -291,18 +295,12 @@ function TrafficPage() {
             </p>
           </div>
         ) : null}
-        {me && data.checked ? (
+        {me && data.checked && nearest.length > 0 ? (
           <section className="mt-9" aria-labelledby="near">
             <h2 id="near" className="text-2xl font-bold">
-              Near you (within {NEAR_MILES} miles)
+              Nearest to you first
             </h2>
-            {near.length > 0 ? (
-              <ReportList me={me} reports={near} now={now} />
-            ) : (
-              <p className="mt-2 text-base text-muted-foreground">
-                Nothing we could place within {NEAR_MILES} miles. Check the full list below.
-              </p>
-            )}
+            <ReportList me={me} reports={nearest} now={now} />
           </section>
         ) : null}
         {freeways.length > 0 ? (

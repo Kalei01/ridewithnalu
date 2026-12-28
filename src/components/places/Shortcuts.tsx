@@ -294,7 +294,7 @@ export function ShortcutGrid({
                 </span>
                 <span className="min-w-0 text-left">
                   <span className="block truncate text-sm font-bold">{label}</span>
-                  <span className="block truncate text-xs font-medium text-muted-foreground">
+                  <span className="block text-xs font-medium text-muted-foreground">
                     {place ? place.name : "Set location"}
                   </span>
                 </span>

@@ -130,7 +130,7 @@ const FREEWAY = /\bH-[123]|\bH-201|FREEWAY|\bFWY\b/i;
 
 /** Codes and places people live or get care: never shown as a landmark. */
 const NOT_A_LANDMARK =
-  /\d|=|\*|^BS\b|\b(APTS?|CONDO|HALE|VILLA|GARDENS|SERVICES?|BLDG|CLINIC|SHELTER)\b/;
+  /\d|=|\*|^BS\b|\b(APTS?|APARTMENTS?|CONDOS?|HALE|VILLAS?|GARDENS|TERRACE|TOWNHOMES?|HOUSING|RESIDENCES?|SERVICES?|BLDG|CLINIC|SHELTER|VEH|VEHICLE|LANES?|BLOCKED|INTO|CONTACT|SEE|CAD|MR|MRS|MS|TOYOTA|HONDA|NISSAN|FORD|TACOMA|SEDAN|TRUCK|BLK|BLACK|WHI|WHITE|BLU|BLUE|RED|SILVER|GRY|GRAY)\b/;
 
 /** The police's free-text note, when it names a place a driver would know. */
 export function landmark(location: string | null): string | undefined {

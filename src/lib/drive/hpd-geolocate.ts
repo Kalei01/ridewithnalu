@@ -57,6 +57,12 @@ export const MAX_NEW_LOOKUPS = 25;
 // ---- area centroids (approximate placement only) -----------------------------
 
 const AREA_CENTROIDS: Array<[RegExp, GeoPoint]> = [
+  [/PUNCHBOWL/, { lat: 21.3125, lon: -157.846 }],
+  [/MCCULLY/, { lat: 21.2935, lon: -157.833 }],
+  [/AINA HAINA/, { lat: 21.2815, lon: -157.755 }],
+  [/KALAELOA/, { lat: 21.318, lon: -158.07 }],
+  [/MAKAKILO/, { lat: 21.3587, lon: -158.084 }],
+  [/HAWAII KAI/, { lat: 21.287, lon: -157.707 }],
   [/KAPOLEI|EWA|BARBERS|KO OLINA/, { lat: 21.3355, lon: -158.07 }],
   [/WAIANAE|NANAKULI|MAKAHA/, { lat: 21.4425, lon: -158.185 }],
   [/WAIPAHU/, { lat: 21.3867, lon: -158.0092 }],
@@ -109,6 +115,7 @@ export function hpdGeoCacheSize(): number {
 /** One key per physical place: direction words, case, ʻokina and street suffix spellings do not matter. */
 export function addressCacheKey(address: string): string {
   return stripHeading(address)
+    .replace(/^(\d{2})(\d{4})\b/, "$1-$2")
     .replace(/\bHIGHWAY\b/g, "HWY")
     .replace(/\bFREEWAY\b/g, "FWY")
     .replace(/\bBOULEVARD\b/g, "BLVD")
@@ -146,9 +153,12 @@ export type GeoDeps = {
 
 export function defaultGeoDeps(now = Date.now()): GeoDeps {
   return {
-    fetcher: fetch,
+    // Not `fetcher: fetch`: calling it as `deps.fetcher(...)` makes Cloudflare reject the call
+    // ("Illegal invocation"), so every live address lookup failed.
+    fetcher: (input, init) => fetch(input, init),
     tomtomKey: (typeof process !== "undefined" ? process.env?.["TOMTOM_API_KEY"] : "") ?? "",
-    mapboxToken: (typeof process !== "undefined" ? process.env?.["MAPBOX_ACCESS_TOKEN"] : "") ?? "",
+    // No Mapbox lookups from the live feed: that fallback has no cap or counter.
+    mapboxToken: "",
     now,
   };
 }
@@ -190,12 +200,12 @@ function mainWord(street: string): string | null {
 }
 
 /** Does the answer name at least one of the streets we asked about? */
-function namesMatch(result: TomTomResult, streets: string[]): boolean {
+function namesMatch(result: TomTomResult, streets: string[], all = false): boolean {
   const text = plain(
     `${result.address?.streetName ?? ""} ${result.address?.freeformAddress ?? ""}`,
   );
   if (!text.trim()) return false;
-  return streets.some((street) => {
+  return streets[all ? "every" : "some"]((street) => {
     const word = mainWord(street);
     return word !== null && text.includes(word);
   });
@@ -255,7 +265,7 @@ async function tomtomGeocode(
         const point = { lat, lon };
         if (!insideOahu(point)) continue;
         const exact =
-          namesMatch(result, streets) &&
+          namesMatch(result, streets, attempt.kind === "cross") &&
           ((attempt.kind === "cross" && result.type === "Cross Street") ||
             (attempt.kind === "address" && result.type === "Point Address"));
         return { point, kind: exact ? attempt.kind : "street", provider: "tomtom" };
