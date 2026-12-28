@@ -1,3 +1,5 @@
+> **Handover (Dec 28, 2026): read `HANDOFF.md` first.** Work on the `cloudflare` branch.
+
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
