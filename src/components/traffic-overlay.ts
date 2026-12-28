@@ -166,7 +166,7 @@ export function addTrafficOverlay(
         if (!gl.isStyleLoaded()) onUnavailable();
       });
       map.attributionControl?.setPrefix(false); // room for both credits on a phone
-      map.attributionControl?.addAttribution("Traffic © Mapbox");
+      map.attributionControl?.addAttribution("© Mapbox");
       map.on("move", follow);
       map.on("resize", resize);
       map.on("zoomstart", hide);
@@ -177,7 +177,7 @@ export function addTrafficOverlay(
         map.off("resize", resize);
         map.off("zoomstart", hide);
         map.off("zoomend", show);
-        map.attributionControl?.removeAttribution("Traffic © Mapbox");
+        map.attributionControl?.removeAttribution("© Mapbox");
         gl.remove();
         box.remove();
       };
