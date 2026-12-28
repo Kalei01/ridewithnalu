@@ -59,7 +59,7 @@ function Row({ r, now, near }: { r: TrafficReport; now: number; near: Point | nu
     <button
       type="button"
       className="block min-h-11 w-full text-left"
-      onClick={() => window.dispatchEvent(new CustomEvent(FOCUS_EVENT, { detail: r.spot }))}
+      onClick={() => window.dispatchEvent(new CustomEvent(FOCUS_EVENT, { detail: r.spot! }))}
     >
       {body}
     </button>
