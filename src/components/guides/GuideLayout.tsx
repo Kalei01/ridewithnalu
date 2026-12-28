@@ -243,6 +243,9 @@ function GuideFooter() {
         <Link to="/guides" className={linkClass}>
           Guides
         </Link>
+        <Link to="/traffic" className={linkClass}>
+          Traffic now
+        </Link>
         <Link to="/oahu-commute" className={linkClass}>
           Oʻahu commute guide
         </Link>

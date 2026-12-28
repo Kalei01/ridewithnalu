@@ -247,3 +247,22 @@ Three weekly runs (Nov 2, Nov 9, Nov 16) were queued while the session was idle;
 **Watch:** the hours guide drifted from position 8.9 to 9.4 since the Dec 13 and 15 page additions. One week is not enough to call it a cause; recheck Jan 4 and look at page weight if it keeps sliding.
 
 **Not done:** no page edits, no reviewers or build needed (log and passdown only).
+
+## 2026-12-28 (Mon): weekly checks, three small fixes
+
+**Evidence**
+- Search Console, 28 days to Dec 28: 6,110 impressions, 53 clicks, position 9.7 (Dec 21: 5,935, 56, 9.7). Flat. Parking guide 977 impr, 21 clicks, position 6.5; hours guide 3,255, 12, 9.6 (was 9.4; clicks down from 16); marathon 282, 5.
+- Index: /traffic "unknown to Google" (shipped Dec 27, in the sitemap; sitemap last downloaded Dec 27 09:51 UTC, listing 20 URLs of 21). /disclaimer "discovered, not indexed". All other sitemap URLs indexed.
+- Weekly line: came back 1 of 23 new phones (4%); trips tried 4, answers shown 7 from 55 landings (7%); guide landings 41, guide-link trips 1. Too few landings to judge. Traffic page: no visits counted yet.
+- Guide-to-app: 41 guide landings; picker on the guides: 1 trip tried (picker-guide-hours), 4 answers shown (hours and parking, including inline). No home-sample taps seen; home:trip_tried 1, picker-home 2.
+- Guide landing sources: direct 25, Google 6, Bing 5, site 3, ChatGPT 1, DuckDuckGo 1.
+- Mentions: none found (two web searches; Reddit returned no threads). Referrers as above; no facebook or reddit tags.
+
+**Changed**
+- "Traffic now" link in the footer of every guide (helps riders and helps Google find /traffic).
+- Marathon guide search description and card summary now past tense with the 2027 weekend; llms.txt line and sitemap lastmod to match.
+- scripts/weekly-line.mts now counts picker-guide-* tags as guide-link trips (it had reported 0 while there was 1).
+
+**Freshness:** health check timetable valid to 2027-03-06; marathon text fixed. Not done: the five non-Skyline trip guides still say "Facts checked: October 2026" (checked against the feed that ended Dec 5; only some route figures re-verified Dec 7). Next run: re-check them against the current feed, one or two guides at a time.
+
+**Next:** Jan 4: /traffic index status, guide-to-app read, hours-guide position and clicks.

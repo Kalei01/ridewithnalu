@@ -25,7 +25,7 @@ You enter where you're going. Nalu compares a live-traffic driving time with The
 - [Getting to Honolulu airport (HNL) by Skyline or TheBus, with luggage rules](https://ridenalu.com/guides/honolulu-airport-without-driving)
 - [Getting to UH Mānoa without parking: U-Pass, bus and Skyline](https://ridenalu.com/guides/uh-manoa-without-parking)
 - [Late-night and early-morning buses on Oʻahu](https://ridenalu.com/guides/late-night-commuting)
-- [Honolulu Marathon 2026 (Sunday, December 13) traffic and road closures](https://ridenalu.com/guides/honolulu-marathon-traffic-2026)
+- [Honolulu Marathon road closures: the 2026 race (held Sunday, December 13) and the 2027 race weekend, December 11 and 12](https://ridenalu.com/guides/honolulu-marathon-traffic-2026)
 - [Nalu compared with Google Maps, Apple Maps, Moovit and Transit](https://ridenalu.com/guides/nalu-vs-google-maps)
 - [About Nalu: FAQ, key facts and press information](https://ridenalu.com/guides/about-nalu)
 - [Privacy](https://ridenalu.com/privacy)

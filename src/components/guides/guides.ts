@@ -129,9 +129,9 @@ export const GUIDES: Record<GuideSlug, GuideMeta> = {
     path: "/guides/honolulu-marathon-traffic-2026",
     seoTitle: "Honolulu Marathon 2026 Traffic and Road Closures | Nalu",
     description:
-      "Honolulu Marathon road closures on December 13, 2026: the City permit shows roads closing about 2:30 AM, H-1 and Kalanianaʻole Highway closures, and tips.",
+      "The 2026 Honolulu Marathon ran December 13. See the closures the City permit listed, the 2025 pattern, and the 2027 race weekend, December 11 and 12.",
     name: "Honolulu Marathon traffic, December 13, 2026",
-    summary: "Race-day timing, the City permit's closures, last year's closures, and how to plan around it.",
+    summary: "The closures listed for the 2026 race, the 2025 pattern, and the 2027 race weekend.",
   },
   compare: {
     path: "/guides/nalu-vs-google-maps",

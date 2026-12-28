@@ -35,7 +35,7 @@ console.log(
     `trips tried ${n("trip_tried")}, answers shown ${n("answer_shown")} ` +
     `from ${landings} landings (${pct(n("trip_tried"), landings)}); ` +
     `guide landings ${n("landed_guide")}, guide-link trips ${Object.entries(f.steps_week_by_ref ?? {})
-      .filter(([k]) => k.startsWith("guide") && k.endsWith(":trip_tried"))
+      .filter(([k]) => /^(picker-)?guide/.test(k) && k.endsWith(":trip_tried"))
       .reduce((a, [, v]) => a + Number(v), 0)}.`,
 );
 

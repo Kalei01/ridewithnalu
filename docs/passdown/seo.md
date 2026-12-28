@@ -22,6 +22,7 @@ Last updated: 2026-10-11 (main session, seeded). Keep ≤ 60 lines; see README.m
 - App station names live since e3a3638; guides can now be updated (English name first, Hawaiian second; table in docs/product/direction.md).
 
 ## Recent runs (newest first: R+ found/fixed, R0 nothing, S skipped)
+- R+ (Dec 28)
 - R0 (Dec 21)
 - R+ (Dec 14)
 - R+ (Dec 7)
@@ -33,7 +34,7 @@ Last updated: 2026-10-11 (main session, seeded). Keep ≤ 60 lines; see README.m
 - R+ (Oct 22)
 - R+ (Oct 19)
 - R+ (Oct 15)
-- R0 (Oct 8)
 
 ## Last run
-- Mon Dec 21: RUN OK, no changes. 5,935 impressions, 56 clicks (flat); 31 guide landings this week (holiday dip), 0 prompt taps, 3 trips tried per 161 landings since Dec 5. Too few landings since the Dec 15 build to judge; next read Jan 4 and about Jan 18. Watch hours-guide position (8.9 to 9.4).
+- Mon Dec 28: RUN OK. 6,110 impressions, 53 clicks (flat). Added "Traffic now" to guide footers; marathon snippet to past tense; weekly line now counts picker-guide trips. Weekly line: back 1/23 (4%), trips 4 of 55 landings, guide-link trips 1.
+- Jan 4: /traffic index status (unknown to Google on Dec 28); hours guide position/clicks (9.6, 12); re-check non-Skyline guide facts against the current feed (valid to 2027-03-06).
