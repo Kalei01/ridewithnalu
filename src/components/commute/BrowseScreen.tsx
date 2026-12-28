@@ -53,6 +53,8 @@ import {
 } from "@/components/ui/select";
 import { HOLO_FARES } from "@/lib/fares";
 import { TONE_CLASS } from "@/components/commute/H1ConditionsCard";
+import { HomeAbout } from "@/components/home/HomeAbout";
+import { useHomePreview } from "@/lib/home-preview";
 import { TrafficTile, useTrafficNow } from "@/components/commute/TrafficTile";
 import { RECENT_MS, byNearest, clock, isDriverReport, milesBetween } from "@/lib/traffic-view";
 
@@ -231,6 +233,20 @@ export function BrowseScreen(props: BrowseScreenProps) {
       ? "Nearest Skyline"
       : "Skyline";
 
+  const homePreview = useHomePreview();
+  const whereTo = (
+    <button
+      type="button"
+      onClick={() => setOnboardingOpen(true)}
+      className="nh-search-field mt-4 w-full pr-4 text-left"
+      aria-label="Where to? Set up a trip"
+    >
+      <Search aria-hidden="true" className="size-6 shrink-0 text-muted-foreground" />
+      <span className="flex-1 text-xl font-bold text-foreground">Where to?</span>
+      <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+    </button>
+  );
+
   return (
     <main className="nh min-h-dvh overflow-x-clip text-foreground">
       <div className="nh-hero">
@@ -294,6 +310,14 @@ export function BrowseScreen(props: BrowseScreenProps) {
           {/* The Home/Work shortcut cards below already start these trips in one tap. */}
 
           <DataExpiryNotice />
+          {homePreview && (
+            <>
+              <h1 className="mt-4 text-xl font-bold leading-7">
+                Drive, TheBus or Skyline? See the fastest way right now.
+              </h1>
+              {whereTo}
+            </>
+          )}
           <TrafficTile className="mt-4" near={browseUserPoint} />
           {!online && (
             <p
@@ -322,16 +346,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
             </>
           )}
 
-          <button
-            type="button"
-            onClick={() => setOnboardingOpen(true)}
-            className="nh-search-field mt-5 w-full pr-4 text-left"
-            aria-label="Where to? Set up a trip"
-          >
-            <Search aria-hidden="true" className="size-6 shrink-0 text-muted-foreground" />
-            <span className="flex-1 text-xl font-bold text-foreground">Where to?</span>
-            <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-          </button>
+          {!homePreview && whereTo}
 
           <div className="nh-rail-scroll mt-3" role="group" aria-label="Quick destinations">
             {/* Home and Work have their own cards just below; avoid showing them twice. */}
@@ -848,6 +863,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
             </div>
           </>
         )}
+        {homePreview && <HomeAbout />}
       </div>
       {setupDialog}
     </main>

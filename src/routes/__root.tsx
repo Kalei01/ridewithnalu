@@ -5,6 +5,7 @@ import { UsagePing } from "@/components/UsagePing";
 import { funnelLanding, funnelStep } from "@/lib/funnel";
 import { landingStep } from "@/lib/funnel-steps";
 import { visitRef } from "@/lib/ref-source";
+import { useHomePreview } from "@/lib/home-preview";
 import { WeeklyStatsSync } from "@/components/WeeklyStatsSync";
 import { parseSharedDestination } from "@/lib/share-trip";
 import { markLinkTripVisit } from "@/lib/link-trip";
@@ -242,6 +243,7 @@ function AppRouteGate() {
     window.addEventListener("appinstalled", onInstalled);
     return () => window.removeEventListener("appinstalled", onInstalled);
   }, []);
+  const homePreview = useHomePreview();
   const entryPath = useRef(pathname);
   // Anonymous funnel: where did this visit land (introduction, guide page or the app)?
   useEffect(() => {
@@ -278,7 +280,8 @@ function AppRouteGate() {
   // While the browser hasn't been checked yet (always the case on the server),
   // the introduction is rendered; the head script swaps it for the loading
   // screen in a returning visitor's browser, so they never see it flash.
-  const showIntroduction = pathname === "/" && !sharedTrip && !user && welcomeSeen !== true;
+  const showIntroduction =
+    pathname === "/" && !sharedTrip && !user && welcomeSeen !== true && !homePreview;
   if (showIntroduction) {
     return (
       <>

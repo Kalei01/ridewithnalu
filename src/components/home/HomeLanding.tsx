@@ -31,7 +31,7 @@ const FEATURES = [
   { icon: Construction, title: "Roadwork", body: "HDOT lane closures on your route." },
 ] as const;
 
-const FAQ = [
+export const FAQ = [
   [
     "Is Nalu free?",
     "Yes. No account is needed to check a trip. A free account saves your places and turns on alerts. Getting home safe will always be free.",

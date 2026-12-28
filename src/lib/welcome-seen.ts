@@ -47,7 +47,7 @@ export const RETURNING_ATTRIBUTE = "data-nalu-returning";
  * A returning visitor, or someone opening a shared trip link, gets the loading
  * screen instead of a flash of the introduction while the app starts.
  */
-export const RETURNING_VISITOR_SCRIPT = `try{if((localStorage.getItem("${WELCOME_SEEN_KEY}")==="1"&&sessionStorage.getItem("${INTRO_OPEN_KEY}")!=="1")||new URLSearchParams(location.search).has("to"))document.documentElement.setAttribute("${RETURNING_ATTRIBUTE}","")}catch(e){}`;
+export const RETURNING_VISITOR_SCRIPT = `try{if((localStorage.getItem("${WELCOME_SEEN_KEY}")==="1"&&sessionStorage.getItem("${INTRO_OPEN_KEY}")!=="1")||new URLSearchParams(location.search).has("to")||new URLSearchParams(location.search).get("newhome")==="1")document.documentElement.setAttribute("${RETURNING_ATTRIBUTE}","")}catch(e){}`;
 
 /** True when the introduction is on screen but hidden by the head script. */
 export function introductionHidden(): boolean {
