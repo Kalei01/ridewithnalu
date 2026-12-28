@@ -19,6 +19,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RoadworkRouteImport } from './routes/roadwork'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TrafficRouteImport } from './routes/traffic'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as GuidesIndexRouteImport } from './routes/guides/index'
 import { Route as GuidesAboutNaluRouteImport } from './routes/guides/about-nalu'
@@ -92,6 +93,11 @@ const RoadworkRoute = RoadworkRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrafficRoute = TrafficRouteImport.update({
+  id: '/traffic',
+  path: '/traffic',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -232,6 +238,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/roadwork': typeof RoadworkRoute
   '/terms': typeof TermsRoute
+  '/traffic': typeof TrafficRoute
   '/welcome': typeof WelcomeRoute
   '/guides/about-nalu': typeof GuidesAboutNaluRoute
   '/guides/ewa-beach-to-downtown': typeof GuidesEwaBeachToDowntownRoute
@@ -268,6 +275,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/roadwork': typeof RoadworkRoute
   '/terms': typeof TermsRoute
+  '/traffic': typeof TrafficRoute
   '/welcome': typeof WelcomeRoute
   '/guides/about-nalu': typeof GuidesAboutNaluRoute
   '/guides/ewa-beach-to-downtown': typeof GuidesEwaBeachToDowntownRoute
@@ -305,6 +313,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/roadwork': typeof RoadworkRoute
   '/terms': typeof TermsRoute
+  '/traffic': typeof TrafficRoute
   '/welcome': typeof WelcomeRoute
   '/guides/about-nalu': typeof GuidesAboutNaluRoute
   '/guides/ewa-beach-to-downtown': typeof GuidesEwaBeachToDowntownRoute
@@ -343,6 +352,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/roadwork'
     | '/terms'
+    | '/traffic'
     | '/welcome'
     | '/guides/about-nalu'
     | '/guides/ewa-beach-to-downtown'
@@ -379,6 +389,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/roadwork'
     | '/terms'
+    | '/traffic'
     | '/welcome'
     | '/guides/about-nalu'
     | '/guides/ewa-beach-to-downtown'
@@ -415,6 +426,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/roadwork'
     | '/terms'
+    | '/traffic'
     | '/welcome'
     | '/guides/about-nalu'
     | '/guides/ewa-beach-to-downtown'
@@ -452,6 +464,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RoadworkRoute: typeof RoadworkRoute
   TermsRoute: typeof TermsRoute
+  TrafficRoute: typeof TrafficRoute
   WelcomeRoute: typeof WelcomeRoute
   GuidesAboutNaluRoute: typeof GuidesAboutNaluRoute
   GuidesEwaBeachToDowntownRoute: typeof GuidesEwaBeachToDowntownRoute
@@ -548,6 +561,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/traffic': {
+      id: '/traffic'
+      path: '/traffic'
+      fullPath: '/traffic'
+      preLoaderRoute: typeof TrafficRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -732,6 +752,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RoadworkRoute: RoadworkRoute,
   TermsRoute: TermsRoute,
+  TrafficRoute: TrafficRoute,
   WelcomeRoute: WelcomeRoute,
   GuidesAboutNaluRoute: GuidesAboutNaluRoute,
   GuidesEwaBeachToDowntownRoute: GuidesEwaBeachToDowntownRoute,

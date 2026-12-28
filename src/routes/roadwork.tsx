@@ -182,6 +182,10 @@ function RoadworkPage() {
 
         <p className="mt-10 text-base leading-7 text-muted-foreground">
           More Oʻahu commute help:{" "}
+          <Link to="/traffic" className="font-semibold text-primary underline underline-offset-4">
+            Accidents right now
+          </Link>{" "}
+          ·{" "}
           <Link to="/oahu-commute" className="font-semibold text-primary underline underline-offset-4">
             Skyline and drive vs. transit guide
           </Link>{" "}

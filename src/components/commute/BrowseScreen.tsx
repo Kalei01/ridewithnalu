@@ -53,6 +53,7 @@ import {
 } from "@/components/ui/select";
 import { HOLO_FARES } from "@/lib/fares";
 import { H1ConditionsCard, TONE_CLASS } from "@/components/commute/H1ConditionsCard";
+import { TrafficTile } from "@/components/commute/TrafficTile";
 import { RoadworkTile } from "@/components/commute/RoadworkTile";
 
 const NearbyTransitMap = lazy(() => import("@/components/NearbyTransitMap"));
@@ -319,6 +320,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
             onPlacesChange={persistPlaces}
           />
 
+          <TrafficTile className="mt-4" />
           <InstallNaluCard />
           {activeRegion().hasTransit && <LeaveAlertCard places={savedPlaces} variant="offer" />}
         </div>

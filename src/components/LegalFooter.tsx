@@ -27,6 +27,7 @@ export function LegalFooter({
             <Link to="/how-nalu-works" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">How Nalu works</Link>
           )}
           <Link to="/guides" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Guides</Link>
+          <Link to="/traffic" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Traffic now</Link>
           <Link to="/roadwork" className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-foreground">Roadwork</Link>
           {!more && (
             <>

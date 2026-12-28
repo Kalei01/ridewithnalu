@@ -249,6 +249,12 @@ export function RoadClosuresRow({
         ))}
       </ul>
       <Link
+        to="/traffic"
+        className="flex min-h-11 items-center gap-1 border-t border-white/10 px-4 text-sm font-semibold text-primary"
+      >
+        Accidents on Oʻahu right now <ChevronRight aria-hidden="true" className="size-4" />
+      </Link>
+      <Link
         to="/roadwork"
         className="flex min-h-11 items-center gap-1 border-t border-white/10 px-4 text-sm font-semibold text-primary"
       >

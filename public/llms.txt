@@ -14,6 +14,7 @@ You enter where you're going. Nalu compares a live-traffic driving time with The
 - [Nalu: what it does, and the app itself](https://ridenalu.com/)
 - [Oʻahu commute guide: Skyline hours, stations, fares, and drive vs. transit](https://ridenalu.com/oahu-commute)
 - [How to install Nalu on iPhone or Android and turn on alerts](https://ridenalu.com/install)
+- [Oʻahu traffic right now: accidents, stalled cars and road problems from Honolulu Police reports](https://ridenalu.com/traffic)
 - [Oʻahu roadwork this week: every planned freeway and highway lane closure from the state HDOT schedule, checked about every 30 minutes](https://ridenalu.com/roadwork)
 - [Oʻahu commute guides: Skyline, TheBus and driving (hub)](https://ridenalu.com/guides)
 - [Skyline rail guide: hours, stations, fares, parking](https://ridenalu.com/guides/skyline-rail-guide)

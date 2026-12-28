@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
   Construction,
+  TrafficCone,
 } from "lucide-react";
 import { LegalFooter } from "@/components/LegalFooter";
 import { MoreBlock } from "@/components/MoreBlock";
@@ -106,6 +107,13 @@ function IslandSection() {
           placeholder
         )}
       </div>
+      <Link
+        to="/traffic"
+        className="nh-card mt-3 flex min-h-14 items-center justify-between gap-3 px-4 text-base font-bold"
+      >
+        Accidents on Oʻahu right now
+        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+      </Link>
     </section>
   );
 }
@@ -153,6 +161,12 @@ export function HomeLanding({
                 className="size-10 rounded-[22%] shadow-[0_8px_24px_rgba(0,0,0,.35)]"
               />
               <span className="text-lg font-black tracking-tight">Nalu</span>
+            </Link>
+            <Link
+              to="/traffic"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-sm font-bold"
+            >
+              <TrafficCone aria-hidden="true" className="size-4" /> Traffic now
             </Link>
           </div>
 

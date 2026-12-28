@@ -64,24 +64,36 @@ describe("incidentText", () => {
   });
 
   it("adds the route delay in one compact line", () => {
-    expect(trafficDelayText({ description: "Queuing traffic", road: "N Nimitz Highway", delayMinutes: 7 }))
-      .toBe("Queuing traffic on Nimitz Hwy · +7 min");
+    expect(
+      trafficDelayText({
+        description: "Queuing traffic",
+        road: "N Nimitz Highway",
+        delayMinutes: 7,
+      }),
+    ).toBe("Queuing traffic on Nimitz Hwy · +7 min");
   });
 
   it("states whether a correlated incident affects this trip", () => {
-    expect(incidentImpactText({ description: "Closed", road: "HI-92", delayMinutes: 6 }))
-      .toBe("Expected to add about 6 min to this trip.");
-    expect(incidentImpactText({ description: "Closed", road: null, delayMinutes: null }))
-      .toBe("Your drive time is not slower right now.");
-    expect(incidentImpactText({ description: "Closed", road: "HI-92", delayMinutes: 0 }))
-      .toBe("Lanes are blocked on Nimitz Hwy, but your drive time is not slower yet. Expect possible backups.");
+    expect(incidentImpactText({ description: "Closed", road: "HI-92", delayMinutes: 6 })).toBe(
+      "Expected to add about 6 min to this trip.",
+    );
+    expect(incidentImpactText({ description: "Closed", road: null, delayMinutes: null })).toBe(
+      "Your drive time is not slower right now.",
+    );
+    expect(incidentImpactText({ description: "Closed", road: "HI-92", delayMinutes: 0 })).toBe(
+      "Lanes are blocked on Nimitz Hwy, but your drive time is not slower yet. Expect possible backups.",
+    );
   });
 
   it("only surfaces alerts that add time or block an identified road", () => {
-    expect(incidentAffectsTrip({ description: "Closed", road: "HI-92", delayMinutes: 0 })).toBe(true);
+    expect(incidentAffectsTrip({ description: "Closed", road: "HI-92", delayMinutes: 0 })).toBe(
+      true,
+    );
     expect(incidentAffectsTrip({ description: "Jam", road: "HI-92", delayMinutes: 4 })).toBe(true);
     expect(incidentAffectsTrip({ description: "Jam", road: "HI-92", delayMinutes: 0 })).toBe(false);
-    expect(incidentAffectsTrip({ description: "Closed", road: null, delayMinutes: null })).toBe(false);
+    expect(incidentAffectsTrip({ description: "Closed", road: null, delayMinutes: null })).toBe(
+      false,
+    );
   });
 });
 describe("incident place context", () => {
@@ -92,9 +104,9 @@ describe("incident place context", () => {
   });
 
   it("names a ramp explicitly", () => {
-    expect(incidentText({ description: "Closed", road: "H-1 East Off-Ramp", delayMinutes: null })).toBe(
-      "Reported closure on the H-1 East Off-Ramp",
-    );
+    expect(
+      incidentText({ description: "Closed", road: "H-1 East Off-Ramp", delayMinutes: null }),
+    ).toBe("Reported closure on the H-1 East Off-Ramp");
   });
 
   it("clarifies a connecting-road alert while the mainline runs clear", () => {
@@ -110,8 +122,12 @@ describe("incident place context", () => {
   });
 
   it("stays silent on the mainline or when the freeway is slow", () => {
-    expect(mainlineClearNote({ description: "Jam", road: "Interstate H-1", delayMinutes: 6 }, 0)).toBeNull();
-    expect(mainlineClearNote({ description: "Closed", road: "HI-92", delayMinutes: 12 }, 14)).toBeNull();
+    expect(
+      mainlineClearNote({ description: "Jam", road: "Interstate H-1", delayMinutes: 6 }, 0),
+    ).toBeNull();
+    expect(
+      mainlineClearNote({ description: "Closed", road: "HI-92", delayMinutes: 12 }, 14),
+    ).toBeNull();
     expect(mainlineClearNote(undefined, 0)).toBeNull();
   });
 });
@@ -150,8 +166,13 @@ describe("local road names across feed formats", () => {
   });
 
   it("reads naturally inside a traffic alert", () => {
-    expect(trafficDelayText({ description: "Stationary traffic", road: "Interstate Hwy H201 W", delayMinutes: 3 }))
-      .toBe("Stationary traffic on Moanalua Fwy West · +3 min");
+    expect(
+      trafficDelayText({
+        description: "Stationary traffic",
+        road: "Interstate Hwy H201 W",
+        delayMinutes: 3,
+      }),
+    ).toBe("Stationary traffic on Moanalua Fwy West · +3 min");
   });
 
   it("leaves ordinary street names alone", () => {
@@ -160,49 +181,63 @@ describe("local road names across feed formats", () => {
   });
 });
 
-
 describe("standalone traffic alerts", () => {
   it("uses the structured condition instead of generic traffic wording", () => {
-    expect(standaloneIncidentCondition({
-      description: "Closed",
-      road: "Nimitz Hwy",
-      category: "8",
-      delayMinutes: 0,
-    })).toBe("Road closure");
+    expect(
+      standaloneIncidentCondition({
+        description: "Closed",
+        road: "Nimitz Hwy",
+        category: "8",
+        delayMinutes: 0,
+      }),
+    ).toBe("Road closure");
   });
 
   it("does not invent a closure cause", () => {
-    expect(standaloneIncidentCause({
-      description: "Closed",
-      road: "Nimitz Hwy",
-      delayMinutes: 0,
-    })).toBe("Cause not reported");
+    expect(
+      standaloneIncidentCause({
+        description: "Closed",
+        road: "Nimitz Hwy",
+        delayMinutes: 0,
+      }),
+    ).toBe("Cause not reported");
   });
 
   it("shows the provider-reported cause when one exists", () => {
-    expect(standaloneIncidentCause({
-      description: "Accident",
-      road: "Nimitz Hwy",
-      delayMinutes: 0,
-    })).toBe("Accident");
+    expect(
+      standaloneIncidentCause({
+        description: "Accident",
+        road: "Nimitz Hwy",
+        delayMinutes: 0,
+      }),
+    ).toBe("Accident");
   });
 
   it("uses the affected stretch without implying a selected trip", () => {
-    expect(standaloneIncidentLocation({
-      description: "Closed",
-      road: "Nimitz Hwy",
-      from: "Puʻuhale Road",
-      to: "Libby Street",
-      delayMinutes: 0,
-    })).toBe("Puʻuhale Road → Libby Street");
+    expect(
+      standaloneIncidentLocation({
+        description: "Closed",
+        road: "Nimitz Hwy",
+        from: "Puʻuhale Road",
+        to: "Libby Street",
+        delayMinutes: 0,
+      }),
+    ).toBe("Puʻuhale Road → Libby Street");
   });
 
   it("does not say 'your drive time' in a general road alert", () => {
-    expect(standaloneIncidentImpact({
-      description: "Closed",
-      road: "Nimitz Hwy",
-      delayMinutes: 0,
-    }, 0)).toBe("No slowdown is showing on the H-1 mainline yet. Possible backups on the connecting road.");
+    expect(
+      standaloneIncidentImpact(
+        {
+          description: "Closed",
+          road: "Nimitz Hwy",
+          delayMinutes: 0,
+        },
+        0,
+      ),
+    ).toBe(
+      "No slowdown is showing on the H-1 mainline yet. Possible backups on the connecting road.",
+    );
   });
 });
 

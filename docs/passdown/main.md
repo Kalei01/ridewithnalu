@@ -13,6 +13,9 @@ Read first, every session. Rules for keeping it current and small: `docs/passdow
 - `docs/product/direction.md`: one screen, door to door, options with cost, a pick with one reason, plain how-to in rider names. **Hawaiʻi first.** Order: (1) fast and right, (2) cost line, (3) plain how-to, (4) first/last stretch. Out of scope: gas calculators, household features, turn-by-turn.
 - Skyline station names (confirmed): English first, Hawaiian second, full names — table in direction.md.
 
+## Top priority (Josh, Dec 27 HST)
+- **Live traffic at `/traffic`** (public, indexed): police reports island-wide, tap for map, on-device "near me"; cards on Browse and the welcome page. Josh wants it found by people, Facebook most of all. Code: `src/lib/traffic-*.ts`, `src/routes/traffic.tsx`, `TrafficTile.tsx`. Next (ask Josh first): push alerts for accidents on a saved commute; rider reports; severity (police feed has none).
+
 ## In progress (who owns it)
 | Item | Owner / where | State |
 |---|---|---|
