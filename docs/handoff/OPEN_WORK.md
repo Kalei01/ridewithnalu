@@ -1,12 +1,12 @@
 # Open work, known flaws, ideas (Dec 28, 2026)
 
 ## Waiting on Josh
-- **Split traffic card** (Freeways / Other roads): built as a preview at `ridenalu.com/?split=1` (`src/lib/split-preview.ts`, `TrafficBanner.tsx`). Not reviewed. If he says yes: get a phone review, make it the only layout, delete the flag.
 - **About page with his first name**: the biggest trust gap; not started.
 - KSSK 92.3 radio: possible with iHeart's official embed player (load only on tap). Asked about, not decided. Re-read its terms before Nalu ever charges.
 - Supabase Pro ($25/month, gives backups): deferred for budget.
 
 ## Known flaws and gaps
+- The split traffic card (Freeways / Other roads) went live Dec 28 with Josh's yes, checked on screenshots but without a second review.
 - Many police reports cannot be placed on the map (freeway exits missing: Airport, Waikele, Nimitz, Kalihi, H-2, Moanalua Freeway; streets with no cross street). The page says how many are missing.
 - A one-finger swipe on the Browse map pans it instead of scrolling the page; zoom buttons are small (30 px). Josh was asked, no answer.
 - The drive screen still calls a police "Hazardous Driver" report a "Road hazard" (`classify` in `src/lib/drive/hpd-incidents.ts`).

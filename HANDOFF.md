@@ -22,7 +22,7 @@ This branch (`chatgpt-handoff`) is a snapshot for reading. **Do the work on `clo
 ## 3. How to work with Josh
 - Plain English, short answers. Never overstate what was verified. Never invent numbers.
 - Lead with the answer. Recommend one thing; don't list every option.
-- **Show visual changes as a preview first** (a hidden link such as `/?split=1`), switch only when he says so. A change pushed straight to the main screen has upset him before.
+- **Show visual changes as a preview first** (a hidden link such as `/?preview=1`), switch only when he says so. A change pushed straight to the main screen has upset him before.
 - Riders may glance at the app in a car: big type, little text, nothing that needs study.
 - Keep it elegant; no information overload. No robotic or defensive wording.
 - He decides: spending money, new accounts or keys, adding or removing features, anything irreversible.
