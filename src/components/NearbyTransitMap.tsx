@@ -2,6 +2,7 @@ import { flyMotion, prefersReducedMotion } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 import { removeMapSafely } from "@/lib/leaflet-safe";
 import L from "leaflet";
+import { FOCUS_EVENT } from "@/lib/banner-preview";
 import { addTrafficOverlay } from "@/components/traffic-overlay";
 import { LocateFixed, Map, Maximize, Satellite, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -337,6 +338,23 @@ export default function NearbyTransitMap({
   useEffect(() => {
     userDotRef.current?.setLatLng([userPoint.lat, userPoint.lon]);
   }, [userPoint.lat, userPoint.lon]);
+
+  // A report tapped in the traffic banner: bring the map into view and go there.
+  useEffect(() => {
+    const focus = (event: Event) => {
+      const map = mapRef.current;
+      const spot = (event as CustomEvent<{ lat: number; lon: number }>).detail;
+      if (!map || !spot) return;
+      touchedRef.current = true;
+      map.getContainer().scrollIntoView({
+        block: "center",
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+      map.flyTo([spot.lat, spot.lon], 15, { ...flyMotion(0.6) });
+    };
+    window.addEventListener(FOCUS_EVENT, focus);
+    return () => window.removeEventListener(FOCUS_EVENT, focus);
+  }, []);
 
   const recenter = () =>
     mapRef.current?.flyTo([userPoint.lat, userPoint.lon], 15, { ...flyMotion(0.4) });

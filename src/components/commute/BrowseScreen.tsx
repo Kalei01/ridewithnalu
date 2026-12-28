@@ -54,6 +54,8 @@ import {
 import { HOLO_FARES } from "@/lib/fares";
 import { TONE_CLASS } from "@/components/commute/H1ConditionsCard";
 import { FirstVisitContext, HomeAbout } from "@/components/home/HomeAbout";
+import { TrafficBanner } from "@/components/commute/TrafficBanner";
+import { useBannerPreview } from "@/lib/banner-preview";
 import { TrafficTile, useTrafficNow } from "@/components/commute/TrafficTile";
 import { RECENT_MS, byNearest, clock, isDriverReport, milesBetween } from "@/lib/traffic-view";
 
@@ -233,6 +235,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
       : "Skyline";
 
   const firstVisit = useContext(FirstVisitContext);
+  const bannerPreview = useBannerPreview();
   const whereTo = (
     <button
       type="button"
@@ -313,7 +316,11 @@ export function BrowseScreen(props: BrowseScreenProps) {
             Drive, TheBus or Skyline? See the fastest way right now.
           </h1>
           {whereTo}
-          <TrafficTile className="mt-4" near={browseUserPoint} />
+          {bannerPreview ? (
+            <TrafficBanner className="mt-4" near={browseUserPoint} />
+          ) : (
+            <TrafficTile className="mt-4" near={browseUserPoint} />
+          )}
           {!online && (
             <p
               role="status"

@@ -1,0 +1,143 @@
+import { Link } from "@tanstack/react-router";
+import { ChevronRight, MapPin, TrafficCone } from "lucide-react";
+import { RoadworkTile } from "@/components/commute/RoadworkTile";
+import { useTrafficNow } from "@/components/commute/TrafficTile";
+import { FOCUS_EVENT } from "@/lib/banner-preview";
+import {
+  RECENT_MS,
+  ago,
+  byNearest,
+  milesBetween,
+  trafficHeadline,
+  type TrafficReport,
+} from "@/lib/traffic-view";
+
+/** Older than this looks dimmer: it may well be cleared. */
+const OLD_MS = 60 * 60_000;
+/** A distance is only worth saying for a spot placed within about a block. */
+const PLACED_WITHIN_M = 300;
+
+type Point = { lat: number; lon: number };
+
+function distance(r: TrafficReport, near: Point | null) {
+  if (!near || !r.spot || r.spot.radiusM > PLACED_WITHIN_M) return null;
+  const miles = milesBetween(near, r.spot);
+  if (miles < 0.2) return "right by you";
+  return `${r.spot.exact ? "" : "about "}${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi away`;
+}
+
+function Row({ r, now, near }: { r: TrafficReport; now: number; near: Point | null }) {
+  const old = now - r.atMs > OLD_MS;
+  const details = [
+    r.label === "Accident" ? null : r.label.replace("Accident, v", "V"),
+    r.near ? `Near ${r.near}` : null,
+    distance(r, near),
+  ].filter(Boolean);
+  const body = (
+    <span className={`flex w-full gap-3 py-2.5 ${old ? "opacity-55" : ""}`}>
+      <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full bg-destructive" />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="text-xl font-bold leading-7 text-foreground">{r.place}</span>
+          <span className="shrink-0 text-sm font-semibold text-muted-foreground">
+            {ago(r.atMs, now)}
+          </span>
+        </span>
+        {details.length > 0 || r.spot ? (
+          <span className="flex items-center justify-between gap-2 text-base text-muted-foreground">
+            <span className="min-w-0">{details.join(" · ")}</span>
+            {r.spot ? (
+              <MapPin aria-label="Show on map" className="size-5 shrink-0 text-primary" />
+            ) : null}
+          </span>
+        ) : null}
+      </span>
+    </span>
+  );
+  // A report we can place jumps the map to it; the others open the full list.
+  return r.spot ? (
+    <button
+      type="button"
+      className="block min-h-11 w-full text-left"
+      onClick={() => window.dispatchEvent(new CustomEvent(FOCUS_EVENT, { detail: r.spot }))}
+    >
+      {body}
+    </button>
+  ) : (
+    <Link to="/traffic" className="block min-h-11">
+      {body}
+    </Link>
+  );
+}
+
+/** The refined Browse traffic banner (preview). */
+export function TrafficBanner({
+  className = "",
+  near = null,
+}: {
+  className?: string;
+  near?: Point | null;
+}) {
+  const { data, isLoading, isError } = useTrafficNow();
+  const now = isError ? Date.now() : (data?.nowMs ?? 0);
+  const accidents = data?.checked
+    ? data.reports.filter((r) => r.kind === "collision" && now - r.atMs <= RECENT_MS)
+    : [];
+  const top = (near ? byNearest(accidents, near) : accidents).slice(0, 3);
+  const headline = data
+    ? trafficHeadline({ ...data, nowMs: now })
+    : "Can’t get police reports right now. That doesn’t mean the roads are clear.";
+  const clear = !isError && data?.checked === true && headline.startsWith("No accidents");
+
+  if (accidents.length === 0)
+    return (
+      // All clear, or unknown: one slim line.
+      <div className={`nh-card border ${clear ? "border-primary/60" : ""} ${className}`}>
+        <Link to="/traffic" className="flex min-h-14 items-center gap-3 px-4 py-3">
+          <TrafficCone aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+          <span className="min-w-0 flex-1 text-base font-bold text-foreground">
+            {isLoading ? "Checking traffic…" : clear ? "No accidents reported" : headline}
+          </span>
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        </Link>
+        <RoadworkTile />
+      </div>
+    );
+
+  return (
+    <div
+      className={`nh-card border border-destructive/70 shadow-[0_0_28px_-4px_var(--color-destructive)] ${className}`}
+    >
+      <div className="px-4 pt-3">
+        <Link to="/traffic" className="flex items-end justify-between gap-3">
+          <span className="min-w-0">
+            <span className="flex items-center gap-2.5">
+              <TrafficCone aria-hidden="true" className="size-7 shrink-0 text-destructive" />
+              <span className="text-4xl font-black leading-none tracking-tight text-foreground">
+                {accidents.length} {accidents.length === 1 ? "accident" : "accidents"}
+              </span>
+            </span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              Police reports, last 90 minutes
+              {near ? " · nearest first" : ""}
+              {isError ? " · couldn’t update" : ""}
+            </span>
+          </span>
+        </Link>
+        <div className="mt-2 divide-y divide-white/10 border-t border-white/10">
+          {top.map((r) => (
+            <Row key={r.id} r={r} now={now} near={near} />
+          ))}
+        </div>
+        <Link
+          to="/traffic"
+          className="flex min-h-11 items-center justify-between gap-2 border-t border-white/10 text-base font-bold text-primary"
+        >
+          {accidents.length > 3 ? `${accidents.length - 3} more, and all reports` : "All reports"}
+          <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+        </Link>
+      </div>
+      <RoadworkTile />
+    </div>
+  );
+}
