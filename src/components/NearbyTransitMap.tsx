@@ -327,7 +327,7 @@ export default function NearbyTransitMap({
     if (points.length > 1)
       map.fitBounds(L.latLngBounds(points), {
         paddingTopLeft: [56, 130],
-        paddingBottomRight: [56, 56 + coverRef.current],
+        paddingBottomRight: [56, 110 + coverRef.current],
         maxZoom: 13,
       });
     else map.setView([userRef.current.lat, userRef.current.lon], located ? 14 : 10);
@@ -348,7 +348,7 @@ export default function NearbyTransitMap({
     if (points.length > 1)
       map.flyToBounds(L.latLngBounds(points), {
         paddingTopLeft: [56, 130],
-        paddingBottomRight: [56, 56 + coverRef.current],
+        paddingBottomRight: [56, 110 + coverRef.current],
         maxZoom: 13,
         ...flyMotion(0.4),
       });

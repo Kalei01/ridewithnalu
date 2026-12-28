@@ -165,6 +165,7 @@ export function addTrafficOverlay(
       gl.on("error", () => {
         if (!gl.isStyleLoaded()) onUnavailable();
       });
+      map.attributionControl?.setPrefix(false); // room for both credits on a phone
       map.attributionControl?.addAttribution("Traffic © Mapbox");
       map.on("move", follow);
       map.on("resize", resize);
