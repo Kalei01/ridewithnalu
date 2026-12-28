@@ -5,7 +5,6 @@ import { UsagePing } from "@/components/UsagePing";
 import { funnelLanding, funnelStep } from "@/lib/funnel";
 import { landingStep } from "@/lib/funnel-steps";
 import { visitRef } from "@/lib/ref-source";
-import { useHomePreview } from "@/lib/home-preview";
 import { WeeklyStatsSync } from "@/components/WeeklyStatsSync";
 import { parseSharedDestination } from "@/lib/share-trip";
 import { markLinkTripVisit } from "@/lib/link-trip";
@@ -34,7 +33,8 @@ import { AuthProvider, useAuth } from "../hooks/use-auth";
 import { Toaster } from "../components/ui/sonner";
 import { initGoogleAnalytics, trackGooglePageView } from "../lib/google-analytics";
 import { onAnalyticsConsentChange } from "../lib/analytics";
-import { HomeLanding } from "../components/home/HomeLanding";
+import { FirstVisitContext, HomeAbout } from "../components/home/HomeAbout";
+import { HomeFirstPaint } from "../components/home/HomeFirstPaint";
 import { timeOfDay } from "../lib/time-of-day";
 import { useSeason } from "../hooks/use-season";
 import { SEASON_OFF_SCRIPT } from "../lib/seasons";
@@ -243,7 +243,6 @@ function AppRouteGate() {
     window.addEventListener("appinstalled", onInstalled);
     return () => window.removeEventListener("appinstalled", onInstalled);
   }, []);
-  const homePreview = useHomePreview();
   const entryPath = useRef(pathname);
   // Anonymous funnel: where did this visit land (introduction, guide page or the app)?
   useEffect(() => {
@@ -275,21 +274,31 @@ function AppRouteGate() {
   // engines and AI assistants an empty "Getting things ready" screen.
   if (isPublicContentPath(pathname)) return <Outlet />;
 
-  // A first signed-out visit to "/" shows the introduction in place, with no
-  // redirect, so search engines and new visitors get a real page at "/".
-  // While the browser hasn't been checked yet (always the case on the server),
-  // the introduction is rendered; the head script swaps it for the loading
-  // screen in a returning visitor's browser, so they never see it flash.
-  const showIntroduction =
-    pathname === "/" && !sharedTrip && !user && welcomeSeen !== true && !homePreview;
-  if (showIntroduction) {
+  // A first signed-out visit to "/" is the app itself, with a short "About Nalu" under it, so
+  // search engines and new visitors get real text at "/". While the browser hasn't been checked
+  // yet (always the case on the server) that text is rendered; the head script swaps it for the
+  // loading screen in a returning visitor's browser, so they never see it flash.
+  const firstVisit = pathname === "/" && !sharedTrip && !user && welcomeSeen !== true;
+  if (firstVisit) {
     return (
       <>
         <div className="nalu-returning-only">
           <LoadingScreen />
         </div>
         <div className="nalu-first-visit-only">
-          <HomeLanding onStart={() => setWelcomeSeen(true)} markSeenOnMount={false} />
+          {welcomeSeen === null || loading ? (
+            <>
+              <HomeFirstPaint />
+              <div className="mx-auto w-full max-w-[680px] px-5 pb-12">
+                <HomeAbout />
+              </div>
+            </>
+          ) : (
+            // The app shows the same section itself, under Browse only.
+            <FirstVisitContext.Provider value={true}>
+              <Outlet />
+            </FirstVisitContext.Provider>
+          )}
         </div>
       </>
     );

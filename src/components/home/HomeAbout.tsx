@@ -1,14 +1,18 @@
+import { createContext } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { GUIDES, TRIP_GUIDES } from "@/components/guides/guides";
 import { LegalFooter } from "@/components/LegalFooter";
 import { WhyNalu } from "@/components/WhyNalu";
-import { FAQ } from "./HomeLanding";
+import { FAQ, PLAN_AHEAD_LINKS } from "./HomeLanding";
+
+/** True on a first visit, so the Browse screen (and only it) shows the About section. */
+export const FirstVisitContext = createContext(false);
 
 const SUMMARY =
   "flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-base font-semibold [&::-webkit-details-marker]:hidden";
 
-/** The quiet bottom of the new home page: what Nalu is, folded until tapped. */
+/** The quiet bottom of the home page for a first visit (and search engines): what Nalu is. */
 export function HomeAbout() {
   return (
     <section aria-labelledby="about-nalu" className="mt-10 border-t border-white/10 pt-6">
@@ -33,13 +37,18 @@ export function HomeAbout() {
             <ChevronDown aria-hidden="true" className="nh-chevron size-4 shrink-0" />
           </summary>
           <ul className="px-4 pb-3">
-            {TRIP_GUIDES.map((slug) => (
-              <li key={slug}>
-                <Link
-                  to={GUIDES[slug].path}
-                  className="flex min-h-11 items-center text-base font-semibold text-primary"
-                >
-                  {GUIDES[slug].name}
+            {[
+              ...TRIP_GUIDES.map((slug) => [
+                GUIDES[slug].path,
+                GUIDES[slug].name,
+                GUIDES[slug].summary,
+              ]),
+              ...PLAN_AHEAD_LINKS,
+            ].map(([to, title, body]) => (
+              <li key={to}>
+                <Link to={to!} className="block min-h-11 py-2">
+                  <span className="block text-base font-semibold text-primary">{title}</span>
+                  <span className="block text-sm leading-6 text-muted-foreground">{body}</span>
                 </Link>
               </li>
             ))}

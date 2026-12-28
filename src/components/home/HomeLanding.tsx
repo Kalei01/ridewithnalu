@@ -42,7 +42,7 @@ export const FAQ = [
   ],
 ] as const;
 
-const PLAN_AHEAD_LINKS = [
+export const PLAN_AHEAD_LINKS = [
   [
     "/guides",
     "All commute guides",

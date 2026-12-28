@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazy, useContext } from "react";
 import { profileFirstName, nearbyServiceLabel, nearbyChipTitle } from "@/lib/commute-model";
 import {
   alohaGreeting,
@@ -53,8 +53,7 @@ import {
 } from "@/components/ui/select";
 import { HOLO_FARES } from "@/lib/fares";
 import { TONE_CLASS } from "@/components/commute/H1ConditionsCard";
-import { HomeAbout } from "@/components/home/HomeAbout";
-import { useHomePreview } from "@/lib/home-preview";
+import { FirstVisitContext, HomeAbout } from "@/components/home/HomeAbout";
 import { TrafficTile, useTrafficNow } from "@/components/commute/TrafficTile";
 import { RECENT_MS, byNearest, clock, isDriverReport, milesBetween } from "@/lib/traffic-view";
 
@@ -233,7 +232,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
       ? "Nearest Skyline"
       : "Skyline";
 
-  const homePreview = useHomePreview();
+  const firstVisit = useContext(FirstVisitContext);
   const whereTo = (
     <button
       type="button"
@@ -310,14 +309,10 @@ export function BrowseScreen(props: BrowseScreenProps) {
           {/* The Home/Work shortcut cards below already start these trips in one tap. */}
 
           <DataExpiryNotice />
-          {homePreview && (
-            <>
-              <h1 className="mt-4 text-xl font-bold leading-7">
-                Drive, TheBus or Skyline? See the fastest way right now.
-              </h1>
-              {whereTo}
-            </>
-          )}
+          <h1 className="mt-4 text-xl font-bold leading-7">
+            Drive, TheBus or Skyline? See the fastest way right now.
+          </h1>
+          {whereTo}
           <TrafficTile className="mt-4" near={browseUserPoint} />
           {!online && (
             <p
@@ -345,8 +340,6 @@ export function BrowseScreen(props: BrowseScreenProps) {
               <WeeklyDigestCard />
             </>
           )}
-
-          {!homePreview && whereTo}
 
           <div className="nh-rail-scroll mt-3" role="group" aria-label="Quick destinations">
             {/* Home and Work have their own cards just below; avoid showing them twice. */}
@@ -863,7 +856,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
             </div>
           </>
         )}
-        {homePreview && <HomeAbout />}
+        {firstVisit && <HomeAbout />}
       </div>
       {setupDialog}
     </main>

@@ -16,6 +16,8 @@ Read first, every session. Rules for keeping it current and small: `docs/passdow
 ## Top priority (Josh, Dec 27 HST)
 - **Live traffic at `/traffic`** (public, indexed): police reports island-wide, tap for map, on-device "near me"; cards on Browse and the welcome page. Josh wants it found by people, Facebook most of all. Code: `src/lib/traffic-*.ts`, `src/routes/traffic.tsx`, `TrafficTile.tsx`. Next (ask Josh first): push alerts for accidents on a saved commute; rider reports; severity (police feed has none).
 
+- Home page (Dec 28): "/" opens the app for everyone; About section for first visits only (`HomeAbout.tsx`). Intro page lives on at /welcome only.
+
 ## In progress (who owns it)
 | Item | Owner / where | State |
 |---|---|---|
