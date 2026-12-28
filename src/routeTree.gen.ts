@@ -14,6 +14,7 @@ import { Route as BrowsePreviewRouteImport } from './routes/browse-preview'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as HowNaluWorksRouteImport } from './routes/how-nalu-works'
 import { Route as InstallRouteImport } from './routes/install'
+import { Route as MapPreviewRouteImport } from './routes/map-preview'
 import { Route as OahuCommuteRouteImport } from './routes/oahu-commute'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -68,6 +69,11 @@ const HowNaluWorksRoute = HowNaluWorksRouteImport.update({
 const InstallRoute = InstallRouteImport.update({
   id: '/install',
   path: '/install',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapPreviewRoute = MapPreviewRouteImport.update({
+  id: '/map-preview',
+  path: '/map-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OahuCommuteRoute = OahuCommuteRouteImport.update({
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/disclaimer': typeof DisclaimerRoute
   '/how-nalu-works': typeof HowNaluWorksRoute
   '/install': typeof InstallRoute
+  '/map-preview': typeof MapPreviewRoute
   '/oahu-commute': typeof OahuCommuteRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -270,6 +277,7 @@ export interface FileRoutesByTo {
   '/disclaimer': typeof DisclaimerRoute
   '/how-nalu-works': typeof HowNaluWorksRoute
   '/install': typeof InstallRoute
+  '/map-preview': typeof MapPreviewRoute
   '/oahu-commute': typeof OahuCommuteRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -308,6 +316,7 @@ export interface FileRoutesById {
   '/disclaimer': typeof DisclaimerRoute
   '/how-nalu-works': typeof HowNaluWorksRoute
   '/install': typeof InstallRoute
+  '/map-preview': typeof MapPreviewRoute
   '/oahu-commute': typeof OahuCommuteRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -347,6 +356,7 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/how-nalu-works'
     | '/install'
+    | '/map-preview'
     | '/oahu-commute'
     | '/privacy'
     | '/reset-password'
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/how-nalu-works'
     | '/install'
+    | '/map-preview'
     | '/oahu-commute'
     | '/privacy'
     | '/reset-password'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/how-nalu-works'
     | '/install'
+    | '/map-preview'
     | '/oahu-commute'
     | '/privacy'
     | '/reset-password'
@@ -459,6 +471,7 @@ export interface RootRouteChildren {
   DisclaimerRoute: typeof DisclaimerRoute
   HowNaluWorksRoute: typeof HowNaluWorksRoute
   InstallRoute: typeof InstallRoute
+  MapPreviewRoute: typeof MapPreviewRoute
   OahuCommuteRoute: typeof OahuCommuteRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -526,6 +539,13 @@ declare module '@tanstack/react-router' {
       path: '/install'
       fullPath: '/install'
       preLoaderRoute: typeof InstallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map-preview': {
+      id: '/map-preview'
+      path: '/map-preview'
+      fullPath: '/map-preview'
+      preLoaderRoute: typeof MapPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/oahu-commute': {
@@ -747,6 +767,7 @@ const rootRouteChildren: RootRouteChildren = {
   DisclaimerRoute: DisclaimerRoute,
   HowNaluWorksRoute: HowNaluWorksRoute,
   InstallRoute: InstallRoute,
+  MapPreviewRoute: MapPreviewRoute,
   OahuCommuteRoute: OahuCommuteRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
