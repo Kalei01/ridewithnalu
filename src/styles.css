@@ -758,3 +758,27 @@ html[data-nalu-returning] .nalu-first-visit-only {
     inset 3px 0 0 rgb(245, 158, 11),
     0 16px 40px rgba(0, 0, 0, 0.45) !important;
 }
+
+/* Traffic report tags on the Browse map */
+.leaflet-tooltip.nalu-road-tag {
+  border: 0;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.leaflet-tooltip.nalu-road-tag.is-serious {
+  background: #ef4444;
+  color: #fff;
+}
+.leaflet-tooltip.nalu-road-tag.is-minor {
+  background: #facc15;
+  color: #1a1a1a;
+}
+.leaflet-tooltip-top.nalu-road-tag.is-serious::before {
+  border-top-color: #ef4444;
+}
+.leaflet-tooltip-top.nalu-road-tag.is-minor::before {
+  border-top-color: #facc15;
+}

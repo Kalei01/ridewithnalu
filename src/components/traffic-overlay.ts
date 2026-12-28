@@ -1,58 +1,41 @@
 import L from "leaflet";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { roadStretch, type LngLat } from "@/lib/road-highlight";
 
-/** Live road speeds as continuous coloured lines, drawn over a Leaflet map's tiles. */
+/**
+ * Drawn over a Leaflet map's tiles: slowing and slow roads, and the stretch of
+ * road each police report is about. Free-flowing roads are left alone.
+ */
+export type RoadAlert = { lat: number; lon: number; serious: boolean };
+const EMPTY = { type: "FeatureCollection" as const, features: [] };
 const STYLE = {
   version: 8 as const,
   projection: { name: "mercator" as const },
-  sources: { traffic: { type: "vector" as const, url: "mapbox://mapbox.mapbox-traffic-v1" } },
+  sources: {
+    traffic: { type: "vector" as const, url: "mapbox://mapbox.mapbox-traffic-v1" },
+    alerts: { type: "geojson" as const, data: EMPTY },
+  },
   layers: [
     {
-      id: "nalu-road-speeds",
+      id: "nalu-slow-roads",
       type: "line" as const,
       source: "traffic",
       "source-layer": "traffic",
-      // Main roads always; side streets only when they are badly backed up.
-      filter: [
-        "any",
-        [
-          "in",
-          ["get", "class"],
-          ["literal", ["motorway", "motorway_link", "trunk", "primary", "secondary"]],
-        ],
-        ["in", ["get", "congestion"], ["literal", ["heavy", "severe"]]],
-      ],
-      layout: {
-        "line-cap": "round" as const,
-        "line-join": "round" as const,
-        // Slow stretches draw over free-flowing ones.
-        "line-sort-key": [
-          "match",
-          ["get", "congestion"],
-          "severe",
-          3,
-          "heavy",
-          2,
-          "moderate",
-          1,
-          0,
-        ],
-      },
+      filter: ["in", ["get", "congestion"], ["literal", ["moderate", "heavy", "severe"]]],
+      layout: { "line-cap": "round" as const, "line-join": "round" as const },
       paint: {
-        "line-color": [
-          "match",
-          ["get", "congestion"],
-          "low",
-          "#22c55e",
-          "moderate",
-          "#facc15",
-          "heavy",
-          "#f97316",
-          "severe",
-          "#ef4444",
-          "#64748b",
-        ],
+        "line-color": ["match", ["get", "congestion"], "moderate", "#facc15", "#ef4444"],
         "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 11, 3.5, 13, 5, 16, 10],
+      },
+    },
+    {
+      id: "nalu-alert-roads",
+      type: "line" as const,
+      source: "alerts",
+      layout: { "line-cap": "round" as const, "line-join": "round" as const },
+      paint: {
+        "line-color": ["case", ["get", "serious"], "#ef4444", "#facc15"],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 8, 6, 11, 8, 13, 10, 16, 16],
       },
     },
   ],
@@ -63,9 +46,18 @@ const STYLE = {
  * The drawing library is heavy, so it loads only after the map is up. If it
  * can't load, the map simply has no lines.
  */
-export function addTrafficOverlay(map: L.Map): () => void {
+export function addTrafficOverlay(map: L.Map): {
+  remove: () => void;
+  setAlerts: (alerts: RoadAlert[]) => void;
+} {
+  let current: RoadAlert[] = [];
+  let redraw = () => undefined as void;
+  const setAlerts = (alerts: RoadAlert[]) => {
+    current = alerts;
+    redraw();
+  };
   const token = import.meta.env["VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN"] as string | undefined;
-  if (!token) return () => undefined;
+  if (!token) return { remove: () => undefined, setAlerts };
   let removed = false;
   let undo = () => undefined as void;
   void import("mapbox-gl")
@@ -107,6 +99,30 @@ export function addTrafficOverlay(map: L.Map): () => void {
         follow();
         box.style.visibility = "visible";
       };
+      // The road under each report comes from the road lines already loaded for this view.
+      let drawn = "";
+      redraw = () => {
+        if (!gl.getSource("traffic")) return;
+        const lines: LngLat[][] = [];
+        for (const f of gl.querySourceFeatures("traffic", { sourceLayer: "traffic" })) {
+          if (f.geometry.type === "LineString") lines.push(f.geometry.coordinates as LngLat[]);
+          if (f.geometry.type === "MultiLineString")
+            lines.push(...(f.geometry.coordinates as LngLat[][]));
+        }
+        const features = current.flatMap((alert) =>
+          roadStretch(lines, alert).map((coordinates) => ({
+            type: "Feature" as const,
+            properties: { serious: alert.serious },
+            geometry: { type: "LineString" as const, coordinates },
+          })),
+        );
+        const next = JSON.stringify(features);
+        if (next === drawn) return; // setting the same lines again would loop on "idle"
+        drawn = next;
+        const source = gl.getSource("alerts") as import("mapbox-gl").GeoJSONSource | undefined;
+        source?.setData({ type: "FeatureCollection", features });
+      };
+      gl.on("idle", redraw);
       map.on("move", follow);
       map.on("resize", resize);
       map.on("zoomstart", hide);
@@ -122,8 +138,12 @@ export function addTrafficOverlay(map: L.Map): () => void {
       };
     })
     .catch(() => undefined);
-  return () => {
-    removed = true;
-    undo();
+  return {
+    remove: () => {
+      removed = true;
+      redraw = () => undefined;
+      undo();
+    },
+    setAlerts,
   };
 }

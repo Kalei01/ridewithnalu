@@ -196,6 +196,16 @@ export function BrowseScreen(props: BrowseScreenProps) {
     ...r.spot!,
     serious: r.kind === "collision" || r.kind === "closure",
     label: `${r.label}, ${r.place}, ${clock(r.atMs)}`,
+    tag:
+      r.kind === "collision"
+        ? "Accident"
+        : r.kind === "stalled"
+          ? "Stalled car"
+          : r.kind === "signal"
+            ? "Signal problem"
+            : r.kind === "closure"
+              ? "Closed"
+              : "Traffic incident",
   }));
   // Skyline has its own half of the card, so this list is buses only.
   const busStops = nearbyStops.filter((stop) => stop.routeType !== 1);

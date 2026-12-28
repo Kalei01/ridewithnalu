@@ -24,7 +24,12 @@ export type MapIncident = {
   /** Red for accidents and closures, yellow for the rest. */
   serious: boolean;
   label: string;
+  /** Short words for the tag on the map: "Accident". */
+  tag: string;
 };
+
+/** How many reports are tagged at once, so the map stays readable. */
+const TAGS = 5;
 
 type NearbyTransitMapProps = {
   /** False when we don't know where the rider is: no "you" dot, and the island as the view. */
@@ -97,6 +102,7 @@ export default function NearbyTransitMap({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const trafficRef = useRef<ReturnType<typeof addTrafficOverlay> | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
   const fittedStopsRef = useRef<string | null>(null);
@@ -130,10 +136,12 @@ export default function NearbyTransitMap({
     if (locationPane) locationPane.style.zIndex = "700";
     markersRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
-    const removeTraffic = addTrafficOverlay(map);
+    const traffic = addTrafficOverlay(map);
+    trafficRef.current = traffic;
 
     return () => {
-      removeTraffic();
+      traffic.remove();
+      trafficRef.current = null;
       removeMapSafely(map);
       mapRef.current = null;
       tileLayerRef.current = null;
@@ -249,19 +257,21 @@ export default function NearbyTransitMap({
     incidentLayerRef.current?.remove();
     const layer = L.layerGroup().addTo(map);
     incidentLayerRef.current = layer;
-    for (const item of incidentsRef.current) {
-      // A soft glow over the stretch of road: red for accidents, yellow for the rest.
-      const tooltip = document.createElement("span");
-      tooltip.textContent = item.label;
-      L.circleMarker([item.lat, item.lon], {
-        radius: 18,
-        stroke: false,
-        fillColor: item.serious ? "#ef4444" : "#facc15",
-        fillOpacity: 0.45,
+    trafficRef.current?.setAlerts(incidentsRef.current);
+    // A tag naming each nearby report; the road under it is coloured by the overlay.
+    incidentsRef.current.forEach((item, index) => {
+      const tag = document.createElement("span");
+      tag.textContent = item.tag;
+      tag.setAttribute("aria-label", item.label);
+      L.tooltip({
+        permanent: index < TAGS,
+        direction: "top",
+        className: `nalu-road-tag ${item.serious ? "is-serious" : "is-minor"}`,
       })
-        .bindTooltip(tooltip, { direction: "top" })
+        .setLatLng([item.lat, item.lon])
+        .setContent(tag)
         .addTo(layer);
-    }
+    });
     return () => {
       layer.remove();
     };
@@ -393,9 +403,8 @@ export default function NearbyTransitMap({
         </div>
       </div>
       <p className="pointer-events-none absolute left-3 top-16 z-[500] flex gap-2 rounded-full border border-border bg-background/90 px-3 py-1 text-xs font-semibold text-foreground">
-        <span className="text-green-400">Moving</span>
         <span className="text-yellow-300">Slowing</span>
-        <span className="text-red-400">Slow</span>
+        <span className="text-red-400">Slow or accident</span>
       </p>
       {previewStop && (
         <div
