@@ -125,6 +125,8 @@ export type BrowseScreenProps = {
 };
 
 const MAP_MILES = 12;
+/** Where the map looks when we don’t know where the rider is. */
+const ISLAND_CENTER = { lat: 21.34, lon: -157.93 };
 
 export function BrowseScreen(props: BrowseScreenProps) {
   const {
@@ -176,25 +178,25 @@ export function BrowseScreen(props: BrowseScreenProps) {
     user,
   } = props;
   const profileName = profileFirstName(user);
-  const { data: traffic } = useTrafficNow(Boolean(browseUserPoint));
+  const { data: traffic } = useTrafficNow();
   // Road reports with a known spot, from the last 90 minutes, nearest first.
-  const mapIncidents =
-    browseUserPoint && traffic?.checked
-      ? byNearest(
-          traffic.reports.filter(
-            (r) => r.spot && !isDriverReport(r) && traffic.nowMs - r.atMs <= RECENT_MS,
-          ),
-          browseUserPoint,
-        )
+  const placed = traffic?.checked
+    ? traffic.reports.filter(
+        (r) => r.spot && !isDriverReport(r) && traffic.nowMs - r.atMs <= RECENT_MS,
+      )
+    : [];
+  const mapIncidents = (
+    browseUserPoint
+      ? byNearest(placed, browseUserPoint)
           // Farther than this would zoom the map out to half the island.
           .filter((r) => milesBetween(browseUserPoint, r.spot!) <= MAP_MILES)
-          .map((r) => ({
-            id: r.id,
-            ...r.spot!,
-            serious: r.kind === "collision" || r.kind === "closure",
-            label: `${r.label}, ${r.place}, ${clock(r.atMs)}`,
-          }))
-      : [];
+      : placed
+  ).map((r) => ({
+    id: r.id,
+    ...r.spot!,
+    serious: r.kind === "collision" || r.kind === "closure",
+    label: `${r.label}, ${r.place}, ${clock(r.atMs)}`,
+  }));
   // Skyline has its own half of the card, so this list is buses only.
   const busStops = nearbyStops.filter((stop) => stop.routeType !== 1);
   const selectedBusStop =
@@ -350,7 +352,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
       </div>
 
       <div className="mx-auto flex w-full max-w-[440px] flex-col pb-[max(2rem,env(safe-area-inset-bottom))] nh-pad-x">
-        {browseUserPoint && (
+        {activeRegion().hasTransit && (
           <section
             className="nh-island-card relative h-[44dvh] min-h-[320px] max-h-[470px]"
             aria-label="Nearby transit map"
@@ -372,7 +374,8 @@ export function BrowseScreen(props: BrowseScreenProps) {
                 }
               >
                 <NearbyTransitMap
-                  userPoint={browseUserPoint}
+                  userPoint={browseUserPoint ?? ISLAND_CENTER}
+                  located={Boolean(browseUserPoint)}
                   incidents={mapIncidents}
                   stops={nearbyStops.map((stop) => ({
                     stopId: stop.stopId,
@@ -398,14 +401,16 @@ export function BrowseScreen(props: BrowseScreenProps) {
               </Suspense>
             </ClientOnly>
 
-            <div className="absolute left-3 top-3 z-[500] flex items-center gap-2 rounded-full border border-white/12 bg-background/90 px-3 py-2 backdrop-blur-md">
-              <span
-                role="img"
-                className="size-3 rounded-full border-2 border-foreground bg-location shadow-[0_0_10px_var(--color-location)]"
-                aria-label="Your location"
-              />
-              <span className="text-xs font-semibold text-foreground">You</span>
-            </div>
+            {browseUserPoint && (
+              <div className="absolute left-3 top-3 z-[500] flex items-center gap-2 rounded-full border border-white/12 bg-background/90 px-3 py-2 backdrop-blur-md">
+                <span
+                  role="img"
+                  className="size-3 rounded-full border-2 border-foreground bg-location shadow-[0_0_10px_var(--color-location)]"
+                  aria-label="Your location"
+                />
+                <span className="text-xs font-semibold text-foreground">You</span>
+              </div>
+            )}
           </section>
         )}
 
@@ -816,9 +821,6 @@ export function BrowseScreen(props: BrowseScreenProps) {
                 </p>
               )}
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Weather: NWS · Air quality: AirNow / EPA
-            </p>
           </>
         )}
       </div>

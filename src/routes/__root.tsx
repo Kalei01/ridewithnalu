@@ -168,7 +168,7 @@ function RootComponent() {
   );
 }
 
-const PUBLIC_PAGES = new Set(["/welcome", "/install", "/oahu-commute", "/roadwork", "/traffic", "/map-preview", "/privacy", "/terms", "/disclaimer", "/how-nalu-works"]);
+const PUBLIC_PAGES = new Set(["/welcome", "/install", "/oahu-commute", "/roadwork", "/traffic", "/privacy", "/terms", "/disclaimer", "/how-nalu-works"]);
 
 /** Pages anyone (and any search engine) can read without the app's sign-in check. */
 export function isPublicContentPath(pathname: string): boolean {

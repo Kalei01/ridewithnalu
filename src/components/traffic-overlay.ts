@@ -1,0 +1,129 @@
+import L from "leaflet";
+import "mapbox-gl/dist/mapbox-gl.css";
+
+/** Live road speeds as continuous coloured lines, drawn over a Leaflet map's tiles. */
+const STYLE = {
+  version: 8 as const,
+  projection: { name: "mercator" as const },
+  sources: { traffic: { type: "vector" as const, url: "mapbox://mapbox.mapbox-traffic-v1" } },
+  layers: [
+    {
+      id: "nalu-road-speeds",
+      type: "line" as const,
+      source: "traffic",
+      "source-layer": "traffic",
+      // Main roads always; side streets only when they are badly backed up.
+      filter: [
+        "any",
+        [
+          "in",
+          ["get", "class"],
+          ["literal", ["motorway", "motorway_link", "trunk", "primary", "secondary"]],
+        ],
+        ["in", ["get", "congestion"], ["literal", ["heavy", "severe"]]],
+      ],
+      layout: {
+        "line-cap": "round" as const,
+        "line-join": "round" as const,
+        // Slow stretches draw over free-flowing ones.
+        "line-sort-key": [
+          "match",
+          ["get", "congestion"],
+          "severe",
+          3,
+          "heavy",
+          2,
+          "moderate",
+          1,
+          0,
+        ],
+      },
+      paint: {
+        "line-color": [
+          "match",
+          ["get", "congestion"],
+          "low",
+          "#22c55e",
+          "moderate",
+          "#facc15",
+          "heavy",
+          "#f97316",
+          "severe",
+          "#ef4444",
+          "#64748b",
+        ],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2, 11, 3.5, 13, 5, 16, 10],
+      },
+    },
+  ],
+};
+
+/**
+ * Adds the live traffic lines to `map`; returns a function that removes them.
+ * The drawing library is heavy, so it loads only after the map is up. If it
+ * can't load, the map simply has no lines.
+ */
+export function addTrafficOverlay(map: L.Map): () => void {
+  const token = import.meta.env["VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN"] as string | undefined;
+  if (!token) return () => undefined;
+  let removed = false;
+  let undo = () => undefined as void;
+  void import("mapbox-gl")
+    .then(({ default: mapboxgl }) => {
+      if (removed) return;
+      const pane = map.getPane("nalu-traffic") ?? map.createPane("nalu-traffic");
+      pane.style.zIndex = "250"; // above the map tiles, below every marker
+      pane.style.pointerEvents = "none";
+      const box = L.DomUtil.create("div", "", pane);
+      const size = () => {
+        const { x, y } = map.getSize();
+        box.style.width = `${x}px`;
+        box.style.height = `${y}px`;
+      };
+      size();
+      mapboxgl.accessToken = token;
+      const gl = new mapboxgl.Map({
+        container: box,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        style: STYLE as any,
+        interactive: false,
+        attributionControl: false,
+        center: [map.getCenter().lng, map.getCenter().lat],
+        zoom: map.getZoom() - 1, // Mapbox tiles are twice the size of Leaflet's
+      });
+      const follow = () => {
+        L.DomUtil.setPosition(box, map.containerPointToLayerPoint([0, 0]));
+        const c = map.getCenter();
+        gl.jumpTo({ center: [c.lng, c.lat], zoom: map.getZoom() - 1 });
+      };
+      const resize = () => {
+        size();
+        gl.resize();
+        follow();
+      };
+      // Lines can't ride Leaflet's zoom animation, so they step out for it.
+      const hide = () => (box.style.visibility = "hidden");
+      const show = () => {
+        follow();
+        box.style.visibility = "visible";
+      };
+      map.on("move", follow);
+      map.on("resize", resize);
+      map.on("zoomstart", hide);
+      map.on("zoomend", show);
+      follow();
+      undo = () => {
+        map.off("move", follow);
+        map.off("resize", resize);
+        map.off("zoomstart", hide);
+        map.off("zoomend", show);
+        gl.remove();
+        box.remove();
+      };
+    })
+    .catch(() => undefined);
+  return () => {
+    removed = true;
+    undo();
+  };
+}

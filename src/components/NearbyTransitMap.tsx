@@ -2,6 +2,7 @@ import { flyMotion, prefersReducedMotion } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 import { removeMapSafely } from "@/lib/leaflet-safe";
 import L from "leaflet";
+import { addTrafficOverlay } from "@/components/traffic-overlay";
 import { LocateFixed, Map, Maximize, Satellite, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -26,6 +27,8 @@ export type MapIncident = {
 };
 
 type NearbyTransitMapProps = {
+  /** False when we don't know where the rider is: no "you" dot, and the island as the view. */
+  located?: boolean;
   /** Traffic reports, nearest first. While there are any, the map opens wide enough to show them. */
   incidents?: MapIncident[];
   userPoint: { lat: number; lon: number };
@@ -75,6 +78,7 @@ function markerIcon(kind: "rail" | "bus", selected: boolean) {
 
 export default function NearbyTransitMap({
   incidents = [],
+  located = true,
   userPoint,
   stops,
   selectedStopId,
@@ -126,8 +130,10 @@ export default function NearbyTransitMap({
     if (locationPane) locationPane.style.zIndex = "700";
     markersRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+    const removeTraffic = addTrafficOverlay(map);
 
     return () => {
+      removeTraffic();
       removeMapSafely(map);
       mapRef.current = null;
       tileLayerRef.current = null;
@@ -172,17 +178,19 @@ export default function NearbyTransitMap({
     markers.clearLayers();
     userDotRef.current = null;
 
-    userDotRef.current = L.circleMarker([userRef.current.lat, userRef.current.lon], {
-      pane: "nalu-location-pane",
-      radius: 7,
-      color: "var(--color-foreground)",
-      weight: 3,
-      fillColor: "var(--color-location)",
-      fillOpacity: 1,
-      className: "nalu-location-dot",
-    })
-      .bindTooltip("Your location", { direction: "top", offset: [0, -10] })
-      .addTo(markers);
+    if (located) {
+      userDotRef.current = L.circleMarker([userRef.current.lat, userRef.current.lon], {
+        pane: "nalu-location-pane",
+        radius: 7,
+        color: "var(--color-foreground)",
+        weight: 3,
+        fillColor: "var(--color-location)",
+        fillOpacity: 1,
+        className: "nalu-location-dot",
+      })
+        .bindTooltip("Your location", { direction: "top", offset: [0, -10] })
+        .addTo(markers);
+    }
 
     for (const stop of stops) {
       const marker = L.marker([stop.lat, stop.lon], {
@@ -197,7 +205,7 @@ export default function NearbyTransitMap({
       marker.bindTooltip(tooltip, { direction: "top", offset: [0, -18] });
       marker.addTo(markers);
     }
-  }, [stopsSignature, selectedStopId, previewStopId]);
+  }, [stopsSignature, selectedStopId, previewStopId, located]);
 
   // Move the selected pin into the open space above the bottom preview card.
   useEffect(() => {
@@ -242,46 +250,28 @@ export default function NearbyTransitMap({
     const layer = L.layerGroup().addTo(map);
     incidentLayerRef.current = layer;
     for (const item of incidentsRef.current) {
-      const color = item.serious ? "#ef4444" : "#facc15";
-      const at: L.LatLngTuple = [item.lat, item.lon];
-      const mark = item.exact
-        ? L.circleMarker(at, {
-            radius: 9,
-            color: "#fff",
-            weight: 2,
-            fillColor: color,
-            fillOpacity: 1,
-          })
-        : L.circle(at, {
-            radius: item.radiusM,
-            color,
-            weight: 3,
-            fillColor: color,
-            fillOpacity: 0.3,
-          });
+      // A soft glow over the stretch of road: red for accidents, yellow for the rest.
       const tooltip = document.createElement("span");
       tooltip.textContent = item.label;
-      mark.bindTooltip(tooltip, { direction: "top" }).addTo(layer);
-      // A dot in the middle keeps a small circle visible when the map is zoomed out.
-      if (!item.exact)
-        L.circleMarker(at, {
-          radius: 6,
-          color: "#fff",
-          weight: 2,
-          fillColor: color,
-          fillOpacity: 1,
-        })
-          .bindTooltip(tooltip.cloneNode(true) as HTMLElement, { direction: "top" })
-          .addTo(layer);
+      L.circleMarker([item.lat, item.lon], {
+        radius: 18,
+        stroke: false,
+        fillColor: item.serious ? "#ef4444" : "#facc15",
+        fillOpacity: 0.45,
+      })
+        .bindTooltip(tooltip, { direction: "top" })
+        .addTo(layer);
     }
     return () => {
       layer.remove();
     };
   }, [incidentSignature]);
 
+  const locatedRef = useRef(located);
+  locatedRef.current = located;
   /** The rider plus the three nearest reports; with no reports, the rider and nearby stops. */
   const viewPoints = (): L.LatLngExpression[] => [
-    [userRef.current.lat, userRef.current.lon],
+    ...(locatedRef.current ? [[userRef.current.lat, userRef.current.lon] as L.LatLngTuple] : []),
     ...(incidentsRef.current.length
       ? incidentsRef.current.slice(0, 3).map((i) => [i.lat, i.lon] as L.LatLngTuple)
       : stops.map((stop) => [stop.lat, stop.lon] as L.LatLngTuple)),
@@ -298,7 +288,7 @@ export default function NearbyTransitMap({
   // Fit the viewport once per set of stops and reports, never on each GPS tick.
   useEffect(() => {
     const map = mapRef.current;
-    const signature = `${stopsSignature}#${fitSignature}`;
+    const signature = `${located}#${stopsSignature}#${fitSignature}`;
     if (!map || fittedStopsRef.current === signature) return;
     // Once the rider has moved the map themselves, a new report doesn't yank it back.
     if (fittedStopsRef.current !== null && touchedRef.current) return;
@@ -311,8 +301,8 @@ export default function NearbyTransitMap({
         paddingBottomRight: [56, 56 + coverRef.current],
         maxZoom: 13,
       });
-    else map.setView([userRef.current.lat, userRef.current.lon], 14);
-  }, [stopsSignature, fitSignature]);
+    else map.setView([userRef.current.lat, userRef.current.lon], located ? 14 : 10);
+  }, [stopsSignature, fitSignature, located]);
 
   // The live dot slides to the new position without moving the viewport.
   useEffect(() => {
@@ -402,6 +392,11 @@ export default function NearbyTransitMap({
           </Button>
         </div>
       </div>
+      <p className="pointer-events-none absolute left-3 top-16 z-[500] flex gap-2 rounded-full border border-border bg-background/90 px-3 py-1 text-xs font-semibold text-foreground">
+        <span className="text-green-400">Moving</span>
+        <span className="text-yellow-300">Slowing</span>
+        <span className="text-red-400">Slow</span>
+      </p>
       {previewStop && (
         <div
           ref={cardRef}
