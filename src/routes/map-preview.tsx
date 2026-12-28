@@ -38,7 +38,7 @@ function MapPreview() {
       <div className="px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
         <h1 className="text-2xl font-black">Traffic map (preview)</h1>
         <p className="mt-1 text-base text-muted-foreground">
-          Yellow and red roads are slow right now. Dots are police reports.
+          Yellow roads are slowing, orange and red are slow. Dots are police reports.
         </p>
       </div>
       <div className="min-h-0 flex-1">

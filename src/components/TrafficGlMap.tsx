@@ -39,6 +39,35 @@ export default function TrafficGlMap({
     map.on("error", () => {
       if (!map.isStyleLoaded()) setFailed(true);
     });
+    // Thick lines on slow roads only, so they read at a glance. The style's own thin traffic
+    // lines are hidden so nothing is drawn twice.
+    map.on("load", () => {
+      for (const layer of map.getStyle()?.layers ?? []) {
+        if (/traffic|congestion/i.test(layer.id))
+          map.setLayoutProperty(layer.id, "visibility", "none");
+      }
+      map.addSource("nalu-traffic", { type: "vector", url: "mapbox://mapbox.mapbox-traffic-v1" });
+      map.addLayer({
+        id: "nalu-slow-roads",
+        type: "line",
+        source: "nalu-traffic",
+        "source-layer": "traffic",
+        filter: ["in", ["get", "congestion"], ["literal", ["moderate", "heavy", "severe"]]],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": [
+            "match",
+            ["get", "congestion"],
+            "moderate",
+            "#facc15",
+            "heavy",
+            "#f97316",
+            "#ef4444",
+          ],
+          "line-width": ["interpolate", ["linear"], ["zoom"], 9, 4, 13, 8, 16, 14],
+        },
+      });
+    });
     mapRef.current = map;
     return () => {
       map.remove();
