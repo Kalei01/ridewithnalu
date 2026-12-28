@@ -2,7 +2,7 @@ import { flyMotion, prefersReducedMotion } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 import { removeMapSafely } from "@/lib/leaflet-safe";
 import L from "leaflet";
-import { FOCUS_EVENT } from "@/lib/banner-preview";
+import { FOCUS_EVENT } from "@/lib/map-focus";
 import { addTrafficOverlay } from "@/components/traffic-overlay";
 import { LocateFixed, Map, Maximize, Satellite, X } from "lucide-react";
 import { Button } from "@/components/ui/button";

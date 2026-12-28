@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, MapPin, TrafficCone } from "lucide-react";
 import { RoadworkTile } from "@/components/commute/RoadworkTile";
-import { useTrafficNow } from "@/components/commute/TrafficTile";
-import { FOCUS_EVENT } from "@/lib/banner-preview";
+import { useTrafficNow } from "@/components/commute/use-traffic-now";
+import { FOCUS_EVENT } from "@/lib/map-focus";
 import {
   RECENT_MS,
   ago,
@@ -34,12 +34,19 @@ function Row({ r, now, near }: { r: TrafficReport; now: number; near: Point | nu
     distance(r, near),
   ].filter(Boolean);
   const body = (
-    <span className={`flex w-full gap-3 py-2.5 ${old ? "opacity-55" : ""}`}>
-      <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full bg-destructive" />
+    <span className="flex w-full gap-3 py-2.5">
+      <span
+        aria-hidden="true"
+        className={`mt-2 size-2.5 shrink-0 rounded-full bg-destructive ${old ? "opacity-50" : ""}`}
+      />
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="text-xl font-bold leading-7 text-foreground">{r.place}</span>
-          <span className="shrink-0 text-sm font-semibold text-muted-foreground">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span
+            className={`min-w-0 flex-auto text-xl font-bold leading-7 ${old ? "text-foreground/70" : "text-foreground"}`}
+          >
+            {r.place}
+          </span>
+          <span className="ml-auto whitespace-nowrap text-sm font-semibold text-muted-foreground">
             {ago(r.atMs, now)}
           </span>
         </span>
@@ -70,7 +77,7 @@ function Row({ r, now, near }: { r: TrafficReport; now: number; near: Point | nu
   );
 }
 
-/** The refined Browse traffic banner (preview). */
+/** Browse: police-reported accidents right now, readable at a glance. */
 export function TrafficBanner({
   className = "",
   near = null,
@@ -89,20 +96,42 @@ export function TrafficBanner({
     : "Can’t get police reports right now. That doesn’t mean the roads are clear.";
   const clear = !isError && data?.checked === true && headline.startsWith("No accidents");
 
-  if (accidents.length === 0)
+  if (accidents.length === 0) {
+    // All clear, or unknown: a short two-line strip.
+    const quiet = data?.checked === true && !clear;
+    const title = isLoading
+      ? "Checking traffic…"
+      : clear
+        ? "No accidents reported"
+        : quiet
+          ? "No recent police reports"
+          : "Police reports unavailable";
+    const detail = isLoading
+      ? null
+      : clear
+        ? "Police reports, last 90 minutes"
+        : quiet
+          ? "Can’t tell what’s happening now."
+          : "That doesn’t mean the roads are clear.";
     return (
-      // All clear, or unknown: one slim line.
       <div className={`nh-card border ${clear ? "border-primary/60" : ""} ${className}`}>
         <Link to="/traffic" className="flex min-h-14 items-center gap-3 px-4 py-3">
           <TrafficCone aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 flex-1 text-base font-bold text-foreground">
-            {isLoading ? "Checking traffic…" : clear ? "No accidents reported" : headline}
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-bold text-foreground">{title}</span>
+            {detail ? (
+              <span className="block text-sm text-muted-foreground">
+                {detail}
+                {isError && data ? " Couldn’t update." : ""}
+              </span>
+            ) : null}
           </span>
           <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </Link>
         <RoadworkTile />
       </div>
     );
+  }
 
   return (
     <div
