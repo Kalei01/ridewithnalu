@@ -111,7 +111,7 @@ describe("freeway gazetteer", () => {
     });
     // A bare "Moanalua" could be the road or the freeway: not guessed.
     expect(placeOnFreeway("H1 FWY EB / MOANALUA")?.match).toBe("line");
-    expect(placeOnFreeway("H1 FWY EB / KUNIA RD ON-RAMP")?.match).toBe("line");
+    expect(placeOnFreeway("H1 FWY EB / KUNIA RD ON-RAMP")).toMatchObject({ node: "kunia" });
     expect(placeOnFreeway("H1 FWY EB / H201")).toMatchObject({ node: "halawa", verified: true });
     expect(placeOnFreeway("H1 FWY WB / SOMEWHERE")?.match).toBe("line");
     expect(placeOnFreeway("KAMEHAMEHA HWY / KAIAHUA ST")).toBeNull();
@@ -597,5 +597,32 @@ describe("a street the route never drives", () => {
     ];
     const found = hpdIncidentsForRoute([placed!], { path, roads: ["H-1 East"] }, NOW)[0]!;
     expect(found.onRoute).toBe(false);
+  });
+});
+
+describe("exits added from map data", () => {
+  it("places the police wording for them, approximately, so they never alert", () => {
+    for (const text of [
+      "H1 EB / PALI",
+      "H1 WB / KAAMILO",
+      "H1 EB / KUNIA",
+      "H1 EB / MAKAKILO",
+      "H1 EB / WAKEA",
+      "H1 WB / KAAHELE",
+      "H1 WB / KAONOHI",
+      "H1 WB / NORTH SOUTH",
+    ]) {
+      const found = placeOnFreeway(text);
+      expect(found?.match, text).toBe("exit");
+      expect(found?.verified, text).toBe(false);
+    }
+  });
+});
+
+describe("Pali is only Pali", () => {
+  it("does not put longer street names on the downtown exit", () => {
+    expect(placeOnFreeway("H1 WB / PALI MOMI ST")?.match).toBe("line");
+    expect(placeOnFreeway("H1 WB / NUUANU PALI DR")?.node).not.toBe("pali");
+    expect(placeOnFreeway("H1 EB / PALI HWY")?.node).toBe("pali");
   });
 });

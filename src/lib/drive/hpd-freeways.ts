@@ -35,6 +35,8 @@ type Node = {
   lon: number;
   /** True only when the position comes from a real exit / ramp maneuver on a live route (see `source`). */
   verified: boolean;
+  /** The alias must be the whole cross street, not part of a longer name. */
+  wholeName?: boolean;
   source: string;
 };
 type Freeway = { id: FreewayId; label: string; nodes: Node[] };
@@ -50,6 +52,20 @@ export const FREEWAYS: Freeway[] = [
     label: "H-1",
     nodes: [
       {
+        names: ["wakea"],
+        lat: 21.33606,
+        lon: -158.08344,
+        verified: false,
+        source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
+      },
+      {
+        names: ["makakilo"],
+        lat: 21.3422,
+        lon: -158.07779,
+        verified: false,
+        source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
+      },
+      {
         names: ["kapolei pkwy", "kalaeloa blvd"],
         lat: 21.35141,
         lon: -158.06759,
@@ -57,11 +73,25 @@ export const FREEWAYS: Freeway[] = [
         source: `snapped onto the real freeway line; position along the line is an estimate`,
       },
       {
+        names: ["north south"],
+        lat: 21.36642,
+        lon: -158.06028,
+        verified: false,
+        source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
+      },
+      {
         names: ["kualakai", "kualakai pkwy", "uhwo", "east kapolei"],
         lat: 21.36761,
         lon: -158.05868,
         verified: true,
         source: `exit 3 maneuver (Kualakai Pkwy/UH West Oahu), WB route`,
+      },
+      {
+        names: ["kunia", "fort weaver"],
+        lat: 21.38365,
+        lon: -158.03216,
+        verified: false,
+        source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
         names: ["waipahu", "waipahu st", "paiwa", "paiwa st"],
@@ -85,11 +115,32 @@ export const FREEWAYS: Freeway[] = [
         source: `snapped onto the real freeway line; position along the line is an estimate`,
       },
       {
-        names: ["waimalu", "kaonohi", "aiea", "aiea heights", "pearlridge"],
+        names: ["kaahele"],
+        lat: 21.3914,
+        lon: -157.94828,
+        verified: false,
+        source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
+      },
+      {
+        names: ["kaonohi"],
+        lat: 21.38853,
+        lon: -157.94108,
+        verified: false,
+        source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
+      },
+      {
+        names: ["waimalu", "aiea", "aiea heights", "pearlridge"],
         lat: 21.38592,
         lon: -157.93442,
         verified: false,
         source: `snapped onto the real freeway line; position along the line is an estimate`,
+      },
+      {
+        names: ["kaamilo"],
+        lat: 21.38433,
+        lon: -157.9323,
+        verified: false,
+        source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
         names: ["halawa", "aloha stadium", "stadium", "moanalua fwy", "h201", "h-201"],
@@ -118,6 +169,14 @@ export const FREEWAYS: Freeway[] = [
         lon: -157.86528,
         verified: false,
         source: `snapped onto the real freeway line; position along the line is an estimate`,
+      },
+      {
+        names: ["pali"],
+        wholeName: true,
+        lat: 21.31442,
+        lon: -157.8547,
+        verified: false,
+        source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
         names: ["punchbowl", "punchbowl st"],
@@ -382,6 +441,7 @@ function findNode(freeway: Freeway, cross: string): Node | null {
       const exact = key === a || bare === a;
       const within = !exact && (` ${key} `.includes(` ${a} `) || ` ${bare} `.includes(` ${a} `));
       if (!exact && !within) continue;
+      if (node.wholeName && !exact) continue;
       const score = (exact ? 100 : 0) + a.length;
       if (!best || score > best.score) best = { node, score };
     }
