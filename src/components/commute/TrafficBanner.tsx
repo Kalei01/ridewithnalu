@@ -3,7 +3,6 @@ import { ChevronRight, MapPin, TrafficCone } from "lucide-react";
 import { RoadworkTile } from "@/components/commute/RoadworkTile";
 import { useTrafficNow } from "@/components/commute/use-traffic-now";
 import { FOCUS_EVENT } from "@/lib/map-focus";
-import { useSplitPreview } from "@/lib/split-preview";
 import {
   RECENT_MS,
   ago,
@@ -87,14 +86,12 @@ export function TrafficBanner({
   near?: Point | null;
 }) {
   const { data, isLoading, isError } = useTrafficNow();
-  const split = useSplitPreview();
   const now = isError ? Date.now() : (data?.nowMs ?? 0);
   const accidents = data?.checked
     ? data.reports.filter((r) => r.kind === "collision" && now - r.atMs <= RECENT_MS)
     : [];
   const ordered = near ? byNearest(accidents, near) : accidents;
-  const top = ordered.slice(0, 3);
-  // Split preview: freeways above, everything else below, two of each.
+  // Freeways above, everything else below, the two nearest of each.
   const halves = [
     {
       title: "Freeways",
@@ -107,7 +104,7 @@ export function TrafficBanner({
       list: ordered.filter((r) => !r.freeway),
     },
   ];
-  const shown = split ? halves.reduce((n, h) => n + Math.min(2, h.list.length), 0) : top.length;
+  const shown = halves.reduce((n, h) => n + Math.min(2, h.list.length), 0);
   const headline = data
     ? trafficHeadline({ ...data, nowMs: now })
     : "Can’t get police reports right now. That doesn’t mean the roads are clear.";
@@ -170,30 +167,22 @@ export function TrafficBanner({
             </span>
           </span>
         </Link>
-        {split ? (
-          halves.map((half) => (
-            <div key={half.title} className="mt-2 border-t-2 border-white/15 pt-2">
-              <h2 className="text-sm font-black uppercase tracking-[0.12em] text-foreground">
-                {half.title} ({half.list.length})
-              </h2>
-              {half.list.length === 0 ? (
-                <p className="py-2 text-base text-muted-foreground">{half.none}</p>
-              ) : (
-                <div className="divide-y divide-white/10">
-                  {half.list.slice(0, 2).map((r) => (
-                    <Row key={r.id} r={r} now={now} near={near} />
-                  ))}
-                </div>
-              )}
-            </div>
-          ))
-        ) : (
-          <div className="mt-2 divide-y divide-white/10 border-t border-white/10">
-            {top.map((r) => (
-              <Row key={r.id} r={r} now={now} near={near} />
-            ))}
+        {halves.map((half) => (
+          <div key={half.title} className="mt-2 border-t-2 border-white/15 pt-2">
+            <h2 className="text-sm font-black uppercase tracking-[0.12em] text-foreground">
+              {half.title} ({half.list.length})
+            </h2>
+            {half.list.length === 0 ? (
+              <p className="py-2 text-base text-muted-foreground">{half.none}</p>
+            ) : (
+              <div className="divide-y divide-white/10">
+                {half.list.slice(0, 2).map((r) => (
+                  <Row key={r.id} r={r} now={now} near={near} />
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        ))}
         <Link
           to="/traffic"
           className="flex min-h-11 items-center justify-between gap-2 border-t border-white/10 text-base font-bold text-primary"
