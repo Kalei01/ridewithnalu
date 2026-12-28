@@ -12,6 +12,8 @@ export type TrafficReport = {
   /** "H-1 eastbound at the Pali off-ramp" / "Kuhio Avenue". */
   place: string;
   area: string | null;
+  /** A landmark the police noted ("Lowes Iwilei"), when they noted one. */
+  near?: string;
   freeway: boolean;
   atMs: number;
   /** Where to draw it. Only when we could place the report itself; `exact` false means nearby. */

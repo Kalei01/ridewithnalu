@@ -125,9 +125,7 @@ export type BrowseScreenProps = {
   stationParking: { name_match: string; note: string | null; status: string } | null;
   timeText: string;
   trainsEveryMinutes: number | null;
-  user:
-    | import("@supabase/supabase-js").User
-    | null;
+  user: import("@supabase/supabase-js").User | null;
   westboundTraffic: NoInfer<import("@/lib/drive.functions").DriveTime> | undefined;
   westboundTrafficFailed: boolean;
   westboundTrafficLoading: boolean;
@@ -195,6 +193,18 @@ export function BrowseScreen(props: BrowseScreenProps) {
     westboundTrafficFailed ||
     (!trafficLoading && (!eastboundTraffic || !westboundTraffic));
   const profileName = profileFirstName(user);
+  // "Nearest" only when it is: a rider can pick another station, and without location we don't know.
+  const skylineTitle =
+    browseUserPoint &&
+    browseStation &&
+    browseStations.every(
+      (s) =>
+        distanceM(browseUserPoint, browseStation) <=
+        distanceM(browseUserPoint, { lat: Number(s.stop_lat), lon: Number(s.stop_lon) }) + 1,
+    )
+      ? "Nearest Skyline"
+      : "Skyline";
+
   return (
     <main className="nh min-h-dvh overflow-x-clip text-foreground">
       <div className="nh-hero">
@@ -251,6 +261,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
           {/* The Home/Work shortcut cards below already start these trips in one tap. */}
 
           <DataExpiryNotice />
+          <TrafficTile className="mt-4" />
           {!online && (
             <p
               role="status"
@@ -320,7 +331,6 @@ export function BrowseScreen(props: BrowseScreenProps) {
             onPlacesChange={persistPlaces}
           />
 
-          <TrafficTile className="mt-4" />
           <InstallNaluCard />
           {activeRegion().hasTransit && <LeaveAlertCard places={savedPlaces} variant="offer" />}
         </div>
@@ -389,7 +399,11 @@ export function BrowseScreen(props: BrowseScreenProps) {
           <details open className="nh-card nh-details mt-4">
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
               <Bus aria-hidden="true" className="size-5 text-muted-foreground" />
-              <span className="text-base font-bold text-foreground">Nearby stops</span>
+              <span className="text-base font-bold text-foreground">
+                {nearbyStops.some((s) => s.routeType === 1)
+                  ? "Nearby bus and Skyline stops"
+                  : "Nearby bus stops"}
+              </span>
               <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">
                 {nearbyStopsLoading && !nearbyStops.length
                   ? "Looking…"
@@ -537,8 +551,9 @@ export function BrowseScreen(props: BrowseScreenProps) {
                 className="nh-card mt-4 flex w-full min-w-0 items-center gap-2 px-4 py-3 text-left text-sm"
                 aria-label="Show Skyline station details"
               >
-                <TrainFront className="size-4 shrink-0 text-primary" />
+                <TrainFront className="size-5 shrink-0 text-primary" />
                 <span className="min-w-0 flex-1">
+                  <span className="block text-base font-bold text-foreground">{skylineTitle}</span>
                   <span className="block font-semibold text-foreground">
                     <StationName name={browseStation.stopName} />
                   </span>
@@ -554,12 +569,12 @@ export function BrowseScreen(props: BrowseScreenProps) {
               </button>
             ) : (
               <section className="nh-card mt-4 p-4" aria-labelledby="browse-station-title">
+                <div className="-mx-4 -mt-4 mb-3 flex min-h-14 items-center gap-3 border-b border-white/10 px-4 py-3">
+                  <TrainFront aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                  <span className="text-base font-bold text-foreground">{skylineTitle}</span>
+                </div>
                 <div className="flex items-start gap-3">
-                  <TrainFront className="mt-5 size-6 shrink-0 text-primary" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                      Skyline station
-                    </p>
                     <h2 id="browse-station-title" className="text-xl font-semibold text-foreground">
                       <Select
                         value={browseStation?.stopId ?? ""}

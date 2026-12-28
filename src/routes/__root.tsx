@@ -4,6 +4,7 @@ import { UpgradeSheet } from "@/components/UpgradeSheet";
 import { UsagePing } from "@/components/UsagePing";
 import { funnelLanding, funnelStep } from "@/lib/funnel";
 import { landingStep } from "@/lib/funnel-steps";
+import { visitRef } from "@/lib/ref-source";
 import { WeeklyStatsSync } from "@/components/WeeklyStatsSync";
 import { parseSharedDestination } from "@/lib/share-trip";
 import { markLinkTripVisit } from "@/lib/link-trip";
@@ -22,7 +23,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, useRef } from "react";
 
 import appCss from "../styles.css?url";
 import liquidTitaniumCss from "../liquid-titanium.css?url";
@@ -241,10 +242,15 @@ function AppRouteGate() {
     window.addEventListener("appinstalled", onInstalled);
     return () => window.removeEventListener("appinstalled", onInstalled);
   }, []);
+  const entryPath = useRef(pathname);
   // Anonymous funnel: where did this visit land (introduction, guide page or the app)?
   useEffect(() => {
     if (welcomeSeen === null) return;
-    if (isPublicContentPath(pathname)) {
+    if (pathname === "/traffic") {
+      // Counted under where it came from: traffic-facebook, traffic-google, traffic-inapp…
+      const source = entryPath.current === pathname ? (visitRef() ?? "direct") : "inapp";
+      funnelStep("landed_guide", `traffic-${source}`.slice(0, 32));
+    } else if (isPublicContentPath(pathname)) {
       funnelLanding(landingStep(pathname));
     } else if (pathname === "/" && !sharedTrip && !user && welcomeSeen !== true) {
       funnelLanding("landed_intro");

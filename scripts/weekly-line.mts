@@ -38,3 +38,13 @@ console.log(
       .filter(([k]) => k.startsWith("guide") && k.endsWith(":trip_tried"))
       .reduce((a, [, v]) => a + Number(v), 0)}.`,
 );
+
+// The traffic page: visits by where they came from, map opens and taps into the planner.
+const byRef = Object.entries((f.steps_week_by_ref ?? {}) as Record<string, number>).filter(
+  ([k]) => k.startsWith("traffic-"),
+);
+console.log(
+  `Traffic page (last 7 days, once per phone per day): ${
+    byRef.map(([k, v]) => `${k} ${v}`).join(", ") || "no visits counted yet"
+  }.`,
+);

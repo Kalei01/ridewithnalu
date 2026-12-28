@@ -3,6 +3,7 @@ import { LocateFixed, MapPin } from "lucide-react";
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { LegalFooter } from "@/components/LegalFooter";
 import { ShareButton } from "@/components/ShareButton";
+import { funnelStep } from "@/lib/funnel";
 import { SITE_URL } from "@/lib/site";
 import { getTrafficNow } from "@/lib/traffic-now.functions";
 import {
@@ -113,7 +114,8 @@ function ReportCard({ r, now, me }: { r: TrafficReport; now: number; me: Me | nu
         {r.label}
         {miles === null ? "" : ` · ${distance(miles, r.spot?.exact === true)}`}
       </span>
-      <span className="mt-1 block text-lg font-semibold leading-7">{r.place}</span>
+      <span className="mt-1 block text-xl font-bold leading-7">{r.place}</span>
+      {r.near ? <span className="block text-base">Near {r.near}</span> : null}
       <span className="mt-1 block text-base text-muted-foreground">
         <span className="whitespace-nowrap font-semibold text-foreground">{ago(r.atMs, now)}</span>
         {r.area ? ` · ${r.area}` : ""}
@@ -144,7 +146,10 @@ function ReportCard({ r, now, me }: { r: TrafficReport; now: number; me: Me | nu
         type="button"
         className="block w-full rounded-2xl p-4 text-left"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) funnelStep("maps_opened", "traffic-map");
+          setOpen(!open);
+        }}
       >
         {body}
         <span className="mt-2 inline-flex items-center gap-1.5 text-base font-semibold text-primary">
@@ -336,10 +341,19 @@ function TrafficPage() {
         <div className="mt-9 grid gap-3 sm:grid-cols-2">
           <Link
             to="/"
+            onClick={() => funnelStep("landed_app", "traffic-cta")}
             className="liquid-primary-action inline-flex min-h-14 items-center justify-center rounded-2xl px-6 text-base font-bold"
           >
             Should I drive or take the train?
           </Link>
+          <a
+            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${PAGE_URL}?ref=fb-share`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-14 items-center justify-center rounded-2xl border border-border px-6 text-base font-bold"
+          >
+            Share on Facebook
+          </a>
           <ShareButton
             label="Share this page"
             text="Oʻahu traffic right now, from police reports:"

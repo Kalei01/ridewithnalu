@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { freewayReference, trafficPlace, trafficReports } from "./traffic-now";
+import { landmark, freewayReference, trafficPlace, trafficReports } from "./traffic-now";
 import { trafficSpot } from "./traffic-spots";
 import { trafficHeadline, type TrafficNow } from "./traffic-view";
 
@@ -87,5 +87,15 @@ describe("trafficHeadline", () => {
   it("does not claim no accidents when the feed has gone quiet", () => {
     expect(trafficHeadline(data)).toContain("can’t tell");
     expect(trafficHeadline({ ...data, newestMs: NOW - 5 * 60_000 })).toContain("No accidents");
+  });
+});
+
+describe("landmark", () => {
+  it("keeps places a driver knows and drops codes and homes", () => {
+    expect(landmark("LOWES IWILEI")).toBe("Lowes Iwilei");
+    expect(landmark("BY ZIPPYS KAHALA ON WAIALAE")).toBe("Zippys Kahala on Waialae");
+    expect(landmark("BS 3872")).toBeUndefined();
+    expect(landmark("WINDWARD VILLA CONDO")).toBeUndefined();
+    expect(landmark("H1E PALI OFF")).toBeUndefined();
   });
 });

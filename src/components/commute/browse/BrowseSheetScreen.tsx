@@ -692,7 +692,9 @@ export function BrowseSheetScreen({ onOpenSettings }: { onOpenSettings?: () => v
               >
                 <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                   <Bus aria-hidden="true" className="size-5 text-muted-foreground" />
-                  <span className="text-base font-bold text-foreground">Nearby stops</span>
+                  <span className="text-base font-bold text-foreground">
+                    Nearby bus and Skyline stops
+                  </span>
                   <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">
                     {data.nearbyStopsLoading && !listedStops.length
                       ? "Looking…"

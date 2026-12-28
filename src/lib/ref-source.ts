@@ -17,7 +17,10 @@ export function normalizeRef(value: string | null | undefined): string | null {
  * stored. Returns null for an empty or unusable host.
  */
 export function channelForHost(host: string | null | undefined): string | null {
-  const h = (host ?? "").trim().toLowerCase().replace(/^www\./, "");
+  const h = (host ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/^www\./, "");
   if (!/^[a-z0-9.-]{3,253}$/.test(h) || !h.includes(".")) return null;
   const is = (d: string) => h === d || h.endsWith("." + d);
   if (is("chatgpt.com") || is("openai.com")) return "chatgpt";
@@ -43,7 +46,12 @@ function utmChannel(value: string | null): string | null {
 
 export function refFromUrl(search: string): string | null {
   const params = new URLSearchParams(search);
-  return normalizeRef(params.get("ref")) ?? utmChannel(params.get("utm_source"));
+  return (
+    normalizeRef(params.get("ref")) ??
+    utmChannel(params.get("utm_source")) ??
+    // Facebook adds this to links it sends people to, even when it sends no referrer.
+    (params.has("fbclid") ? "facebook" : null)
+  );
 }
 
 /**
@@ -51,7 +59,11 @@ export function refFromUrl(search: string): string | null {
  * from (browser referrer, host only). A visit from Nalu's own site, or with no referrer,
  * has none. Many apps (messages, some AI apps) send no referrer, so those stay untagged.
  */
-export function landingRef(search: string, referrer: string | null | undefined, ownHost?: string): string | null {
+export function landingRef(
+  search: string,
+  referrer: string | null | undefined,
+  ownHost?: string,
+): string | null {
   const tagged = refFromUrl(search);
   if (tagged) return tagged;
   if (!referrer) return null;

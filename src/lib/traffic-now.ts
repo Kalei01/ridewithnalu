@@ -128,6 +128,23 @@ export function trafficPlace(address: string, location: string | null): string {
 
 const FREEWAY = /\bH-[123]|\bH-201|FREEWAY|\bFWY\b/i;
 
+/** Codes and places people live or get care: never shown as a landmark. */
+const NOT_A_LANDMARK =
+  /\d|=|\*|^BS\b|\b(APTS?|CONDO|HALE|VILLA|GARDENS|SERVICES?|BLDG|CLINIC|SHELTER)\b/;
+
+/** The police's free-text note, when it names a place a driver would know. */
+export function landmark(location: string | null): string | undefined {
+  if (!location || freewayReference(location)) return undefined;
+  const text = location
+    .toUpperCase()
+    .replace(/^BY /, "")
+    .split(/\s*-\s+/)[0]!
+    .replace(/\bSC$/, "SHOPPING CENTER")
+    .trim();
+  if (text.length < 4 || NOT_A_LANDMARK.test(text)) return undefined;
+  return titleWords(text).replace(/\b(On|At|Of)\b/g, (w) => w.toLowerCase());
+}
+
 export function trafficReports(rows: unknown, nowMs: number, maxAgeMs: number): PlacedInput[] {
   if (!Array.isArray(rows)) return [];
   const out = new Map<string, PlacedInput>();
@@ -159,6 +176,9 @@ export function trafficReports(rows: unknown, nowMs: number, maxAgeMs: number): 
       area: str("area"),
       freeway: FREEWAY.test(place),
       atMs,
+      ...(kind !== "driver" && kind !== "complaint" && landmark(location)
+        ? { near: landmark(location)! }
+        : {}),
     });
   }
   return [...out.values()].sort((a, b) => b.atMs - a.atMs);
