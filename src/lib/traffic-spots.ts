@@ -23,7 +23,7 @@ export async function trafficSpot(
     if (!found || found.match !== "exit") return undefined;
     return {
       ...found.point,
-      radiusM: found.verified ? 150 : 800,
+      radiusM: found.verified || found.accurate ? 150 : 800,
       exact: found.verified,
     };
   }

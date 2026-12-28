@@ -24,6 +24,8 @@ export type MapIncident = {
   /** Red for accidents and closures, yellow for the rest. */
   serious: boolean;
   label: string;
+  /** On a freeway: its line is kept to the freeway, a street report kept off it. */
+  freeway: boolean;
   /** Short words for the tag on the map: "Accident". */
   tag: string;
 };
@@ -102,6 +104,7 @@ export default function NearbyTransitMap({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const [noTraffic, setNoTraffic] = useState(false);
   const trafficRef = useRef<ReturnType<typeof addTrafficOverlay> | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<L.LayerGroup | null>(null);
@@ -136,7 +139,7 @@ export default function NearbyTransitMap({
     if (locationPane) locationPane.style.zIndex = "700";
     markersRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
-    const traffic = addTrafficOverlay(map);
+    const traffic = addTrafficOverlay(map, () => setNoTraffic(true));
     trafficRef.current = traffic;
 
     return () => {
@@ -260,15 +263,31 @@ export default function NearbyTransitMap({
     trafficRef.current?.setAlerts(incidentsRef.current);
     // A tag naming each nearby report; the road under it is coloured by the overlay.
     incidentsRef.current.forEach((item, index) => {
+      const at: L.LatLngTuple = [item.lat, item.lon];
+      // Roughly placed: a soft circle over the area, and the tag says "near".
+      const rough = item.radiusM > 300;
+      if (rough)
+        L.circle(at, {
+          radius: item.radiusM,
+          stroke: false,
+          fillColor: item.serious ? "#ef4444" : "#facc15",
+          fillOpacity: 0.25,
+        }).addTo(layer);
+      // Tap the spot for what, where and when.
+      const detail = document.createElement("span");
+      detail.textContent = item.label;
+      L.circleMarker(at, { radius: 20, stroke: false, fillOpacity: 0 })
+        .bindPopup(detail)
+        .addTo(layer);
+      if (index >= TAGS) return;
       const tag = document.createElement("span");
-      tag.textContent = item.tag;
-      tag.setAttribute("aria-label", item.label);
+      tag.textContent = rough ? `${item.tag} nearby` : item.tag;
       L.tooltip({
-        permanent: index < TAGS,
+        permanent: true,
         direction: "top",
         className: `nalu-road-tag ${item.serious ? "is-serious" : "is-minor"}`,
       })
-        .setLatLng([item.lat, item.lon])
+        .setLatLng(at)
         .setContent(tag)
         .addTo(layer);
     });
@@ -346,7 +365,7 @@ export default function NearbyTransitMap({
         aria-label="Map of nearby rail stations and bus stops"
       />
       <div
-        className="absolute right-3 top-16 z-[500] flex flex-col items-end gap-2"
+        className="absolute right-3 top-3 z-[500] flex flex-col items-end gap-2"
         aria-label="Map controls"
       >
         <div className="flex gap-2">
@@ -361,20 +380,22 @@ export default function NearbyTransitMap({
           >
             <Maximize className="size-5" />
           </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="icon"
-            onClick={recenter}
-            aria-label="Recenter on my location"
-            title="Recenter on my location"
-            className="size-11 border border-border bg-background/95 shadow-lg backdrop-blur-md"
-          >
-            <LocateFixed className="size-5" />
-          </Button>
+          {located && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              onClick={recenter}
+              aria-label="Recenter on my location"
+              title="Recenter on my location"
+              className="size-11 border border-border bg-background/95 shadow-lg backdrop-blur-md"
+            >
+              <LocateFixed className="size-5" />
+            </Button>
+          )}
         </div>
       </div>
-      <div className="absolute bottom-6 left-3 z-[500]">
+      <div className="absolute bottom-10 left-3 z-[500]">
         <div className="flex overflow-hidden rounded-md border border-border bg-background/95 shadow-lg backdrop-blur-md">
           <Button
             type="button"
@@ -403,15 +424,22 @@ export default function NearbyTransitMap({
         </div>
       </div>
       <p className="pointer-events-none absolute left-3 top-16 z-[500] flex gap-2 rounded-full border border-border bg-background/90 px-3 py-1 text-xs font-semibold text-foreground">
-        <span className="text-yellow-300">Slowing</span>
-        <span className="text-red-400">Slow or accident</span>
+        {noTraffic ? (
+          <span>Live traffic unavailable</span>
+        ) : (
+          <>
+            <span className="text-yellow-300">Slowing</span>
+            <span className="text-red-400">Slow</span>
+          </>
+        )}
+        {noTraffic ? null : <span className="text-muted-foreground">No color = moving</span>}
       </p>
       {previewStop && (
         <div
           ref={cardRef}
           role="region"
           aria-label={`Departures at ${previewStop.stopName}`}
-          className="absolute inset-x-3 bottom-3 z-[600] rounded-3xl bg-card/80 p-4 pt-2 shadow-2xl ring-1 ring-foreground/10 backdrop-blur-2xl backdrop-saturate-150"
+          className="absolute inset-x-3 bottom-3 z-[1100] rounded-3xl bg-card/80 p-4 pt-2 shadow-2xl ring-1 ring-foreground/10 backdrop-blur-2xl backdrop-saturate-150"
         >
           <div aria-hidden className="mx-auto mb-2 h-1 w-9 rounded-full bg-foreground/20" />
           <div className="flex items-start justify-between gap-2">

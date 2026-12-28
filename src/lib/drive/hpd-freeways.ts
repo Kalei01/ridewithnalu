@@ -37,6 +37,8 @@ type Node = {
   verified: boolean;
   /** The alias must be the whole cross street, not part of a longer name. */
   wholeName?: boolean;
+  /** Taken from the map itself (good to a block), though never confirmed for alerts. */
+  accurate?: boolean;
   source: string;
 };
 type Freeway = { id: FreewayId; label: string; nodes: Node[] };
@@ -56,6 +58,7 @@ export const FREEWAYS: Freeway[] = [
         lat: 21.33606,
         lon: -158.08344,
         verified: false,
+        accurate: true,
         source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
@@ -63,6 +66,7 @@ export const FREEWAYS: Freeway[] = [
         lat: 21.3422,
         lon: -158.07779,
         verified: false,
+        accurate: true,
         source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
@@ -77,6 +81,7 @@ export const FREEWAYS: Freeway[] = [
         lat: 21.36642,
         lon: -158.06028,
         verified: false,
+        accurate: true,
         source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
@@ -91,6 +96,7 @@ export const FREEWAYS: Freeway[] = [
         lat: 21.38365,
         lon: -158.03216,
         verified: false,
+        accurate: true,
         source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
@@ -119,6 +125,7 @@ export const FREEWAYS: Freeway[] = [
         lat: 21.3914,
         lon: -157.94828,
         verified: false,
+        accurate: true,
         source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
@@ -126,6 +133,7 @@ export const FREEWAYS: Freeway[] = [
         lat: 21.38853,
         lon: -157.94108,
         verified: false,
+        accurate: true,
         source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
@@ -140,6 +148,7 @@ export const FREEWAYS: Freeway[] = [
         lat: 21.38433,
         lon: -157.9323,
         verified: false,
+        accurate: true,
         source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
@@ -176,6 +185,7 @@ export const FREEWAYS: Freeway[] = [
         lat: 21.31442,
         lon: -157.8547,
         verified: false,
+        accurate: true,
         source: `where the named street crosses H-1 in OpenStreetMap data (Mapbox Streets)`,
       },
       {
@@ -495,6 +505,7 @@ export type FreewayPlacement = {
   match: "exit" | "line";
   node: string | null;
   verified: boolean;
+  accurate?: boolean;
 };
 
 /**
@@ -561,6 +572,7 @@ function place(
     match,
     node: node.names[0]!,
     verified: node.verified,
+    accurate: node.accurate === true,
   };
 }
 

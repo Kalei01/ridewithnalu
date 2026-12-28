@@ -39,7 +39,7 @@ import { shortcutIcon, ShortcutGrid } from "@/components/places/Shortcuts";
 import { findByKind, kindLabel } from "@/lib/saved-places";
 import { InstallNaluCard } from "@/components/InstallNaluCard";
 import { LeaveAlertCard } from "@/components/LeaveAlertCard";
-import { ClientOnly } from "@tanstack/react-router";
+import { ClientOnly, Link } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { StationName } from "@/components/commute/StationName";
 import { LandmarkHint } from "@/components/commute/TransitNotices";
@@ -185,6 +185,12 @@ export function BrowseScreen(props: BrowseScreenProps) {
         (r) => r.spot && !isDriverReport(r) && traffic.nowMs - r.atMs <= RECENT_MS,
       )
     : [];
+  // Listed in the traffic card but with no spot we trust: say so under the map.
+  const unplaced = traffic?.checked
+    ? traffic.reports.filter(
+        (r) => !r.spot && !isDriverReport(r) && traffic.nowMs - r.atMs <= RECENT_MS,
+      ).length
+    : 0;
   const mapIncidents = (
     browseUserPoint
       ? byNearest(placed, browseUserPoint)
@@ -194,6 +200,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
   ).map((r) => ({
     id: r.id,
     ...r.spot!,
+    freeway: r.freeway,
     serious: r.kind === "collision" || r.kind === "closure",
     label: `${r.label}, ${r.place}, ${clock(r.atMs)}`,
     tag:
@@ -215,6 +222,7 @@ export function BrowseScreen(props: BrowseScreenProps) {
   const skylineTitle =
     browseUserPoint &&
     browseStation &&
+    browseStations.length > 0 &&
     browseStations.every(
       (s) =>
         distanceM(browseUserPoint, browseStation) <=
@@ -422,6 +430,13 @@ export function BrowseScreen(props: BrowseScreenProps) {
               </div>
             )}
           </section>
+        )}
+
+        {unplaced > 0 && (
+          <Link to="/traffic" className="mt-2 block min-h-11 px-1 text-sm text-muted-foreground">
+            {unplaced === 1 ? "1 report isn’t" : `${unplaced} reports aren’t`} on the map: the
+            police gave no exact spot. See all reports.
+          </Link>
         )}
 
         {/* Skyline, H-1 and Oʻahu weather: off in the SF test. */}

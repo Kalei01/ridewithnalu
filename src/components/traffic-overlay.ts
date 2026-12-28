@@ -1,12 +1,21 @@
 import L from "leaflet";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { roadStretch, type LngLat } from "@/lib/road-highlight";
+import { roadStretch, type LngLat, type Road } from "@/lib/road-highlight";
 
 /**
  * Drawn over a Leaflet map's tiles: slowing and slow roads, and the stretch of
  * road each police report is about. Free-flowing roads are left alone.
  */
-export type RoadAlert = { lat: number; lon: number; serious: boolean };
+export type RoadAlert = {
+  lat: number;
+  lon: number;
+  serious: boolean;
+  freeway: boolean;
+  /** How far the real spot could be. Only well-placed reports get a road line. */
+  radiusM: number;
+};
+const LINE_WITHIN_M = 300;
+const MOST_LINES = 8;
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
 const STYLE = {
   version: 8 as const,
@@ -29,6 +38,16 @@ const STYLE = {
       },
     },
     {
+      id: "nalu-alert-edge",
+      type: "line" as const,
+      source: "alerts",
+      layout: { "line-cap": "round" as const, "line-join": "round" as const },
+      paint: {
+        "line-color": "#ffffff",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 8, 9, 11, 11, 13, 14, 16, 22],
+      },
+    },
+    {
       id: "nalu-alert-roads",
       type: "line" as const,
       source: "alerts",
@@ -46,7 +65,10 @@ const STYLE = {
  * The drawing library is heavy, so it loads only after the map is up. If it
  * can't load, the map simply has no lines.
  */
-export function addTrafficOverlay(map: L.Map): {
+export function addTrafficOverlay(
+  map: L.Map,
+  onUnavailable: () => void = () => undefined,
+): {
   remove: () => void;
   setAlerts: (alerts: RoadAlert[]) => void;
 } {
@@ -57,7 +79,10 @@ export function addTrafficOverlay(map: L.Map): {
     redraw();
   };
   const token = import.meta.env["VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN"] as string | undefined;
-  if (!token) return { remove: () => undefined, setAlerts };
+  if (!token) {
+    onUnavailable();
+    return { remove: () => undefined, setAlerts };
+  }
   let removed = false;
   let undo = () => undefined as void;
   void import("mapbox-gl")
@@ -103,19 +128,33 @@ export function addTrafficOverlay(map: L.Map): {
       let drawn = "";
       redraw = () => {
         if (!gl.getSource("traffic")) return;
-        const lines: LngLat[][] = [];
+        const roads: Road[] = [];
         for (const f of gl.querySourceFeatures("traffic", { sourceLayer: "traffic" })) {
-          if (f.geometry.type === "LineString") lines.push(f.geometry.coordinates as LngLat[]);
-          if (f.geometry.type === "MultiLineString")
-            lines.push(...(f.geometry.coordinates as LngLat[][]));
+          const freeway = /^(motorway|trunk)/.test(String(f.properties?.["class"] ?? ""));
+          const g = f.geometry;
+          const lines =
+            g.type === "LineString"
+              ? [g.coordinates]
+              : g.type === "MultiLineString"
+                ? g.coordinates
+                : [];
+          for (const line of lines) roads.push({ line: line as LngLat[], freeway });
         }
-        const features = current.flatMap((alert) =>
-          roadStretch(lines, alert).map((coordinates) => ({
-            type: "Feature" as const,
-            properties: { serious: alert.serious },
-            geometry: { type: "LineString" as const, coordinates },
-          })),
-        );
+        // Side streets aren't in the data when zoomed far out; don't paint a neighbour instead.
+        const streets = gl.getZoom() >= 11;
+        // At least a thumbnail of road on screen, but never a long guess.
+        const metresPerPixel = 78271 / 2 ** gl.getZoom();
+        const reach = Math.min(900, Math.max(350, 25 * metresPerPixel));
+        const features = current
+          .filter((a) => a.radiusM <= LINE_WITHIN_M && (a.freeway || streets))
+          .slice(0, MOST_LINES)
+          .flatMap((alert) =>
+            roadStretch(roads, alert, reach).map((coordinates) => ({
+              type: "Feature" as const,
+              properties: { serious: alert.serious },
+              geometry: { type: "LineString" as const, coordinates },
+            })),
+          );
         const next = JSON.stringify(features);
         if (next === drawn) return; // setting the same lines again would loop on "idle"
         drawn = next;
@@ -123,6 +162,10 @@ export function addTrafficOverlay(map: L.Map): {
         source?.setData({ type: "FeatureCollection", features });
       };
       gl.on("idle", redraw);
+      gl.on("error", () => {
+        if (!gl.isStyleLoaded()) onUnavailable();
+      });
+      map.attributionControl?.addAttribution("Traffic © Mapbox");
       map.on("move", follow);
       map.on("resize", resize);
       map.on("zoomstart", hide);
@@ -133,11 +176,12 @@ export function addTrafficOverlay(map: L.Map): {
         map.off("resize", resize);
         map.off("zoomstart", hide);
         map.off("zoomend", show);
+        map.attributionControl?.removeAttribution("Traffic © Mapbox");
         gl.remove();
         box.remove();
       };
     })
-    .catch(() => undefined);
+    .catch(onUnavailable);
   return {
     remove: () => {
       removed = true;
