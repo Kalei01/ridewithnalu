@@ -17,7 +17,7 @@ export type ArriveBySectionProps = {
   driveArrival: import("@/lib/destination-access").ArrivalRange | null;
   driveAvailable: boolean;
   driveBasisLabel: string;
-  driveBufferNote: "Live driving time (parking not included)";
+  driveBufferNote: string;
   driveLoading: boolean;
   drivePlan: import("@/lib/drive/planner").BoundedDrivePlan | null;
   driveWindow: string | null;

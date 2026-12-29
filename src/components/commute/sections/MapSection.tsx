@@ -92,6 +92,7 @@ export type MapSectionProps = {
   rerouting: boolean;
   rescue: { headline: string; spoken: string } | null;
   riderHeading: number | null;
+  gpsStatus?: string | null;
   riderPoint: import("@/lib/commute-model").Coords | null;
   riderSpeed: number | null;
   selectedMode: "transit" | "drive";
@@ -134,6 +135,7 @@ export function MapSection(props: MapSectionProps) {
     rerouting,
     rescue,
     riderHeading,
+    gpsStatus,
     riderPoint,
     riderSpeed,
     selectedMode,
@@ -172,7 +174,7 @@ export function MapSection(props: MapSectionProps) {
             overlay={
               <NavBottomCard
                 mode={lockedMode === "drive" ? "drive" : "transit"}
-                delayMinutes={lockedMode === "drive" ? (navBasis?.delayMinutes ?? null) : null}
+                delayMinutes={lockedMode === "drive" && navBasis?.typicalChecked !== false && navBasis?.incidentsAvailable !== false ? (navBasis?.delayMinutes ?? null) : null}
                 steps={
                   lockedMode === "drive"
                     ? (navBasis?.maneuvers ?? []).map((m) => m.instruction).filter(Boolean)
@@ -246,6 +248,8 @@ export function MapSection(props: MapSectionProps) {
                     }
                     livePoint={riderPoint}
                     bearing={navBearing}
+                    gpsHeading={riderHeading}
+                    gpsStatus={gpsStatus ?? null}
                     incidentNotice={incidentNotice ?? null}
                     maneuver={
                       nextTurn
@@ -262,6 +266,7 @@ export function MapSection(props: MapSectionProps) {
                             arrive: clockFromSeconds(liveEta.arriveSeconds),
                             range: liveEta.range,
                             minutes: liveEta.remainingMin,
+                            live: liveEta.live,
                             distance: liveEta.meters ? formatDistance(liveEta.meters) : null,
                           }
                         : null

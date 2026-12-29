@@ -118,6 +118,7 @@ import {
   smoothBearing,
   routeBearingAt,
   matchRoutePoint,
+  remainingRouteFraction,
   bearingForRouteRequest,
   shouldSuppressReroute,
   REROUTE_BEARING_FRESH_MS,
@@ -1673,6 +1674,7 @@ function Index() {
   const [riderHeading, setRiderHeading] = useState<number | null>(null);
   const [riderSpeed, setRiderSpeed] = useState<number | null>(null);
   const [riderAccuracy, setRiderAccuracy] = useState<number | null>(null);
+  const [riderGpsIssue, setRiderGpsIssue] = useState<string | null>(null);
   const riderFixTimestamp = useRef<number | null>(null);
   const acceptedNavFix = useRef<{ point: Coords; timestamp: number } | null>(null);
   const distanceTrend = useRef<number[]>([]);
@@ -1701,6 +1703,7 @@ function Index() {
         };
         if (!isUsableNavigationFix(acceptedNavFix.current, nextFix)) return;
         acceptedNavFix.current = { point, timestamp: position.timestamp };
+        setRiderGpsIssue(null);
         setRiderPoint(point);
         const heading = position.coords.heading;
         setRiderHeading(typeof heading === "number" && !Number.isNaN(heading) ? heading : null);
@@ -1712,6 +1715,7 @@ function Index() {
       (error) => {
         setRiderPoint(null);
         setRiderHeading(null);
+        setRiderGpsIssue(isPermissionDeniedError(error) ? "Location is blocked. Enable location to navigate." : "GPS unavailable. Guidance is paused.");
         if (isPermissionDeniedError(error)) recordLocationDenied();
       },
       { enableHighAccuracy: true, maximumAge: 15_000, timeout: 20_000 },
@@ -1725,8 +1729,12 @@ function Index() {
         (position) => {
           const point = { lat: position.coords.latitude, lon: position.coords.longitude };
           if (!Number.isFinite(position.coords.accuracy) || position.coords.accuracy > 80) return;
+          if (acceptedNavFix.current && position.timestamp <= acceptedNavFix.current.timestamp) return;
           acceptedNavFix.current = { point, timestamp: position.timestamp };
+          setRiderGpsIssue(null);
           setRiderPoint(point);
+          setRiderHeading(position.coords.heading !== null && Number.isFinite(position.coords.heading) ? position.coords.heading : null);
+          setRiderSpeed(position.coords.speed !== null && Number.isFinite(position.coords.speed) ? position.coords.speed : null);
           setRiderAccuracy(position.coords.accuracy);
           riderFixTimestamp.current = position.timestamp;
         },
@@ -1746,6 +1754,7 @@ function Index() {
       setRiderAccuracy(null);
       riderFixTimestamp.current = null;
       acceptedNavFix.current = null;
+      setRiderGpsIssue(null);
     };
   }, [activeTransitLeg, drivingCommitted, configured, browseActive]);
 
@@ -1970,6 +1979,10 @@ function Index() {
   // can't overwrite a fresher ETA.
   const liveSeqRef = useRef(0);
   const navBearingRef = useRef<number | null>(null);
+  const physicalHeadingRef = useRef<number | null>(null);
+  useEffect(() => {
+    physicalHeadingRef.current = riderHeading !== null && (riderSpeed ?? 0) >= 1.5 ? riderHeading : null;
+  }, [riderHeading, riderSpeed]);
   const tripStartedAtRef = useRef<number | null>(null);
   const offRouteStreakRef = useRef(0);
   const offRouteSinceRef = useRef<number | null>(null);
@@ -1982,7 +1995,7 @@ function Index() {
   const navBasisRef = useRef<DriveTime | null>(null);
   const commitIdRef = useRef(0);
   const roadHistoryRef = useRef<Array<DriveTime["path"]>>([]);
-  const { data: liveDriveRaw, isError: liveDriveFailed } = useQuery({
+  const { data: liveDriveRaw, isError: liveDriveFailed, isPlaceholderData: liveDrivePlaceholder } = useQuery({
     queryKey: [
       "live-drive",
       liveRouteOrigin?.lat,
@@ -2002,7 +2015,7 @@ function Index() {
       if (!origin) throw new Error("No live position yet.");
       const seq = ++liveSeqRef.current;
       // A reroute's heading is used only while fresh; later refreshes send the current heading.
-      const requestBearing = bearingForRouteRequest(rerouteRequest, navBearingRef.current, Date.now());
+      const requestBearing = bearingForRouteRequest(rerouteRequest, physicalHeadingRef.current ?? navBearingRef.current, Date.now());
       // Cancel any older in-flight TomTom request; only the newest fix matters.
       liveAbortRef.current?.abort();
       const controller = new AbortController();
@@ -2043,6 +2056,7 @@ function Index() {
   });
   const [liveDrive, setLiveDrive] = useState<(typeof liveDriveRaw & object) | null>(null);
   useEffect(() => {
+    if (!hydrated) return;
     if (!drivingCommitted) {
       setLiveDrive(null);
       liveAbortRef.current?.abort();
@@ -2060,24 +2074,31 @@ function Index() {
         if (current) return current;
         try {
           const cached = window.sessionStorage.getItem(LIVE_ROUTE_CACHE_KEY);
-          return cached ? (JSON.parse(cached) as never) : null;
+          if (!cached) return null;
+          const envelope = JSON.parse(cached);
+          if (envelope.tripAt !== commitment?.at || envelope.lat !== driveTo.lat || envelope.lon !== driveTo.lon || !envelope.route || Date.now() - envelope.route.fetchedAt > 10 * 60_000) return null;
+          // Sequence numbers are scoped to a mount, not persisted across reloads.
+          return { ...envelope.route, seq: 0 };
         } catch {
           return null;
         }
       });
       return;
     }
+    if (liveDrivePlaceholder) return;
     setLiveDrive((current) =>
       current && current.seq >= liveDriveRaw.seq ? current : liveDriveRaw,
     );
     lastRouteAppliedAtRef.current = Date.now();
     try {
-      window.sessionStorage.setItem(LIVE_ROUTE_CACHE_KEY, JSON.stringify(liveDriveRaw));
+      // The provider adapter explicitly says Mapbox routes must not be stored.
+      if (liveDriveRaw.provider === "mapbox") window.sessionStorage.removeItem(LIVE_ROUTE_CACHE_KEY);
+      else window.sessionStorage.setItem(LIVE_ROUTE_CACHE_KEY, JSON.stringify({ tripAt: commitment?.at, lat: driveTo.lat, lon: driveTo.lon, route: liveDriveRaw }));
     } catch {
       // quota or private mode
     }
     setRerouting(false);
-  }, [liveDriveRaw, drivingCommitted]);
+  }, [liveDriveRaw, drivingCommitted, hydrated, liveDrivePlaceholder, commitment?.at, driveTo.lat, driveTo.lon]);
   useEffect(() => {
     if (liveDriveFailed) setRerouting(false);
   }, [liveDriveFailed]);
@@ -2088,7 +2109,7 @@ function Index() {
   const routeNoticeTimerRef = useRef<number | null>(null);
   useEffect(() => {
     const commit = liveDriveRaw?.commit;
-    if (!drivingCommitted || !commit || commit.id <= handledCommitRef.current) return;
+    if (!drivingCommitted || liveDrivePlaceholder || !commit || commit.id <= handledCommitRef.current) return;
     handledCommitRef.current = commit.id;
     if (commit.outcome === "keep") {
       if (commit.savesMin !== null) debugLog("route_kept", { savesMin: commit.savesMin, why: commit.why });
@@ -2112,7 +2133,7 @@ function Index() {
     if (!navMutedRef.current) speakCommuteAlert(commit.spoken, "traffic");
     if (routeNoticeTimerRef.current !== null) window.clearTimeout(routeNoticeTimerRef.current);
     routeNoticeTimerRef.current = window.setTimeout(() => setRouteNotice(null), ROUTE_NOTICE_MS);
-  }, [liveDriveRaw, drivingCommitted]);
+  }, [liveDriveRaw, drivingCommitted, liveDrivePlaceholder]);
   useEffect(() => {
     if (!drivingCommitted) setRouteNotice(null);
     return () => {
@@ -2176,8 +2197,17 @@ function Index() {
     if (commitment.mode === "drive") {
       const basis = liveDrive ?? drive;
       if (!basis) return null;
-      const elapsedMin = Math.max(0, (liveTick - basis.fetchedAt) / 60_000);
-      const remainingMin = Math.max(1, Math.round(basis.trafficMinutes - elapsedMin));
+      const fixAt = riderFixTimestamp.current;
+      const freshGps = riderPoint !== null && fixAt !== null && liveTick - fixAt <= 15_000;
+      const freshTraffic = liveTick - basis.fetchedAt <= 3 * 60_000;
+      const fraction = freshGps && riderPoint
+        ? remainingRouteFraction(basis.path, matchRoutePoint(riderPoint, basis.path, null, riderHeading))
+        : null;
+      const live = Boolean(liveDrive && freshTraffic && fraction !== null);
+      // Don't count down by wall-clock time on a frozen/stopped/off-route GPS fix.
+      // Scale by matched route progress until the next provider refresh.
+      const ratio = fraction ?? 1;
+      const remainingMin = Math.max(1, Math.round(basis.trafficMinutes * ratio));
       // Road arrival only, matching the hero clock; parking stays a side note.
       const access = {
         ...destinationAccess(driveTo, arrivingHome ? "home" : null),
@@ -2188,17 +2218,17 @@ function Index() {
       const win = arrivalRange(
         tickSeconds,
         {
-          low: Math.max(1, basis.lowMinutes - elapsedMin),
+          low: Math.max(1, basis.lowMinutes * ratio),
           expected: remainingMin,
-          high: Math.max(remainingMin, basis.highMinutes - elapsedMin),
+          high: Math.max(remainingMin, basis.highMinutes * ratio),
         },
         access,
       );
       return {
         remainingMin,
         arriveSeconds: tickSeconds + remainingMin * 60,
-        meters: basis.meters as number | null,
-        live: Boolean(liveDrive),
+        meters: Math.round(basis.meters * ratio),
+        live,
         // A range whose ends read the same minute adds nothing ("1:11 PM – 1:11 PM").
         range:
           clockFromSeconds(win.earliestSeconds) === clockFromSeconds(win.latestSeconds)
@@ -2216,7 +2246,7 @@ function Index() {
       range: null as string | null,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [commitment, liveDrive, drive, best, liveTick, now, arrivingHome, driveTo.lat, driveTo.lon]);
+  }, [commitment, liveDrive, drive, best, liveTick, now, arrivingHome, driveTo.lat, driveTo.lon, riderPoint, riderHeading]);
 
   // ---- Heading-up navigation & turn-by-turn voice -----------------------------
   const [navMuted, setNavMuted] = useState(false);
@@ -2330,7 +2360,7 @@ function Index() {
         }
         lastRerouteAtRef.current = Date.now();
         setLiveRouteOrigin(latest);
-        setRerouteRequest({ point: latest, bearing: navBearing, nonce: Date.now() });
+        setRerouteRequest({ point: latest, bearing: physicalHeadingRef.current ?? navBearing, nonce: Date.now() });
       }, 1_200);
     },
     [drivingCommitted, riderPoint, rerouting, navBearing, riderSpeed],
@@ -2373,22 +2403,28 @@ function Index() {
     setNavBearing(null);
   }, [drivingCommitted]);
   const navMatchIndex = useRef<number | null>(null);
+  const navMatchPath = useRef<DriveTime["path"] | null>(null);
   const nextTurn = useMemo(() => {
     if (!navBasis || !riderPoint) return null;
+    // Segment indexes only apply to the exact geometry they came from.
+    if (navMatchPath.current !== navBasis.path) {
+      navMatchPath.current = navBasis.path;
+      navMatchIndex.current = null;
+    }
     // Along-route progress, so a turn skipped at speed stops being "next".
     const match: RouteMatch | null = matchRoutePoint(
       riderPoint,
       navBasis.path ?? [],
       navMatchIndex.current,
-      navBearingRef.current,
+      riderHeading !== null && (riderSpeed ?? 0) >= 1.5 ? riderHeading : navBearingRef.current,
     );
-    navMatchIndex.current = match ? match.segmentIndex : null;
+    navMatchIndex.current = match && match.distanceM <= 80 ? match.segmentIndex : null;
     lastMatchRef.current = match;
     return nextManeuver(riderPoint, navBasis.maneuvers ?? [], passedTurns.current, {
       path: navBasis.path ?? [],
       match,
     });
-  }, [navBasis, riderPoint]);
+  }, [navBasis, riderPoint, riderHeading, riderSpeed]);
   useEffect(() => {
     // A reroute brings a new maneuver list: reset turn state so no new turn is skipped.
     if (voiceGuide.current.sync(navBasis?.maneuvers ?? [])) {
@@ -2431,7 +2467,7 @@ function Index() {
     setLiveRouteOrigin(latest);
     setRerouteRequest({
       point: latest,
-      bearing: navBearingRef.current,
+      bearing: physicalHeadingRef.current ?? navBearingRef.current,
       nonce: Date.now(),
       declined: { road: declined.road, onRoad, remainingMin },
     });
@@ -2439,6 +2475,7 @@ function Index() {
   }, [nextTurn]);
   useEffect(() => {
     if (!drivingCommitted || !nextTurn) return;
+    if (lastMatchRef.current === null || lastMatchRef.current.distanceM > 60) return;
     // Record thresholds even while muted so unmuting never replays old turns.
     const phrase = voiceGuide.current.next(nextTurn, Date.now(), {
       speedMps: riderSpeed,
@@ -2821,7 +2858,9 @@ function Index() {
       )
     : null;
   // Nalu doesn't estimate parking; it only says so.
-  const driveBufferNote = "Live driving time (parking not included)";
+  const driveBufferNote = drive?.provider === "mapbox"
+    ? "Estimated driving time (parking not included)"
+    : "Live driving time (parking not included)";
   const driveWindow = driveArrival
     ? `${clockFromSeconds(driveArrival.earliestSeconds)} – ${clockFromSeconds(driveArrival.latestSeconds)}`
     : null;
@@ -2943,6 +2982,7 @@ function Index() {
               label: estimate.transitLabel,
               availability: estimate.availability,
               quality: estimate.source.quality === "good" ? "good" : estimate.source.quality,
+              partialEvidence: estimate.source.partial === true,
               expectedMinutes: estimate.doorToDoorMinutes ?? estimate.expectedDurationMinutes,
               leaveTime: estimate.leaveTime,
               arrivalTime: estimate.arrivalTime,
@@ -3720,8 +3760,8 @@ function Index() {
     ? destinationLabel
     : departingFromSavedHome
       ? "Home"
-      : // Without a saved Home, the start is wherever the trip was set from.
-        "Your starting point";
+      : // Public picker origins are known landmarks, not the rider’s actual GPS position.
+        setup.startStandIn && setup.startName ? setup.startName : "Your starting point";
   const tripArrivalLabel = arrivingHome ? "Home" : destinationLabel;
   // A shared link may carry the destination, but never a saved place (home,
   // work, a friend's house); those links just open Nalu.
@@ -5032,6 +5072,7 @@ function Index() {
           rerouting={rerouting}
           rescue={rescue}
           riderHeading={riderHeading}
+          gpsStatus={drivingCommitted ? (riderGpsIssue ?? (!riderPoint || riderFixTimestamp.current === null ? "Waiting for GPS…" : Date.now() - riderFixTimestamp.current > 15_000 ? "GPS signal lost. Guidance is paused." : null)) : null}
           riderPoint={riderPoint}
           riderSpeed={riderSpeed}
           selectedMode={selectedMode}

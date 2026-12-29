@@ -28,6 +28,12 @@ describe("central Nalu verdict engine", () => {
     expect(result.freshness[0]?.observedAt).toBe(new Date(90 * 1000).toISOString());
   });
 
+  it("does not call a partial drive estimate high confidence, even with a large margin", () => {
+    const inputs = estimates(20, 80);
+    inputs[0]!.partialEvidence = true;
+    expect(createNaluVerdict({ trip, estimates: inputs }).confidence).not.toBe("high");
+  });
+
   it("does not force a mode when the underlying decision is uncertain", () => {
     const result = createNaluVerdict({ trip, estimates: estimates(20, 21), now: 200 });
     expect(result.selectedMode).toBeNull();

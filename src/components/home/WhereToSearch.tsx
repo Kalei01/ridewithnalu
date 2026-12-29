@@ -26,12 +26,12 @@ export function WhereToSearch({
 
   useEffect(() => {
     const text = query.trim();
+    const ticket = ++latest.current;
     if (text.length < 2) {
       setResults([]);
       setStatus("idle");
       return;
     }
-    const ticket = ++latest.current;
     setStatus("searching");
     const timer = window.setTimeout(() => {
       findPlaces({ data: { query: text } })
@@ -46,7 +46,10 @@ export function WhereToSearch({
           if (ticket === latest.current) setStatus("error");
         });
     }, 250);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      if (latest.current === ticket) latest.current++;
+    };
   }, [query, findPlaces]);
 
   const go = (place: Suggestion) => {
@@ -82,7 +85,13 @@ export function WhereToSearch({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={results[active] ? `${listId}-${active}` : undefined}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            latest.current++;
+            setResults([]);
+            setActive(0);
+            setStatus("idle");
+            setQuery(event.target.value);
+          }}
           onKeyDown={(event) => {
             if (!results.length) return;
             if (event.key === "ArrowDown") {
@@ -92,7 +101,9 @@ export function WhereToSearch({
               event.preventDefault();
               setActive((i) => Math.max(0, i - 1));
             } else if (event.key === "Escape") {
+              latest.current++;
               setResults([]);
+              setStatus("idle");
             }
           }}
         />

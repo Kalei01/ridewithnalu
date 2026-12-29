@@ -35,6 +35,9 @@ export type LiveNavMapProps = {
   /** GPS speed; selects freeway vs local off-route thresholds. */
   speedMps?: number | null;
   bearing: number | null;
+  /** Actual GPS course, separate from route-smoothed camera heading. */
+  gpsHeading?: number | null;
+  gpsStatus?: string | null;
   maneuver: {
     glyph: TurnGlyph;
     distanceText: string;
@@ -44,7 +47,7 @@ export type LiveNavMapProps = {
   } | null;
   /** Reported accident/closure ahead: what and where, in plain words. */
   incidentNotice?: { text: string; label: string; compact?: boolean } | null;
-  eta: { arrive: string; range: string | null; minutes: number; distance: string | null } | null;
+  eta: { arrive: string; range: string | null; minutes: number; distance: string | null; live?: boolean } | null;
   muted: boolean;
   onToggleMute: () => void;
   /** Opens Settings → Voice, from a small hint under the mute button. */
@@ -116,6 +119,8 @@ export default function LiveNavMap(props: LiveNavMapProps) {
     livePoint,
     speedMps,
     bearing,
+    gpsHeading,
+    gpsStatus,
     maneuver,
     incidentNotice,
     eta,
@@ -153,9 +158,10 @@ export default function LiveNavMap(props: LiveNavMapProps) {
     divergentFixesRef.current = 0;
     evaluatedFixRef.current = "";
   }
+  const physicalHeading = (speedMps ?? 0) >= 1.5 ? (gpsHeading ?? null) : null;
   const match = useMemo(
-    () => (livePoint ? matchRoutePoint(livePoint, path, routeIndexRef.current, bearing) : null),
-    [livePoint, path, bearing],
+    () => (livePoint ? matchRoutePoint(livePoint, path, routeIndexRef.current, physicalHeading ?? bearing) : null),
+    [livePoint, path, bearing, physicalHeading],
   );
   if (match && match.distanceM <= 80) routeIndexRef.current = match.segmentIndex;
   const displayedPoint = match && match.distanceM <= 80 ? match.point : livePoint;
@@ -184,18 +190,18 @@ export default function LiveNavMap(props: LiveNavMapProps) {
   const mapStyle = useNavStyle();
 
   useEffect(() => {
-    if (!livePoint || !match) return;
-    const fixKey = `${livePoint.lat}:${livePoint.lon}:${bearing ?? "none"}`;
+    if (!livePoint || !match || gpsStatus) return;
+    const fixKey = `${livePoint.lat}:${livePoint.lon}:${physicalHeading ?? "none"}`;
     if (evaluatedFixRef.current === fixKey) return;
     evaluatedFixRef.current = fixKey;
-    const deviation = routeDeviation(match, bearing, divergentFixesRef.current, speedMps ?? null);
+    const deviation = routeDeviation(match, physicalHeading, divergentFixesRef.current, speedMps ?? null);
     divergentFixesRef.current = deviation.divergentFixes;
     onRouteStateChange?.({
       offRoute: deviation.offRoute,
       crossTrackM: deviation.crossTrackM,
       headingDivergence: deviation.headingDivergence,
     });
-  }, [livePoint, match, bearing, onRouteStateChange, speedMps]);
+  }, [livePoint, match, physicalHeading, onRouteStateChange, speedMps, gpsStatus]);
 
   useEffect(() => {
     if (!nodeRef.current || mapRef.current || !token) return;
@@ -383,7 +389,12 @@ export default function LiveNavMap(props: LiveNavMapProps) {
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !ready || !displayedPoint) return;
+    if (!map || !ready) return;
+    if (!displayedPoint || gpsStatus) {
+      markerRef.current?.remove();
+      markerRef.current = null;
+      return;
+    }
     if (!markerRef.current) {
       const el = document.createElement("div");
       el.className = "nalu-nav-puck";
@@ -411,7 +422,7 @@ export default function LiveNavMap(props: LiveNavMapProps) {
       easing: (t) => t,
       essential: true,
     });
-  }, [displayedPoint, heading, ready]);
+  }, [displayedPoint, heading, ready, gpsStatus]);
 
   const recenter = () => {
     followRef.current = true;
@@ -438,7 +449,12 @@ export default function LiveNavMap(props: LiveNavMapProps) {
 
       <div className="pointer-events-none absolute left-[max(0.5rem,env(safe-area-inset-left))] right-[max(0.5rem,env(safe-area-inset-right))] top-[max(0.5rem,calc(env(safe-area-inset-top)+0.25rem))] z-10 flex items-start justify-between gap-2 max-lg:landscape:bottom-2">
         <div className="flex min-w-0 max-w-[62%] flex-col gap-2 max-lg:landscape:max-w-[30%]">
-          {rerouting ? (
+          {gpsStatus ? (
+            <div className="nav-hud pointer-events-auto min-w-0 rounded-xl px-4 py-3" role="status">
+              <p className="text-sm font-bold text-foreground">{gpsStatus}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Route preview only</p>
+            </div>
+          ) : rerouting ? (
             <div
               className="nav-hud pointer-events-auto min-w-0 rounded-xl px-4 py-3"
               role="status"
@@ -476,7 +492,7 @@ export default function LiveNavMap(props: LiveNavMapProps) {
           ) : (
             <span />
           )}
-          {incidentNotice && !rerouting && (
+          {incidentNotice && !rerouting && !gpsStatus && (
             <div
               className="nav-hud nav-hud-incident pointer-events-auto min-w-0 rounded-xl border px-3 py-2"
               role="status"
@@ -503,6 +519,7 @@ export default function LiveNavMap(props: LiveNavMapProps) {
               <p className="text-lg font-black leading-none tabular-nums text-foreground">
                 {eta.arrive}
               </p>
+              {eta.live === false && <p className="mt-1 text-xs font-semibold text-muted-foreground">Estimated · not live</p>}
               <p className="mt-1 text-xs font-bold tabular-nums text-muted-foreground">
                 {eta.minutes} min{eta.distance ? ` · ${eta.distance}` : ""}
               </p>
