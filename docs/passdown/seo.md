@@ -1,5 +1,5 @@
 # Passdown — SEO Discovery (Mon/Thu 5:58 AM HST)
-Last updated: 2026-10-11 (main session, seeded). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
+Last updated: 2026-12-28 (conversion telemetry cutover). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
 
 ## Current focus
 - Oct 14: strategy written, docs/seo/strategy.md; run order is the RUN ORDER section of backlog.md. Evidence: 374 impressions, 4 clicks, pos 10.3; skyline-park-and-ride is the winner (157 impr, pos 7). Research only, no code changed.
@@ -8,6 +8,7 @@ Last updated: 2026-10-11 (main session, seeded). Keep ≤ 60 lines; see README.m
 - Rush-hour section is live on /oahu-commute (Oct 22, TomTom 2025 City view).
 
 ## Waiting / follow-ups
+- Dec 28 telemetry cutover: use the corrected weekly-line; distinguish non-traffic guide daily entries, guide-link app trips, inline quick-check attempts/answers, traffic entries and traffic navigation taps. Anonymous event aggregates are not matched conversions. First rolling seven days mixed with legacy events; no direct before/after comparison. Jan 4/18 recheck; wait ~100 corrected guide entries before recommending layout changes. Missing secure read-only credentials here; do not invent fresh results.
 - WEEKLY LINE (Josh, Dec 15): run `bun scripts/weekly-line.mts` every Monday (came back + trips tried) and log it. First reading Dec 15: came back 5 of 61 new phones (8%); trips tried 3, answers shown 3 from 121 landings (2%); guide landings 111, guide-link trips 1.
 - Dec 13 (NALU MAIN step 4, built locally, awaiting push): SkylineNowCard on /guides/skyline-rail-guide ("Is Skyline running right now?", timetable only, API /api/public/skyline-now, code in src/lib/skyline/). Needs: push, live check at 390 px, mobile-design review, then read funnel tag `skyline-now` about Dec 27. H-1 traffic page skipped (no search demand; see backlog). The rail guide's live sample card (tag guide-hours-live) was added by another session the same day; the new card sits above it.
 - STANDING WEEKLY (Josh, Dec 5): run the guide-to-app check in .claude/agents/nalu-seo.md every Monday, and keep going after it works. GUIDE-TO-APP (Dec 5, Josh asked): baseline 1 guide tap in 118 guide landings. New TripCheckPanel (one-tap destinations) on the parking and hours guides with tags guide-parking and guide-hours. As of Dec 7: 59 guide landings in 8 days, 0 taps on the new panel yet (live since Dec 5-6, ~20 landings). Re-read funnel_counts by ref about Dec 19 and Jan 2 (trip_tried, answer_shown for those tags). If still near zero: live answer on the page, not more buttons.

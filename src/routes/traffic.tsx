@@ -257,6 +257,7 @@ function TrafficPage() {
       <div className="mx-auto max-w-2xl px-5 py-8 sm:px-8 sm:py-14">
         <Link
           to="/"
+          onClick={() => funnelStep("landed_app", "traffic-cta")}
           className="inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline"
         >
           ← Open Nalu

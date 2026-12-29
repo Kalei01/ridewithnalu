@@ -243,22 +243,24 @@ function AppRouteGate() {
     window.addEventListener("appinstalled", onInstalled);
     return () => window.removeEventListener("appinstalled", onInstalled);
   }, []);
-  const entryPath = useRef(pathname);
+  const entryPath = useRef<string | null>(pathname);
   // Anonymous funnel: where did this visit land (introduction, guide page or the app)?
   useEffect(() => {
+    // Returning to the entry page via the app is navigation, not another landing.
+    if (pathname !== entryPath.current) entryPath.current = null;
     if (welcomeSeen === null) return;
     if (pathname === "/traffic") {
-      // Counted under where it came from: traffic-facebook, traffic-google, traffic-inapp…
-      const source = entryPath.current === pathname ? (visitRef() ?? "direct") : "inapp";
-      funnelStep("landed_guide", `traffic-${source}`.slice(0, 32));
-    } else if (isPublicContentPath(pathname)) {
+      // Entry landings and in-app traffic navigation keep their existing separate tags.
+      const entry = entryPath.current === pathname;
+      const source = entry ? (visitRef() ?? "direct") : "inapp";
+      const tag = `traffic-${source}`.slice(0, 32);
+      if (entry) funnelLanding("landed_guide", tag);
+      else funnelStep("landed_guide", tag);
+    } else if (isPublicContentPath(pathname) || pathname === "/" || !loading) {
+      // Since Dec 28, even a first visit to / opens the app, not /welcome.
       funnelLanding(landingStep(pathname));
-    } else if (pathname === "/" && !sharedTrip && !user && welcomeSeen !== true) {
-      funnelLanding("landed_intro");
-    } else if (!loading) {
-      funnelLanding("landed_app");
     }
-  }, [pathname, welcomeSeen, sharedTrip, user, loading]);
+  }, [pathname, welcomeSeen, loading]);
 
   useEffect(() => {
     initGoogleAnalytics();

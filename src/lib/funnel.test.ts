@@ -48,6 +48,25 @@ describe("visitor funnel recording", () => {
     expect(recordFunnelStep.mock.calls[0]?.[0].data.ref).toBe("home");
   });
 
+  it("records only one speed bucket for the first app answer of the day", async () => {
+    setup();
+    const { funnelAnswer } = await import("./funnel");
+    funnelAnswer(7);
+    funnelAnswer(2);
+    funnelAnswer(14);
+    expect(steps()).toEqual(["answer_shown", "answer_5_to_10s"]);
+  });
+
+  it("preserves a traffic landing tag and counts the first landing only", async () => {
+    setup();
+    const { funnelLanding } = await import("./funnel");
+    funnelLanding("landed_guide", "traffic-facebook");
+    funnelLanding("landed_app");
+    expect(recordFunnelStep.mock.calls.map((c) => c[0].data)).toEqual([
+      { step: "landed_guide", ref: "traffic-facebook" },
+    ]);
+  });
+
   it("counts trip and answer under the tag that brought the visit", async () => {
     setup();
     visit.ref = "guide-hours-live";
@@ -77,12 +96,17 @@ describe("visitor funnel recording", () => {
     setup();
     visit.ref = "guide-hours";
     const { funnelStep, funnelAnswer } = await import("./funnel");
+    funnelStep("trip_tried", "picker-guide-hours-inline");
+    funnelStep("trip_tried", "picker-guide-hours-inline"); // once a day per tag
     funnelStep("answer_shown", "picker-guide-hours-inline");
-    funnelStep("answer_shown", "picker-guide-hours-inline"); // once a day per tag
+    funnelStep("answer_shown", "picker-guide-hours-inline");
+    funnelStep("trip_tried"); // full app separately
     funnelAnswer(3); // the app's own answer later the same day still counts
     visit.ref = null;
     expect(recordFunnelStep.mock.calls.map((c) => [c[0].data.step, c[0].data.ref])).toEqual([
+      ["trip_tried", "picker-guide-hours-inline"],
       ["answer_shown", "picker-guide-hours-inline"],
+      ["trip_tried", "guide-hours"],
       ["answer_shown", "guide-hours"],
       ["answer_under_5s", "guide-hours"],
     ]);

@@ -1,6 +1,6 @@
 # Nalu — main passdown (everyone)
 
-Read first, every session. Rules for keeping it current and small: `docs/passdown/README.md`. Each scheduled agent also has its own file in this folder. Last updated: 2026-12-28 (ChatGPT handoff and traffic fixes).
+Read first, every session. Rules for keeping it current and small: `docs/passdown/README.md`. Each scheduled agent also has its own file in this folder. Last updated: 2026-12-28 (ChatGPT handoff, traffic and conversion telemetry fixes).
 
 ## Owner and ground rules
 - Josh, not a developer: plain English, real evidence only, never invent numbers.
@@ -12,6 +12,10 @@ Read first, every session. Rules for keeping it current and small: `docs/passdow
 ## Direction
 - `docs/product/direction.md`: one screen, door to door, options with cost, a pick with one reason, plain how-to in rider names. **Hawaiʻi first.** Order: (1) fast and right, (2) cost line, (3) plain how-to, (4) first/last stretch. Out of scope: gas calculators, household features, turn-by-turn.
 - Skyline station names (confirmed): English first, Hawaiian second, full names — table in direction.md.
+
+## Conversion and retention (Dec 28 HST)
+- Repaired falsely zero answer timing, missing guide quick-check attempts, hidden app-answer counts, and landing/navigation classification; weekly-line now separates app, inline guide and traffic events. No commute or layout changes. See autofix log.
+- Latest *recorded* pre-fix SEO week: 55 landing events, 4 trip attempts, 7 answers, 1/23 new phones returning; 41 guide landings. Not matched conversion cohorts. Private read-only credentials unavailable here, no new numbers verified. First seven days after rollout mixed; review Jan 4/18 and ~100 new guide landings before proposing a guide-flow preview. No measured growth claim.
 
 ## Top priority (Josh, Dec 27 HST)
 - **Live traffic at `/traffic`** (public, indexed): police reports island-wide, tap for map, on-device "near me"; cards on Browse and the welcome page. Josh wants it found by people, Facebook most of all. Code: `src/lib/traffic-*.ts`, `src/routes/traffic.tsx`, `TrafficTile.tsx`. Next (ask Josh first): push alerts for accidents on a saved commute; rider reports; severity (police feed has none).

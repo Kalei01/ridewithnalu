@@ -13,5 +13,7 @@ describe("funnel steps", () => {
     expect(landingStep("/oahu-commute")).toBe("landed_guide");
     expect(landingStep("/install")).toBe("landed_intro");
     expect(landingStep("/")).toBe("landed_app");
+    expect(landingStep("/welcome")).toBe("landed_intro");
+    expect(landingStep("/traffic")).toBe("landed_guide");
   });
 });

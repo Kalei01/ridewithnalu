@@ -1,5 +1,8 @@
 # Passdown — Weekly Review (Sun 9:47 AM HST) and Repository Steward
-Last updated: 2026-12-27 (weekly review). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
+Last updated: 2026-12-28 (conversion telemetry cutover). Keep ≤ 60 lines; see README.md. Gate and cadence: `docs/agents/run-gates.md`.
+
+## Measurement note
+- Dec 28: `bun scripts/weekly-line.mts` now reports distinct anonymous app/inline/traffic events and excludes navigation taps from daily entries; speed only for first app answer. First seven days after rollout mix legacy and corrected counts. Use later rolling windows and existing return cohort, never divide event totals as a matched conversion rate. Read-only analytics credentials unavailable in ChatGPT environment; report that limitation rather than guessing.
 
 ## Decisions waiting on Josh
 - Supabase Pro ($25/mo: backups + more memory) — deferred for budget; don't push it, mention only if a risk appears.

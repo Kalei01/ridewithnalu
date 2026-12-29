@@ -24,7 +24,12 @@ export function answerSpeedStep(seconds: number): FunnelStep {
 /** Which landing step a page counts as. */
 export function landingStep(pathname: string): FunnelStep {
   if (pathname === "/welcome" || pathname === "/install") return "landed_intro";
-  if (pathname.startsWith("/guides") || pathname === "/oahu-commute" || pathname === "/roadwork")
+  if (
+    pathname.startsWith("/guides") ||
+    pathname === "/oahu-commute" ||
+    pathname === "/roadwork" ||
+    pathname === "/traffic"
+  )
     return "landed_guide";
   return "landed_app";
 }

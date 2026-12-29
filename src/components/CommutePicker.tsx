@@ -132,13 +132,19 @@ export function CommutePicker({
   const shown = sample && pickerAnswerShown(sample, aged, now) ? sample : null;
   // An answer on screen: count it once (under its own in-page tag), and leave it for "Open in Nalu"
   // so the app can show it at once while its own check runs. No server call is made for either.
+  const inlineTag = inlineAnswerRef(refTag);
+  useEffect(() => {
+    // A valid two-tap quick check is a trip attempt, even when the check fails.
+    // The existing daily per-tag dedupe keeps it separate from the full app.
+    if (ready && hoursOpen && inlineTag) funnelStep("trip_tried", inlineTag);
+  }, [ready, hoursOpen, inlineTag, fromId, toId]);
   const shownAt = shown?.checkedAt ?? null;
   useEffect(() => {
     if (!shown || !area || !destination) return;
-    funnelStep("answer_shown", inlineAnswerRef(refTag));
+    if (inlineTag) funnelStep("answer_shown", inlineTag);
     if (sampleIsCurrent(shown, Date.now())) saveHandoff(area, destination, shown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shownAt, area?.id, destination?.id]);
+  }, [shownAt, area?.id, destination?.id, inlineTag]);
   const closed = ready && (!hoursOpen || answer.data?.state === "closed");
 
   let body: React.ReactNode;

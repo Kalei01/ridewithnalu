@@ -266,3 +266,6 @@ Three weekly runs (Nov 2, Nov 9, Nov 16) were queued while the session was idle;
 **Freshness:** health check timetable valid to 2027-03-06; marathon text fixed. Not done: the five non-Skyline trip guides still say "Facts checked: October 2026" (checked against the feed that ended Dec 5; only some route figures re-verified Dec 7). Next run: re-check them against the current feed, one or two guides at a time.
 
 **Next:** Jan 4: /traffic index status, guide-to-app read, hours-guide position and clicks.
+
+### Dec 28 HST — measurement correction (main lead, not a fresh SEO read)
+- Earlier numbers above are pre-correction event aggregates. First seven days after deployment mix definitions; later weekly-line separates full app trips, guide inline checks, traffic daily entries and in-app navigation taps. The return cohort remains separate. No new analytics/Search Console values verified (read-only credentials unavailable here). Review Jan 4 and Jan 18, and defer guide-flow redesign until ~100 corrected guide entries.

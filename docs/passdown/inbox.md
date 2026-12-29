@@ -1,3 +1,4 @@
+2026-12-28 HST · ChatGPT Nalu lead · Fixed conversion telemetry (false zero timing, missing inline attempts, hidden app answers, traffic navigation vs daily entries). No UX/commute changes. Mixed measurements for first rolling week; Jan 4/18 and ~100 corrected guide entries before further conversion changes. See autofix log.
 2026-12-28 HST · NALU MAIN (6) · Split traffic card (Freeways / Other roads) as preview at /?split=1. Waiting on Josh. Review before switching on.
 
 - 2026-12-28 HST · ChatGPT Nalu lead · Reproduced and corrected police-feed stale status plus report-to-map mismatch. Mobile fixture checks passed both 320×640/390×844; no changes to ETA/verdict or provider logic. See autofix log; confirm production version and health after deploy.

@@ -3232,8 +3232,12 @@ function Index() {
     // Once the app's own check for this trip has answered, the earlier answer is forgotten.
     if (pickerPreview && configured && previewIsThisTrip && !appChecking) setPickerPreview(null);
   }, [pickerPreview, configured, previewIsThisTrip, appChecking]);
+  // Saved trips can be checked in the background on Browse and while the access question is
+  // open. Count only a lookup on the actual trip screen, not a result the rider cannot see.
+  const funnelTripVisible =
+    hydrated && configured && !browseActive && !linkHoldsScreen && !needsAccessAnswer;
   useFunnelTrip(
-    tripDirection.to.lat !== null && tripDirection.to.lon !== null
+    funnelTripVisible && tripDirection.to.lat !== null && tripDirection.to.lon !== null
       ? `${tripDirection.to.lat},${tripDirection.to.lon}`
       : null,
     optionsLoading || driveLoading,
