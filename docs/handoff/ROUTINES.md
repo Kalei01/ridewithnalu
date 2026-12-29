@@ -1,6 +1,6 @@
 # Scheduled checks to set up again
 
-The Claude schedules stop when the subscription ends. Nothing replaces them by itself: create these in ChatGPT (or whatever runs scheduled work) and switch the Claude ones off so two agents never push at once. Times are Hawaiʻi (HST).
+**The Claude schedules for Nalu were switched off on Dec 28, 2026** (at Josh's request). No check runs until you create them again in ChatGPT (or whatever runs scheduled work). Times are Hawaiʻi (HST).
 
 Full steps are in the repo runbooks; `docs/agents/run-gates.md` says when to skip a run.
 
