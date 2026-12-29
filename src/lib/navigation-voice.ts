@@ -23,6 +23,7 @@ export function isExitManeuver(code: string): boolean {
 export const FAR_ANNOUNCE_M = 805; // ~0.5 mile
 export const NEAR_ANNOUNCE_M = 91; // ~300 ft
 export const PASSED_M = 30;
+export const ARRIVAL_CONFIRM_M = 25;
 
 export type RouteMatch = {
   point: { lat: number; lon: number };
@@ -114,11 +115,24 @@ export function maneuverBehindDriver(
   return metersBetween(start, match.point) > metersBetween(start, placed.point) + PROGRESS_SLACK_M;
 }
 
+/** Signed distance from a matched car position to a placed maneuver, along the route. */
+function signedAlongRouteM(path: RouteProgress["path"], from: RouteMatch, to: RouteMatch): number {
+  if (from.segmentIndex > to.segmentIndex) return -signedAlongRouteM(path, to, from);
+  if (from.segmentIndex === to.segmentIndex) {
+    const start = path[from.segmentIndex]!;
+    return metersBetween(start, to.point) - metersBetween(start, from.point);
+  }
+  let total = metersBetween(from.point, path[from.segmentIndex + 1]!);
+  for (let i = from.segmentIndex + 1; i < to.segmentIndex; i++) {
+    total += metersBetween(path[i]!, path[i + 1]!);
+  }
+  return total + metersBetween(path[to.segmentIndex]!, to.point);
+}
+
 /**
- * The next maneuver not yet passed. A maneuver counts as passed once the
- * driver came within PASSED_M of it, or (when route progress is supplied)
- * once the driver is further along the route than the maneuver. `passed`
- * persists across refreshes.
+ * The next maneuver not yet passed. With route progress, proximity alone
+ * cannot prove a maneuver was passed. Without progress, retain the legacy
+ * proximity rule. `passed` persists across refreshes.
  */
 export function nextManeuver(
   position: { lat: number; lon: number },
@@ -129,16 +143,21 @@ export function nextManeuver(
   const placements = progress ? placeManeuvers(maneuvers, progress.path) : undefined;
   for (const m of maneuvers) {
     if (passed.has(maneuverKey(m))) continue;
-    const distanceM = metersBetween(position, m);
-    if (distanceM <= PASSED_M && m.maneuver !== "ARRIVE") {
+    const directM = metersBetween(position, m);
+    const arrival = m.maneuver.startsWith("ARRIVE");
+    const placed = placements?.get(maneuverKey(m));
+    const match = progress?.match;
+    const alongM = progress && match && match.distanceM <= PROGRESS_TRUST_M && placed
+      ? signedAlongRouteM(progress.path, match, placed)
+      : null;
+    // Proximity is not progress on a loop, overpass or parallel road.
+    if (!arrival && (alongM !== null ? alongM < -PROGRESS_SLACK_M : !progress && directM <= PASSED_M)) {
       passed.add(maneuverKey(m));
       continue;
     }
-    if (progress && !m.maneuver.startsWith("ARRIVE") && maneuverBehindDriver(m, progress, placements)) {
-      passed.add(maneuverKey(m));
-      continue;
-    }
-    return { maneuver: m, distanceM };
+    const distanceM = alongM === null ? directM : Math.max(0, alongM);
+    // A projected route-end fix cannot prove arrival if the actual car is distant.
+    return { maneuver: m, distanceM: arrival ? Math.max(directM, distanceM) : distanceM };
   }
   return null;
 }
@@ -302,6 +321,17 @@ export function bearingForRouteRequest(
   return currentBearing;
 }
 
+/** Fraction of the current road route still ahead. Null when the position cannot be trusted. */
+export function remainingRouteFraction(path: RouteMatch["point"][], match: RouteMatch | null): number | null {
+  if (!match || match.distanceM > 60 || path.length < 2) return null;
+  const last = path[path.length - 1]!;
+  const end: RouteMatch = { point: last, segmentIndex: path.length - 2, distanceM: 0, bearing: 0 };
+  const start: RouteMatch = { point: path[0]!, segmentIndex: 0, distanceM: 0, bearing: 0 };
+  const total = signedAlongRouteM(path, start, end);
+  if (total <= 0) return null;
+  return Math.max(0, Math.min(1, signedAlongRouteM(path, match, end) / total));
+}
+
 /** Keep the snapped vehicle point and only the route still ahead. */
 export function trimRoutePath(path: RouteMatch["point"][], match: RouteMatch | null) {
   if (!match || path.length < 2 || match.segmentIndex < 0 || match.segmentIndex >= path.length - 1)
@@ -320,6 +350,7 @@ export function matchRoutePoint(
   heading: number | null = null,
 ): RouteMatch | null {
   if (path.length < 2) return null;
+  if (previousIndex !== null && (previousIndex < 0 || previousIndex >= path.length - 1)) previousIndex = null;
   const start = previousIndex === null ? 0 : Math.max(0, previousIndex - 3);
   const end =
     previousIndex === null ? path.length - 1 : Math.min(path.length - 1, previousIndex + 220);
@@ -370,7 +401,9 @@ export function isUsableNavigationFix(
   next: { point: { lat: number; lon: number }; timestamp: number; accuracy: number },
 ) {
   if (!Number.isFinite(next.accuracy) || next.accuracy > 55) return false;
+  if (!Number.isFinite(next.timestamp) || !Number.isFinite(next.point.lat) || !Number.isFinite(next.point.lon)) return false;
   if (!previous) return true;
+  if (next.timestamp <= previous.timestamp) return false;
   const elapsedSeconds = Math.max(1, (next.timestamp - previous.timestamp) / 1000);
   return metersBetween(previous.point, next.point) / elapsedSeconds < 75;
 }
@@ -681,6 +714,13 @@ export class VoiceGuide {
     const current = this.state(next.maneuver);
     if (current === "passed" || current === "near_spoken") return null;
     const speedMps = ctx.speedMps ?? null;
+    const isArrival = next.maneuver.maneuver.startsWith("ARRIVE");
+    if (isArrival && next.distanceM <= ARRIVAL_CONFIRM_M) {
+      this.states.set(key, "near_spoken");
+      this.lastSpokenAt = now;
+      this.lastTier = "near_spoken";
+      return "You have arrived at your destination.";
+    }
     // Do not spend a turn announcement while stopped. The maneuver remains
     // unspoken and will be evaluated again as soon as the vehicle moves.
     if (speedMps !== null && speedMps < 1.5) return null;
@@ -688,19 +728,18 @@ export class VoiceGuide {
     // Deepest tier whose threshold we're inside, but only if it is beyond the current state.
     let tier: Tier | null = null;
     for (const t of tiers) if (next.distanceM <= t.atM) tier = t;
+    // Do not consume the actual arrival cue merely because the driver is in
+    // the normal near-turn window (up to 275 m on a freeway).
+    if (isArrival && tier?.state === "near_spoken") return null;
     if (!tier || ORDER.indexOf(tier.state) <= ORDER.indexOf(current)) return null;
     // Skip a stale earlier tier when we're already much closer (e.g. far tier at 300 m).
     const idx = tiers.indexOf(tier);
     const deeper = tiers[idx + 1];
     if (deeper && next.distanceM <= deeper.atM * 1.5 && tier.state !== "near_spoken") return null;
     const instruction = speakableRoad(next.maneuver.instruction.replace(/\.$/, ""));
-    const isArrival = next.maneuver.maneuver === "ARRIVE" || next.maneuver.maneuver.startsWith("ARRIVE");
-    const phrase =
-      tier.state === "near_spoken" && isArrival
-        ? "You have arrived at your destination."
-        : isArrival
-          ? `${spokenDistance(next.distanceM)}, you'll arrive at your destination.`
-          : `${spokenDistance(next.distanceM)}, ${lowerFirst(instruction)}.`;
+    const phrase = isArrival
+      ? `${spokenDistance(next.distanceM)}, you'll arrive at your destination.`
+      : `${spokenDistance(next.distanceM)}, ${lowerFirst(instruction)}.`;
     const safety = tier.state === "near_spoken" && next.distanceM < SAFETY_BYPASS_M;
     if (!safety && now - this.lastSpokenAt < (this.opts.cooldownMs ?? VOICE_COOLDOWN_MS)) return null;
     this.states.set(key, tier.state);

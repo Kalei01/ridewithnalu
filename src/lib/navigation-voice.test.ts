@@ -8,6 +8,7 @@ import {
   NEAR_ANNOUNCE_M,
   isUsableNavigationFix,
   matchRoutePoint,
+  remainingRouteFraction,
   nextManeuver,
   maneuverBehindDriver,
   bearingForRouteRequest,
@@ -270,7 +271,8 @@ describe("spoken distance matches the real distance", () => {
     expect(guide.next({ maneuver: arrive, distanceM: 800 }, 1_000, { speedMps: 9 })).toBe(
       "In half a mile, you'll arrive at your destination.",
     );
-    expect(guide.next({ maneuver: arrive, distanceM: 85 }, 2_000, { speedMps: 9 })).toBe(
+    expect(guide.next({ maneuver: arrive, distanceM: 85 }, 2_000, { speedMps: 9 })).toBeNull();
+    expect(guide.next({ maneuver: arrive, distanceM: 15 }, 3_000, { speedMps: 0 })).toBe(
       "You have arrived at your destination.",
     );
   });
@@ -411,5 +413,35 @@ describe("reroute and progress fixes (Oct 16 commute)", () => {
     ).toBeGreaterThan(10);
     expect(maneuverBehindDriver(crossing, { path, match }, placed)).toBe(false);
     expect(nextManeuver(rider, maneuvers, new Set(), { path, match })?.maneuver).toBe(loopTop);
+  });
+});
+
+
+describe("navigation audit regressions", () => {
+  it("uses remaining route distance instead of proximity on a loop", () => {
+    const path = [
+      { lat: 21.3, lon: -157.9 }, { lat: 21.3, lon: -157.89 },
+      { lat: 21.3001, lon: -157.89 }, { lat: 21.3001, lon: -157.9 },
+    ];
+    const rider = path[0]!;
+    const next = nextManeuver(rider, [{ ...turn, ...path[3]! }], new Set(), {
+      path, match: matchRoutePoint(rider, path, null, 90),
+    });
+    expect(next?.distanceM).toBeGreaterThan(2000);
+  });
+  it("recovers from a segment index beyond a refreshed route's length", () => {
+    const path = [{ lat: 21.3, lon: -157.9 }, { lat: 21.3, lon: -157.89 }];
+    expect(matchRoutePoint(path[0]!, path, 20)).not.toBeNull();
+  });
+  it("estimates remaining road distance from route progress rather than elapsed time", () => {
+    const path = [{ lat: 21.3, lon: -157.9 }, { lat: 21.3, lon: -157.89 }];
+    const midpoint = matchRoutePoint({ lat: 21.3, lon: -157.895 }, path);
+    expect(remainingRouteFraction(path, midpoint)).toBeCloseTo(0.5, 3);
+    expect(remainingRouteFraction(path, null)).toBeNull();
+    expect(remainingRouteFraction(path, { ...midpoint!, distanceM: 200 })).toBeNull();
+  });
+  it("rejects late fixes with older timestamps", () => {
+    const point = { lat: 21.3, lon: -157.9 };
+    expect(isUsableNavigationFix({ point, timestamp: 5000 }, { point, timestamp: 4000, accuracy: 5 })).toBe(false);
   });
 });

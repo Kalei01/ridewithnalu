@@ -45,7 +45,7 @@ export type VerdictSectionProps = {
   }[];
   drive: NoInfer<import("@/lib/drive.functions").DriveTime> | undefined;
   driveArrival: import("@/lib/destination-access").ArrivalRange | null;
-  driveBufferNote: "Live driving time (parking not included)";
+  driveBufferNote: string;
   driveDoorToDoorMinutes: number | null;
   driveLoading: boolean;
   drivePlan: import("@/lib/drive/planner").BoundedDrivePlan | null;

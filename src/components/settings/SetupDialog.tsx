@@ -313,6 +313,8 @@ export function SetupDialog({
   const [busy, setBusy] = useState(false);
   const [placeQuery, setPlaceQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [originQuery, setOriginQuery] = useState("");
+  const [debouncedOriginQuery, setDebouncedOriginQuery] = useState("");
   // Whether the browser currently blocks location, so recovery steps can be shown.
   const [permissionBlocked, setPermissionBlocked] = useState(false);
   const [saveKind, setSaveKind] = useState<PlaceKind>("work");
@@ -336,6 +338,8 @@ export function SetupDialog({
       setOriginLabel(setup.homeLat !== null ? "Your starting point" : "Current location");
       setPlaceQuery("");
       setDebouncedQuery("");
+      setOriginQuery("");
+      setDebouncedOriginQuery("");
     }
     if (!open) return;
     let cancelled = false;
@@ -377,8 +381,22 @@ export function SetupDialog({
     return () => window.clearTimeout(timer);
   }, [placeQuery]);
 
-  const { data: suggestions = [], isFetching: searching } = useQuery({
-    queryKey: ["place-search", debouncedQuery],
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedOriginQuery(originQuery.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [originQuery]);
+  const { data: startingSuggestions = [], isFetching: searchingOrigin, isError: originSearchError } = useQuery({
+    queryKey: ["place-search", activeRegion().id, debouncedOriginQuery],
+    enabled: open && debouncedOriginQuery.length >= 2,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const result = await findPlaces({ data: { query: debouncedOriginQuery, region: activeRegion().id } });
+      return result.results;
+    },
+  });
+
+  const { data: suggestions = [], isFetching: searching, isError: destinationSearchError } = useQuery({
+    queryKey: ["place-search", activeRegion().id, debouncedQuery],
     enabled: open && debouncedQuery.length >= 2,
     staleTime: 5 * 60_000,
     queryFn: async () => {
@@ -488,12 +506,14 @@ export function SetupDialog({
         ...current,
         homeLat: place.lat,
         homeLon: place.lon,
-        homeStopId: nearest?.stop_id ?? current.homeStopId,
-        homeStopName: nearest?.stop_name ?? current.homeStopName,
+        homeStopId: nearest?.stop_id ?? "",
+        homeStopName: nearest?.stop_name ?? "",
         startName: label ?? place.name,
         startAccuracyM: null,
       }));
-      if (nearest) setStationDistanceM(Number(nearest.distance_m));
+      setStationDistanceM(nearest ? Number(nearest.distance_m) : null);
+      setOriginQuery("");
+      setDebouncedOriginQuery("");
     } finally {
       setBusy(false);
     }
@@ -545,10 +565,6 @@ export function SetupDialog({
       const near = fallback.data?.[0];
       const out = arriving.data?.[0] ?? near;
       const back = boarding.data?.[0] ?? near;
-      if (!out || !back) {
-        setStatus("No stop found near that place.");
-        return;
-      }
       setDraft((current) => ({
         ...current,
         destinationName: place.name,
@@ -564,7 +580,7 @@ export function SetupDialog({
       }));
       setPlaceQuery("");
       setDebouncedQuery("");
-      setStatus(null);
+      setStatus(!out || !back ? "Destination selected. Transit stops could not be confirmed; you can still check driving and walking." : null);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Place search failed.");
     } finally {
@@ -758,6 +774,32 @@ export function SetupDialog({
                       <LocateFixed className="size-4" /> Locate
                     </Button>
                   </div>
+                  <Label htmlFor="starting-place" className="sr-only">Search starting place</Label>
+                  <Input
+                    id="starting-place"
+                    className="h-12 bg-surface-raised"
+                    placeholder="Or search your starting place"
+                    autoComplete="off"
+                    value={originQuery}
+                    onChange={(event) => setOriginQuery(event.target.value)}
+                  />
+                  {(searchingOrigin || originQuery.trim() !== debouncedOriginQuery) && originQuery.trim().length >= 2 && (
+                    <p role="status" className="text-sm text-muted-foreground">Searching…</p>
+                  )}
+                  {originQuery.trim() === debouncedOriginQuery && debouncedOriginQuery.length >= 2 && !searchingOrigin && (
+                    startingSuggestions.length > 0 ? (
+                      <ul className="divide-y divide-border overflow-hidden rounded-lg bg-surface-raised">
+                        {startingSuggestions.map((place) => (
+                          <li key={place.id}>
+                            <button type="button" disabled={busy} onClick={() => void applyOrigin(place)} className="w-full px-4 py-3 text-left transition-colors hover:bg-muted/40">
+                              <span className="block truncate font-medium">{place.name}</span>
+                              {place.address && place.address !== place.name && <span className="block truncate text-xs text-muted-foreground">{place.address}</span>}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : <p role="status" className="text-sm text-muted-foreground">{originSearchError ? "Search is unavailable right now. Try again." : "No starting places matched."}</p>
+                  )}
                   <PlacePills
                     places={savedPlaces}
                     disabled={busy}
@@ -818,7 +860,7 @@ export function SetupDialog({
                         <QuickPlaces disabled={busy} onPick={(place) => void selectPlace(place)} />
                       )}
                       {searching && <p className="text-sm text-muted-foreground">Searching…</p>}
-                      {suggestions.length > 0 && (
+                      {placeQuery.trim() === debouncedQuery && !searching && suggestions.length > 0 && (
                         <ul className="divide-y divide-border overflow-hidden rounded-lg bg-surface-raised">
                           {suggestions.map((place) => (
                             <li key={place.id}>
@@ -839,9 +881,9 @@ export function SetupDialog({
                           ))}
                         </ul>
                       )}
-                      {!searching && debouncedQuery.length >= 2 && suggestions.length === 0 && (
+                      {!searching && placeQuery.trim() === debouncedQuery && debouncedQuery.length >= 2 && suggestions.length === 0 && (
                         <p className="text-sm text-muted-foreground">
-                          No places matched. Try a different name.
+                          {destinationSearchError ? "Search is unavailable right now. Try again." : "No places matched. Try a different name."}
                         </p>
                       )}
                     </>

@@ -11,7 +11,7 @@ import {
   primeSpeech,
   requestCommuteNotificationPermission,
 } from "@/lib/commute-alerts";
-import { startRoutePhrase, distanceAlongPath } from "@/lib/navigation-voice";
+import { startRoutePhrase } from "@/lib/navigation-voice";
 import { Navigation, TrainFront, Bus, Footprints, Radio } from "lucide-react";
 
 export type TripCommitmentSectionProps = {
@@ -118,14 +118,14 @@ export function TripCommitmentSection(props: TripCommitmentSectionProps) {
                 </span>
                 <div>
                   <p className="text-sm font-black uppercase text-foreground">
-                    Live navigation active
+                    {lockedMode === "drive" && !liveEta?.live ? "Route preview" : "Live navigation active"}
                   </p>
                   {liveEta ? (
                     <p
                       className="mt-0.5 text-sm font-bold tabular-nums text-foreground"
                       aria-live="polite"
                     >
-                      Arrive {clockFromSeconds(liveEta.arriveSeconds)} · {liveEta.remainingMin} min
+                      {liveEta.live ? "Arrive" : "Estimated arrival"} {clockFromSeconds(liveEta.arriveSeconds)} · {liveEta.remainingMin} min
                       left
                       {liveEta.meters ? ` · ${formatDistance(liveEta.meters)}` : ""}
                       {liveEta.range ? (
@@ -138,7 +138,7 @@ export function TripCommitmentSection(props: TripCommitmentSectionProps) {
                   <p className="mt-0.5 text-xs font-semibold text-muted-foreground">
                     {lockedMode === "drive"
                       ? liveEta?.live
-                        ? "Live from your GPS position · traffic every minute"
+                        ? "Live from your GPS position · traffic updates periodically"
                         : "Waiting for GPS…"
                       : "Stops & alerts locked"}
                   </p>
@@ -185,25 +185,10 @@ export function TripCommitmentSection(props: TripCommitmentSectionProps) {
                   return;
                 }
                 primeChimeAudio();
-                // Say where we're going and the first direction inside this
-                // tap: iPhones only let a web app start talking during a tap,
-                // and it shouldn't wait for a GPS fix.
-                const route = selectedMode === "drive" ? (liveDrive ?? drive) : null;
-                if (route) {
-                  const first = route.maneuvers?.[0];
-                  speakCommuteAlert(
-                    startRoutePhrase(
-                      tripArrivalLabel,
-                      first
-                        ? {
-                            maneuver: first,
-                            distanceM: distanceAlongPath(route.path ?? [], first),
-                          }
-                        : null,
-                    ),
-                    "maneuver",
-                    { immediate: true },
-                  );
+                // Unlock speech during the tap, but never speak location-specific
+                // instructions from the planning (possibly selected) origin.
+                if (selectedMode === "drive") {
+                  speakCommuteAlert(startRoutePhrase(tripArrivalLabel, null), "maneuver", { immediate: true });
                 } else primeSpeech();
                 requestCommuteNotificationPermission();
                 setNavMuted(false);

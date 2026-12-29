@@ -171,7 +171,7 @@ export function driveEstimate(input: {
     trafficDelayMinutes: drive.delayMinutes,
     majorIncident: Boolean(input.majorIncident),
     source: {
-      name: "TomTom",
+      name: drive.provider === "mapbox" ? "Mapbox" : "TomTom",
       basis: drive.trafficBasis,
       fetchedAt: drive.fetchedAt,
       // Only a raw live time with no context at all: a fallback provider, or a live reading with

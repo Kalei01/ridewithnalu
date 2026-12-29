@@ -157,7 +157,7 @@ export function ModeDetailsSection(props: ModeDetailsSectionProps) {
                 {/* When Drive is the pick, the answer card already says "Live driving time". */}
                 {verdict !== "drive" && driveAvailable && driveDoorToDoorMinutes !== null && (
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Live driving time (parking not included)
+                    {drive?.provider === "mapbox" ? "Estimated driving time" : "Live driving time"} (parking not included)
                   </p>
                 )}
                 {verdict !== "drive" &&
