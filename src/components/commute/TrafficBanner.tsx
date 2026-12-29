@@ -7,6 +7,7 @@ import {
   RECENT_MS,
   ago,
   byNearest,
+  clock,
   milesBetween,
   trafficHeadline,
   type TrafficReport,
@@ -87,6 +88,7 @@ export function TrafficBanner({
 }) {
   const { data, isLoading, isError } = useTrafficNow();
   const now = isError ? Date.now() : (data?.nowMs ?? 0);
+  const stale = isError || data?.stale === true;
   const accidents = data?.checked
     ? data.reports.filter((r) => r.kind === "collision" && now - r.atMs <= RECENT_MS)
     : [];
@@ -95,31 +97,33 @@ export function TrafficBanner({
   const halves = [
     {
       title: "Freeways",
-      none: "No freeway accidents reported",
+      none: stale ? "None in the last available reports" : "No freeway accidents reported",
       list: ordered.filter((r) => r.freeway),
     },
     {
       title: "Other roads",
-      none: "No other road accidents reported",
+      none: stale ? "None in the last available reports" : "No other road accidents reported",
       list: ordered.filter((r) => !r.freeway),
     },
   ];
   const shown = halves.reduce((n, h) => n + Math.min(2, h.list.length), 0);
   const headline = data
-    ? trafficHeadline({ ...data, nowMs: now })
+    ? trafficHeadline({ ...data, nowMs: now, stale })
     : "Can’t get police reports right now. That doesn’t mean the roads are clear.";
-  const clear = !isError && data?.checked === true && headline.startsWith("No accidents");
+  const clear = !stale && data?.checked === true && headline.startsWith("No accidents");
 
   if (accidents.length === 0) {
     // All clear, or unknown: a short two-line strip.
-    const quiet = data?.checked === true && !clear;
+    const quiet = data?.checked === true && !clear && !stale;
     const title = isLoading
       ? "Checking traffic…"
       : clear
         ? "No accidents reported"
-        : quiet
-          ? "No recent police reports"
-          : "Police reports unavailable";
+        : stale && data?.checked
+          ? "Couldn’t update police reports"
+          : quiet
+            ? "No recent police reports"
+            : "Police reports unavailable";
     const detail = isLoading
       ? null
       : clear
@@ -133,12 +137,7 @@ export function TrafficBanner({
           <TrafficCone aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1">
             <span className="block text-base font-bold text-foreground">{title}</span>
-            {detail ? (
-              <span className="block text-sm text-muted-foreground">
-                {detail}
-                {isError && data ? " Couldn’t update." : ""}
-              </span>
-            ) : null}
+            {detail ? <span className="block text-sm text-muted-foreground">{detail}</span> : null}
           </span>
           <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </Link>
@@ -161,9 +160,10 @@ export function TrafficBanner({
               </span>
             </span>
             <span className="mt-1 block text-sm text-muted-foreground">
-              Police reports, last 90 minutes
+              {stale
+                ? `Last available police reports · checked ${clock(data!.checkedAtMs)} · couldn’t update`
+                : "Police reports, last 90 minutes"}
               {near ? " · nearest first" : ""}
-              {isError ? " · couldn’t update" : ""}
             </span>
           </span>
         </Link>

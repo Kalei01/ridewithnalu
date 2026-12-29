@@ -65,6 +65,10 @@ export function trafficHeadline(data: TrafficNow): string {
   const accidents = data.reports.filter(
     (r) => r.kind === "collision" && data.nowMs - r.atMs <= RECENT_MS,
   ).length;
+  if (data.stale)
+    return accidents > 0
+      ? `Last available police reports: ${accidents} ${accidents === 1 ? "accident" : "accidents"} in the last 90 minutes.`
+      : "We couldn’t update police reports. That doesn’t mean the roads are clear.";
   if (accidents > 0)
     return `${accidents} ${accidents === 1 ? "accident" : "accidents"} reported in the last 90 minutes.`;
   if (data.newestMs === null || data.nowMs - data.newestMs > QUIET_MS)

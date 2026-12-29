@@ -84,6 +84,16 @@ describe("trafficHeadline", () => {
     stale: false,
     reports: [],
   };
+  it("does not claim no accidents when the last good police feed is stale", () => {
+    expect(trafficHeadline({ ...data, newestMs: NOW - 5 * 60_000, stale: true })).toContain(
+      "couldn’t update",
+    );
+  });
+  it("identifies cached accident reports as last available, not current", () => {
+    const reports = trafficReports([row("MVC", "410 Manono St")], NOW, 3 * 3600_000);
+    expect(trafficHeadline({ ...data, reports, stale: true })).toContain("Last available");
+    expect(trafficHeadline({ ...data, reports, stale: false })).toContain("1 accident reported");
+  });
   it("does not claim no accidents when the feed has gone quiet", () => {
     expect(trafficHeadline(data)).toContain("can’t tell");
     expect(trafficHeadline({ ...data, newestMs: NOW - 5 * 60_000 })).toContain("No accidents");

@@ -2,6 +2,11 @@
 
 The full working memory of NALU MAIN COMMAND (1), written before it was archived. The next main session reads this with `lead.md` and `main.md`. Keep it current; fold stale facts away (≤ 150 lines).
 
+## Dec 28 HST — ChatGPT takeover
+- Handoff read from `chatgpt-handoff` b6f4169; production branch `cloudflare` 52b19b4 matched the live version. Health 9/9 OK, public sitemap 21/21 HTTP 200 with title and H1, a live planner smoke returned in 3.6 s. Baseline 1,170 tests/typecheck/build green. Four routines recreated; premium paused. Supabase read-only token and Search Console credentials not available in this environment; no refreshed private analytics claimed.
+- Traffic correction candidate local only: `TrafficBanner.tsx` ignored `data.stale` while API reused cached results after a failure; `traffic-view.ts` similarly omitted staleness in headline. Five reproduced failures now pass; 1,175 total pass, typecheck/build/touched lint and independent diff/security review clean. No calculation/data-source/commute logic changes. Local browser unavailable; mobile integration not verified; hold deployment. Revert local candidate commit if needed.
+- Separate issue for next triage: a distant geocoded accident can be clickable on the banner even though the nearby map filters reports beyond 12 miles. Reproduce in browser; verify map marker selection, no unsafe change to accident filtering or decision logic.
+
 ## Josh
 - Chat persona (Josh, Oct 18): MAIN talks to him Jarvis-style: calm, precise, a touch of dry wit, short status-report lines, "Josh" not "sir" unless he asks. Plain English and real-evidence rules unchanged.
 - Local to Oʻahu; built Nalu mostly for his wife (her Kapolei → downtown commute). Not a developer. Was in San Francisco Oct 2026 (Union Square Hilton); Benicia trip story drives the product direction.
