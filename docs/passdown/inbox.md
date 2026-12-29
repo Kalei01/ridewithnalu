@@ -1,4 +1,6 @@
 2026-12-28 HST · NALU MAIN (6) · Split traffic card (Freeways / Other roads) as preview at /?split=1. Waiting on Josh. Review before switching on.
+
+- 2026-12-28 HST · ChatGPT Nalu lead · Reproduced and corrected police-feed stale status plus report-to-map mismatch. Mobile fixture checks passed both 320×640/390×844; no changes to ETA/verdict or provider logic. See autofix log; confirm production version and health after deploy.
 2026-12-28 HST · NALU MAIN (6) · LIVE (Josh approved): refined Browse traffic banner (TrafficBanner.tsx; old TrafficTile removed). Reviewed (mobile-design), fixes applied. Banner preview flag gone.
 2026-12-28 HST · NALU MAIN (6) · Refined traffic banner (6 changes) as preview at /?banner=1 (TrafficBanner.tsx). Waiting on Josh. Run mobile-design review before switching it on for everyone.
 2026-12-28 HST · NALU MAIN (6) · LIVE (Josh approved): "/" is the app for everyone; first visit adds folded About under Browse (server-rendered for Google, ~500→383 words). Old intro with the two-tap picker is gone from "/" (still on guides and /welcome). For SEO: watch "/" impressions/clicks Jan 4 and Jan 18.

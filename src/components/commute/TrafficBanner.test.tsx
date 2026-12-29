@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { TrafficNow } from "@/lib/traffic-view";
+import type { TrafficNow, TrafficReport } from "@/lib/traffic-view";
 import { TrafficBanner } from "./TrafficBanner";
 
 const useTrafficNow = vi.hoisted(() => vi.fn());
@@ -21,9 +21,9 @@ const data: TrafficNow = {
   reports: [],
 };
 
-function html(value: TrafficNow | undefined, isError = false) {
+function html(value: TrafficNow | undefined, isError = false, mapIncidentIds: string[] = []) {
   useTrafficNow.mockReturnValue({ data: value, isLoading: false, isError });
-  return renderToStaticMarkup(<TrafficBanner />);
+  return renderToStaticMarkup(<TrafficBanner mapIncidentIds={new Set(mapIncidentIds)} />);
 }
 
 describe("TrafficBanner police feed updates", () => {
@@ -61,5 +61,27 @@ describe("TrafficBanner police feed updates", () => {
     expect(stale).toContain("Couldn’t update police reports");
     expect(stale).not.toContain("No recent police reports");
     expect(html(undefined, true)).toContain("Police reports unavailable");
+  });
+});
+
+const placed: TrafficReport = {
+  id: "fixture-placed",
+  kind: "collision",
+  label: "Accident",
+  place: "H-1 eastbound",
+  area: "Honolulu",
+  freeway: true,
+  atMs: now - 5 * 60_000,
+  spot: { lat: 21.28, lon: -157.83, radiusM: 80, exact: true },
+};
+
+describe("TrafficBanner map availability", () => {
+  it("shows map navigation only when the actual nearby map contains that report", () => {
+    const current = { ...data, reports: [placed] };
+    const remote = html(current);
+    expect(remote).toContain("H-1 eastbound");
+    expect(remote).not.toContain('aria-label="Show on map"');
+    expect(remote).toContain('aria-label="View report"');
+    expect(html(current, false, [placed.id])).toContain('aria-label="Show on map"');
   });
 });

@@ -1,6 +1,6 @@
 # Nalu — main passdown (everyone)
 
-Read first, every session. Rules for keeping it current and small: `docs/passdown/README.md`. Each scheduled agent also has its own file in this folder. Last updated: 2026-12-28 (ChatGPT handoff).
+Read first, every session. Rules for keeping it current and small: `docs/passdown/README.md`. Each scheduled agent also has its own file in this folder. Last updated: 2026-12-28 (ChatGPT handoff and traffic fixes).
 
 ## Owner and ground rules
 - Josh, not a developer: plain English, real evidence only, never invent numbers.
@@ -21,7 +21,7 @@ Read first, every session. Rules for keeping it current and small: `docs/passdow
 ## In progress (who owns it)
 | Item | Owner / where | State |
 |---|---|---|
-| Traffic feed status (Dec 28) | ChatGPT lead; local `cloudflare` checkout | Reproduced cached failed police-feed refresh showing a misleading clear status. Candidate passes 1,175 tests, typecheck, build, touched-file lint and independent review. **Not deployed:** mobile-browser check blocked by missing browser binary. Next: verify actual mobile render before push; separate map-marker mismatch for reports beyond the map radius (see lead-memory). |
+| Traffic feed status and map navigation (Dec 28) | ChatGPT lead; `cloudflare` | Candidate fixes stale police-feed warnings and report-to-map navigation, including distant reports and hidden tags. Local mobile verification passed at 320×640 and 390×844 with real map/router and synthetic feed; see `docs/maintenance/autofix-log.md`. Keep monitoring live version/health after push. |
 | Station names in the app (English + Hawaiian smaller/muted underneath) | Session "NALU — Skyline station names in app (Sonnet)"; branch `wip/station-names` | Shipped to `cloudflare` (see git log "Merge station names"); live since e3a3638; Skyline was closed at check time, so the two-line names still need a look on a daytime Skyline trip. Follow-up: guide/SEO pages use the same names (`docs/seo/backlog.md`). |
 | Fix plan (Phases 0–5) | `docs/architecture/fix-plan.md` | Approved Oct 11. Phase 0 DONE Oct 11 (f6f9204: combined search off; 2b0ecfd: Lovable no-ops removed; left for Josh: Lovable fallbacks in `docs/maintenance/autofix-log.md`); Phase 1 DONE Oct 12 (recording, no repro; fold into Phase 2); Phase 2 LIVE Oct 13 (e9daeec, switch ON; result + follow-ups in fix-plan.md). Lovable cleanup DONE Oct 14. Phase 3 started Oct 14: Browse screen + 6 Commute sections moved (pure moves), index.tsx ~4,490 lines; next session moves the hook/state code — see `docs/architecture/index-split.md`. |
 | Trust & authority pages (About, How Nalu decides, footer, listings) | After Phase 2 | Moved by Josh's plan approval; Sonnet build + one Opus check of the About page. Brief in `docs/seo/backlog.md`. |

@@ -2,6 +2,14 @@
 
 Every fix an agent makes without Josh's approval, under the Autonomous Fix Safety Gate in `.claude/agents/nalu-lead.md`. Newest first. Escalated (🔴) issues are not logged here; they go in the weekly report in `docs/reviews/`.
 
+### 2026-12-28 HST — Police report freshness and reliable report-to-map navigation
+- Class: 🟡 — localized rider-facing status and navigation only; no change to how fresh data, traffic classification, places, or commute choices are calculated.
+- Root cause: `TrafficBanner.tsx` treated only a transport error as stale, missing `data.stale` when the server had reused an earlier successful police feed. `traffic-view.ts:trafficHeadline` likewise omitted that flag. `TrafficBanner.tsx:Row` blindly dispatched coordinates for any placed report, but `BrowseScreen.tsx:mapIncidents` limits the nearby map to 12 miles; `NearbyTransitMap.tsx` rendered only five tags and silently flew to coordinates even when its marker was missing or invisible. These are display/navigation bugs, not source or geography faults.
+- Fix: distinguish cached/unknown information from current data and retain the available reports; use the actual map incident IDs, a real full-list link as fallback, and acknowledge focus only when the rendered marker exists. Open that marker's own popup, including beyond the visible tag limit; leave radius, ordering, caps, map overlay, privacy policy and recommendations unchanged. No new dependencies or service calls.
+- Validation: reproduced five freshness failures and one remote navigation failure before implementation. Local Chromium checks at 320×640 and 390×844 (synthetic reports, real TrafficBanner/Leaflet/router, external tiles/overlay blocked): correct fresh/stale copy (no-data also covered by regression test), no horizontal overflow, sixth tag-less incident popup within map and viewport, and list navigation for distant, unmounted, or missing marker. Independent transit/mobile diff and security review: no new critical/high findings. Full gate: 138 files / 1,177 tests passed, typecheck/build exit 0, touched lint 0 errors; three existing hook-dependency warnings in NearbyTransitMap unchanged. Production live check required after push.
+- Confidence: high in tested flow; no claim of live police-feed or basemap availability.
+- Rollback: revert the commit containing this log entry for map navigation, then the preceding `Distinguish stale police traffic reports from current conditions` commit for freshness if necessary; never reset pushed history.
+
 Entry format:
 
 ```

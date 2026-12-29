@@ -4,7 +4,7 @@ import { removeMapSafely } from "@/lib/leaflet-safe";
 import L from "leaflet";
 import { FOCUS_EVENT } from "@/lib/map-focus";
 import { addTrafficOverlay } from "@/components/traffic-overlay";
-import { LocateFixed, Map, Maximize, Satellite, X } from "lucide-react";
+import { LocateFixed, Map as MapIcon, Maximize, Satellite, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type NearbyMapStop = {
@@ -254,6 +254,7 @@ export default function NearbyTransitMap({
   const incidentsRef = useRef(incidents);
   incidentsRef.current = incidents;
   const incidentLayerRef = useRef<L.LayerGroup | null>(null);
+  const incidentMarkersRef = useRef(new Map<string, L.CircleMarker>());
 
   useEffect(() => {
     const map = mapRef.current;
@@ -261,6 +262,8 @@ export default function NearbyTransitMap({
     incidentLayerRef.current?.remove();
     const layer = L.layerGroup().addTo(map);
     incidentLayerRef.current = layer;
+    const markers = incidentMarkersRef.current;
+    markers.clear();
     trafficRef.current?.setAlerts(incidentsRef.current);
     // A tag naming each nearby report; the road under it is coloured by the overlay.
     incidentsRef.current.forEach((item, index) => {
@@ -277,9 +280,10 @@ export default function NearbyTransitMap({
       // Tap the spot for what, where and when.
       const detail = document.createElement("span");
       detail.textContent = item.label;
-      L.circleMarker(at, { radius: 20, stroke: false, fillOpacity: 0 })
+      const marker = L.circleMarker(at, { radius: 20, stroke: false, fillOpacity: 0 })
         .bindPopup(detail)
         .addTo(layer);
+      markers.set(item.id, marker);
       if (index >= TAGS) return;
       const tag = document.createElement("span");
       tag.textContent = rough ? `${item.tag} nearby` : item.tag;
@@ -293,6 +297,7 @@ export default function NearbyTransitMap({
         .addTo(layer);
     });
     return () => {
+      markers.clear();
       layer.remove();
     };
   }, [incidentSignature]);
@@ -343,14 +348,19 @@ export default function NearbyTransitMap({
   useEffect(() => {
     const focus = (event: Event) => {
       const map = mapRef.current;
-      const spot = (event as CustomEvent<{ lat: number; lon: number }>).detail;
-      if (!map || !spot) return;
+      const id = (event as CustomEvent<{ id: string }>).detail?.id;
+      const marker = id ? incidentMarkersRef.current.get(id) : undefined;
+      if (!map || !marker || !map.hasLayer(marker)) return;
       touchedRef.current = true;
       map.getContainer().scrollIntoView({
         block: "center",
         behavior: prefersReducedMotion() ? "auto" : "smooth",
       });
-      map.flyTo([spot.lat, spot.lon], 15, { ...flyMotion(0.6) });
+      // Even reports beyond the tag limit or without a traffic overlay must be visible on tap.
+      marker.openPopup();
+      map.flyTo(marker.getLatLng(), 15, { ...flyMotion(0.6) });
+      // Acknowledge only an actual marker, so the row's list link remains a fallback.
+      event.preventDefault();
     };
     window.addEventListener(FOCUS_EVENT, focus);
     return () => window.removeEventListener(FOCUS_EVENT, focus);
@@ -425,7 +435,7 @@ export default function NearbyTransitMap({
             onClick={() => setBasemap("standard")}
             className="rounded-none px-2.5 text-[var(--nalu-platinum)] data-[pressed=true]:bg-primary data-[pressed=true]:text-[#04111f]"
           >
-            <Map /> Standard
+            <MapIcon /> Standard
           </Button>
           <Button
             type="button"

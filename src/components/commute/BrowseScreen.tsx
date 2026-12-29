@@ -314,7 +314,11 @@ export function BrowseScreen(props: BrowseScreenProps) {
             Drive, TheBus or Skyline? See the fastest way right now.
           </h1>
           {whereTo}
-          <TrafficBanner className="mt-4" near={browseUserPoint} />
+          <TrafficBanner
+            className="mt-4"
+            near={browseUserPoint}
+            mapIncidentIds={new Set(activeRegion().hasTransit ? mapIncidents.map((r) => r.id) : [])}
+          />
           {!online && (
             <p
               role="status"

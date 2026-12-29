@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, MapPin, TrafficCone } from "lucide-react";
 import { RoadworkTile } from "@/components/commute/RoadworkTile";
 import { useTrafficNow } from "@/components/commute/use-traffic-now";
-import { FOCUS_EVENT } from "@/lib/map-focus";
+import { focusTrafficReport } from "@/lib/map-focus";
 import {
   RECENT_MS,
   ago,
@@ -27,7 +27,17 @@ function distance(r: TrafficReport, near: Point | null) {
   return `${r.spot.exact ? "" : "about "}${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi away`;
 }
 
-function Row({ r, now, near }: { r: TrafficReport; now: number; near: Point | null }) {
+function Row({
+  r,
+  now,
+  near,
+  onMap,
+}: {
+  r: TrafficReport;
+  now: number;
+  near: Point | null;
+  onMap: boolean;
+}) {
   const old = now - r.atMs > OLD_MS;
   const details = [
     r.label === "Accident" ? null : r.label.replace("Accident, v", "V"),
@@ -54,25 +64,36 @@ function Row({ r, now, near }: { r: TrafficReport; now: number; near: Point | nu
         {details.length > 0 || r.spot ? (
           <span className="flex items-center justify-between gap-2 text-base text-muted-foreground">
             <span className="min-w-0">{details.join(" · ")}</span>
-            {r.spot ? (
+            {onMap ? (
               <MapPin aria-label="Show on map" className="size-5 shrink-0 text-primary" />
+            ) : r.spot ? (
+              <ChevronRight aria-label="View report" className="size-5 shrink-0 text-primary" />
             ) : null}
           </span>
         ) : null}
       </span>
     </span>
   );
-  // A report we can place jumps the map to it; the others open the full list.
-  return r.spot ? (
-    <button
-      type="button"
-      className="block min-h-11 w-full text-left"
-      onClick={() => window.dispatchEvent(new CustomEvent(FOCUS_EVENT, { detail: r.spot! }))}
+  // Keep a real list link when the report is out of range or the map isn't ready.
+  return (
+    <Link
+      to="/traffic"
+      preload={false}
+      className="block min-h-11"
+      onClick={(event) => {
+        if (
+          onMap &&
+          event.button === 0 &&
+          !event.defaultPrevented &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          !event.altKey &&
+          focusTrafficReport(r.id)
+        )
+          event.preventDefault();
+      }}
     >
-      {body}
-    </button>
-  ) : (
-    <Link to="/traffic" className="block min-h-11">
       {body}
     </Link>
   );
@@ -82,9 +103,11 @@ function Row({ r, now, near }: { r: TrafficReport; now: number; near: Point | nu
 export function TrafficBanner({
   className = "",
   near = null,
+  mapIncidentIds,
 }: {
   className?: string;
   near?: Point | null;
+  mapIncidentIds: ReadonlySet<string>;
 }) {
   const { data, isLoading, isError } = useTrafficNow();
   const now = isError ? Date.now() : (data?.nowMs ?? 0);
@@ -177,7 +200,7 @@ export function TrafficBanner({
             ) : (
               <div className="divide-y divide-white/10">
                 {half.list.slice(0, 2).map((r) => (
-                  <Row key={r.id} r={r} now={now} near={near} />
+                  <Row key={r.id} r={r} now={now} near={near} onMap={mapIncidentIds.has(r.id)} />
                 ))}
               </div>
             )}
