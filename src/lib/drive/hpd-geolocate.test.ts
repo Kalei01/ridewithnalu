@@ -545,9 +545,9 @@ describe("health detail", () => {
 describe("live lookups on Cloudflare", () => {
   it("calls fetch without a receiver, which the Workers runtime requires", async () => {
     const real = globalThis.fetch;
-    let receiver: unknown = "unset";
+    let calledWithExpectedReceiver = false;
     globalThis.fetch = function (this: unknown) {
-      receiver = this;
+      calledWithExpectedReceiver = this === undefined || this === globalThis;
       return Promise.resolve(new Response("{}"));
     } as typeof fetch;
     try {
@@ -555,7 +555,7 @@ describe("live lookups on Cloudflare", () => {
     } finally {
       globalThis.fetch = real;
     }
-    expect(receiver === undefined || receiver === globalThis).toBe(true);
+    expect(calledWithExpectedReceiver).toBe(true);
   });
   it("restores the hyphen in police block numbers", () => {
     expect(addressCacheKey("450999 Likelike Hwy")).toBe("45-0999 LIKELIKE HWY");
