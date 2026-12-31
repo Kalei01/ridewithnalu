@@ -1,3 +1,10 @@
+import {
+  nyeSkylineNoticeAt,
+  nyeSkylineScheduleGapAt,
+  NYE_SKYLINE_NOTICE,
+  NYE_SKYLINE_LIMITATION,
+  NYE_SKYLINE_LINK,
+} from "@/lib/skyline/new-year-service";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import {
@@ -914,6 +921,8 @@ function StationCard({
 }) {
   const { browseStation, browseDirections, browseLastTrains, nowSeconds, browseUserPoint } = data;
   if (!browseStation) return null;
+  const holidayNotice = nyeSkylineNoticeAt(data.now);
+  const holidayGap = nyeSkylineScheduleGapAt(data.now);
   return (
     <section
       ref={stationRef}
@@ -951,6 +960,15 @@ function StationCard({
         )}
       </div>
 
+      {holidayNotice && (
+        <p className="mt-2 text-sm leading-5 text-foreground">
+          {NYE_SKYLINE_NOTICE} {NYE_SKYLINE_LIMITATION}{" "}
+          <a href={NYE_SKYLINE_LINK} className="underline">
+            Official Skyline info
+          </a>
+          .
+        </p>
+      )}
       <div
         className="mt-3 divide-y divide-white/10"
         aria-label={`Departures from ${stationLabel(browseStation.stopName)}`}
@@ -967,7 +985,9 @@ function StationCard({
           !data.browseDeparturesFailed &&
           browseDirections.length === 0 && (
             <p className="py-2 text-sm text-muted-foreground">
-              No rail departures are scheduled from this station right now.
+              {holidayGap
+                ? "No departures in Nalu’s timetable; extra holiday trains are not confirmed here."
+                : "No rail departures are scheduled from this station right now."}
             </p>
           )}
         {browseDirections.slice(0, 2).map((direction) => {
@@ -1015,7 +1035,7 @@ function StationCard({
                   )}
                 </p>
               </div>
-              {last && (
+              {last && !holidayNotice && (
                 <p
                   className={`nb-last mt-1.5 text-xs ${lastSoon ? "nb-last-soon text-foreground" : "text-muted-foreground"}`}
                 >

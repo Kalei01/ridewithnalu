@@ -27,6 +27,7 @@ export type ArriveBySectionProps = {
   planMode: import("@/components/commute/ArriveByControls").PlanMode;
   railClosedForEvening: boolean;
   railNotRunningYet: boolean;
+  holidayRailGap?: boolean;
   resources: import("@/lib/trip-access").AccessResources;
   todayHours: { dow: number; first_seconds: number; last_seconds: number } | undefined;
   transitLabel: "Skyline" | "Bus" | "Transit";
@@ -59,6 +60,7 @@ export function ArriveBySection(props: ArriveBySectionProps) {
     planMode,
     railClosedForEvening,
     railNotRunningYet,
+    holidayRailGap,
     resources,
     todayHours,
     transitLabel,
@@ -120,6 +122,10 @@ export function ArriveBySection(props: ArriveBySectionProps) {
                   <span className="ml-2 text-sm font-medium text-muted-foreground">
                     · arrive {clockFromSeconds(transitPick.option.arrive_seconds)}
                   </span>
+                </p>
+              ) : holidayRailGap ? (
+                <p className="mt-2 text-sm text-warning">
+                  Extra New Year’s Eve departures may not be in this timetable. Check your station.
                 </p>
               ) : railClosedForEvening ? (
                 <p className="mt-2 text-sm text-warning">

@@ -178,6 +178,36 @@ describe("transit trip planner", () => {
     expect(result.unchecked).toEqual({ skyline: false, bus: true });
   });
 
+  it("does not discard a real rail result or invent trains during the NYE timetable gap", async () => {
+    const depart = 23 * 3600 + 600;
+    const bus = option(depart);
+    const rail = {
+      ...option(depart, "Skyline"),
+      legs: [{ ...option(depart).legs[0]!, mode: "rail" }],
+    };
+    const trip = context({
+      now: new Date("2026-12-31T23:00:00-10:00"),
+      nowSeconds: 23 * 3600,
+      scheduleAfterSeconds: 23 * 3600,
+      setup: { ...emptySetup, homeStopId: "10047" },
+    });
+    const hours = [{ dow: 4, first_seconds: 14220, last_seconds: 81300 }];
+    answer({
+      plan_bus_direct: ok([bus]),
+      plan_transit_general: ok([rail]),
+      service_hours: ok(hours),
+    });
+    const result = await planTransitTripDetailed(trip);
+    expect(result.unchecked.skyline).toBe(true);
+    expect(result.options.some((o) => o.legs.some((leg) => leg.mode === "rail"))).toBe(true);
+
+    clearPlannerCache();
+    answer({ plan_bus_direct: ok([bus]), service_hours: ok(hours) });
+    const missing = await planTransitTripDetailed(trip);
+    expect(missing.unchecked.skyline).toBe(true);
+    expect(missing.options.every((o) => o.legs.every((leg) => leg.mode !== "rail"))).toBe(true);
+  });
+
   it("flags nothing when every planner answered", async () => {
     answer({ plan_bus_direct: ok([option(8 * 3600 + 600)]) });
     const result = await planTransitTripDetailed(context());

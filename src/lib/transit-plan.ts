@@ -1,3 +1,4 @@
+import { nyeSkylineScheduleGapAt } from "@/lib/skyline/new-year-service";
 import { debugLog } from "@/lib/debug-log";
 import { supabase } from "@/integrations/supabase/client";
 import { cachedPlannerSearch } from "@/lib/planner-cache";
@@ -528,7 +529,12 @@ async function searchTransit(
         ? serviceClosed(arrivalStationId, true)
         : false,
     ]).then((closed) => closed.some(Boolean));
-    const skylineOutOfService = await outOfServicePromise;
+    const normalHoursClosed = await outOfServicePromise;
+    // The feed lacks confirmed NYE extensions. Do not short-circuit a genuine
+    // Skyline result (if the feed gets updated), or claim an exhaustive search.
+    const lateHoliday = nyeSkylineScheduleGapAt(now);
+    if (lateHoliday) unchecked.skyline = true;
+    const skylineOutOfService = !lateHoliday && normalHoursClosed;
 
     if (skylineOutOfService) {
       const busRescue = await busPromise;

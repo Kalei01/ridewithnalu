@@ -24,7 +24,7 @@ const META = GUIDES.skyline;
 const FAQS: GuideFaq[] = [
   {
     q: "What are Skyline's hours?",
-    a: "Skyline runs every day, including weekends and holidays, from about 4:00 AM to 10:30 PM. Trains come every 10 minutes until about 8:30 PM and every 15 minutes after that. The last trains that run the whole line leave each end at about 10:00 PM.",
+    a: "Skyline normally runs daily from about 4:00 AM to 10:30 PM; special events can have different hours. Trains come every 10 minutes until about 8:30 PM and every 15 minutes after that. The last trains that run the whole line leave each end at about 10:00 PM.",
   },
   {
     q: "Does Skyline go to downtown Honolulu or Waikīkī?",
@@ -261,7 +261,7 @@ function SkylineGuidePage() {
           </h2>
           <ul className="grid grid-cols-2 gap-3 text-base leading-6 text-muted-foreground">
             <li className="sg-card p-4">
-              <span className="block text-lg font-bold text-foreground">Every day</span>
+              <span className="block text-lg font-bold text-foreground">Usual hours</span>
               About 4:00 AM to 10:30 PM
             </li>
             <li className="sg-card p-4">
@@ -381,7 +381,7 @@ function SkylineGuidePage() {
             <GuideList
               items={[
                 <>
-                  <B>Every day, same schedule:</B> weekdays, weekends and holidays.
+                  <B>Usual schedule:</B> daily, except for special service changes.
                 </>,
                 <>
                   <B>First trains:</B> about 4:00 AM from both ends of the line.

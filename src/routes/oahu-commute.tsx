@@ -31,7 +31,7 @@ const SKYLINE_STATIONS = [
 const FAQS: Array<{ q: string; a: string }> = [
   {
     q: "What are Skyline's hours?",
-    a: "Skyline runs every day, with the first trains around 4:00 AM and the last around 10:35 PM. Trains come about every 10 minutes for most of the day and less often late in the evening.",
+    a: "Skyline normally runs daily, with the first trains around 4:00 AM and the last around 10:35 PM. Trains come about every 10 minutes for most of the day and less often late in the evening.",
   },
   {
     q: "Where does Skyline go?",
@@ -202,7 +202,10 @@ function OahuCommutePage() {
         <section className="mt-12" aria-labelledby="skyline">
           <h2 id="skyline" className="text-2xl font-bold">Skyline at a glance</h2>
           <ul className="mt-4 grid gap-2 leading-7 text-muted-foreground">
-            <li><span className="font-semibold text-foreground">Hours:</span> every day, about 4:00 AM to 10:35 PM.</li>
+            <li>
+              <span className="font-semibold text-foreground">Usual hours:</span> daily, about 4:00
+              AM to 10:35 PM.
+            </li>
             <li><span className="font-semibold text-foreground">How often:</span> about every 10 minutes most of the day; less often late evening.</li>
             <li><span className="font-semibold text-foreground">Fare:</span> {HOLO_FARES.singleRide} with a HOLO card, with free TheBus–Skyline transfers for {HOLO_FARES.transferWindowHours} hours.</li>
             <li><span className="font-semibold text-foreground">Route:</span> East Kapolei to Kalihi Transit Center. Downtown Honolulu is a TheBus connection from there.</li>

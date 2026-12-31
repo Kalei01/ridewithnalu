@@ -1,3 +1,4 @@
+2026-12-30 HST · ChatGPT Nalu lead · Owner-approved NYE Skyline advisory for timetable gap (official GTFS lacks extension): last full-line departure 1 AM, service ends 1:30 AM Jan 1, no invented station times. Recheck expiry Jan 1; see alerts.
 2026-12-28 HST · ChatGPT Nalu lead · Fixed conversion telemetry (false zero timing, missing inline attempts, hidden app answers, traffic navigation vs daily entries). No UX/commute changes. Mixed measurements for first rolling week; Jan 4/18 and ~100 corrected guide entries before further conversion changes. See autofix log.
 2026-12-28 HST · NALU MAIN (6) · Split traffic card (Freeways / Other roads) as preview at /?split=1. Waiting on Josh. Review before switching on.
 

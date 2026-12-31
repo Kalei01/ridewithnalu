@@ -2,6 +2,15 @@
 
 Every Watchman alert and what Alert Triage did about it. Newest first. Repeats within 7 days are not re-investigated.
 
+## 2026-12-30 — New Year's Eve Skyline extension missing from timetable
+
+- **Alert (P1):** City/DTS announced service until 1:30 AM Jan 1 HST, with last full-line departures at 1 AM. [City announcement](https://www.einnews.com/pr_news/965709633/city-to-extend-skyline-operating-hours-on-new-year-s-eve).
+- **Reproduced:** production `/api/public/skyline-now` at 5:41 PM HST returns tomorrow ending at 22:35. Independently downloaded official TheBus GTFS (`2026.11.13(2612_v7_BusRail_MERGED_Landlines)`, valid through Mar 6) has the regular 22:35 last arrival on Dec 31, no extension.
+- **Root cause:** feed does not carry the announced trips; `service_hours` weekday shortcut and the status card can falsely conclude service ended. This is not a reason to invent new station times. Josh explicitly approved fixing the holiday issue.
+- **Fix:** date-limited official notice and uncertain late-trip status on the commute screen, Browse and Skyline guide; Ask Nalu receives the notice. Keep genuine rail/bus options, avoid the normal-hours early return, and suspend definitive night/last-train claims in the gap. No synthetic trips, database edits, timetable import, new providers, or costs. Notice expires Jan 1 1:30 AM HST.
+- **Validation:** typecheck exit 0, 141 files / 1,187 tests passed, build exit 0, no new touched-file lint findings vs baseline, diff check clean. Independent transit/security clear; actual components with compiled CSS on 390×844 Chromium fixtures (synthetic data, no network) showed no clipping or overflow; local homepage HTTP 200. Full interactive live-trip/mobile check blocked by telemetry safety review.
+- **Status:** source-data limitation remains; after deployment verify version/health and announcement. Jan 1 verify expiration. Exact extra train departure times remain unverified; check DTS directly. Roll back by reverting this commit.
+
 ## 2026-12-12 — Browser error report: React #418 (text mismatch) once on /guides/honolulu-marathon-traffic-2026
 
 - **Alert:** one reported page error, "Minified React error #418" (server HTML text differed from what the browser rendered), on the marathon guide, "once".

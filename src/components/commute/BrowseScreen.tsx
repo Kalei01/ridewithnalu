@@ -1,3 +1,10 @@
+import {
+  nyeSkylineNoticeAt,
+  nyeSkylineScheduleGapAt,
+  NYE_SKYLINE_NOTICE,
+  NYE_SKYLINE_LIMITATION,
+  NYE_SKYLINE_LINK,
+} from "@/lib/skyline/new-year-service";
 import { lazy, useContext } from "react";
 import { profileFirstName, nearbyServiceLabel, nearbyChipTitle } from "@/lib/commute-model";
 import {
@@ -605,6 +612,15 @@ export function BrowseScreen(props: BrowseScreenProps) {
                       </Button>
                     )}
 
+                    {browseStation && nyeSkylineNoticeAt(now) && (
+                      <p className="mt-2 text-sm leading-5 text-foreground">
+                        {NYE_SKYLINE_NOTICE} {NYE_SKYLINE_LIMITATION}{" "}
+                        <a href={NYE_SKYLINE_LINK} className="underline">
+                          Official Skyline info
+                        </a>
+                        .
+                      </p>
+                    )}
                     {browseStation && (
                       <div
                         className={`mt-4 grid grid-cols-2 gap-3 ${refreshing ? "animate-in fade-in duration-300" : ""}`}
@@ -622,7 +638,9 @@ export function BrowseScreen(props: BrowseScreenProps) {
                           !browseDeparturesFailed &&
                           browseDirections.length === 0 && (
                             <p className="col-span-2 text-sm text-muted-foreground">
-                              No rail departures are scheduled from this station right now.
+                              {nyeSkylineScheduleGapAt(now)
+                                ? "No departures in Nalu’s timetable; extra holiday trains are not confirmed here."
+                                : "No rail departures are scheduled from this station right now."}
                             </p>
                           )}
                         {browseDirections.map((direction) => {

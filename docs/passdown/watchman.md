@@ -7,7 +7,7 @@ Last updated: 2026-12-28 (Watchman run).
 - Health planner time ~5.8–6.2 s (flag line 6000 ms). Slowness is known (planner speed parked).
 
 ## Next run
-- Wed Dec 30: check for a City notice extending Skyline hours on New Year's Eve (last year: to 1:30 AM; Nalu shows ~10:35 PM). If found, tell MAIN in inbox.md.
+- Dec 30 ad hoc owner-approved fix: City confirms NYE extension; official GTFS and production timetable omit it. Date-limited advisory and uncertainty handling; see alerts. Jan 1 verify notice expires 1:30 AM HST and ordinary service resumes; no guessed trip times.
 - Stop adding the "Airport Skyline no trip beside a faster bus" count; it is expected.
 - Timetable alert CLOSED Nov 30 (new TheBus feed valid to 2027-03-06, health green). Dec 6 starts the new service period: on Dec 7 (Mon) check the trips carefully (E, 40, 42, 52, 13, 4, 6 trip counts changed — see inbox, SEO Nov 30) and DB size (225 MB of 500 MB). Watch first-try timing: Nov 30 was slow (8–21 s) for ~3 minutes.
 - TomTom alert CLOSED Nov 6 ("via TomTom" Nov 4 + Nov 6). If health says "via FALLBACK Mapbox" again, reopen in alerts.md; notify only if a Drive row says "Can't check traffic".

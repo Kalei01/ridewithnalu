@@ -17,7 +17,7 @@ const FAQS: GuideFaq[] = [
   },
   {
     q: "What time does Skyline stop running?",
-    a: "The last trains that run the whole line leave East Kapolei (Kualakaʻi) and Kalihi Transit Center (Kahauiki) at about 10:00 PM. A few later trains run only part of the line, and the last ones finish at about 10:35 PM.",
+    a: "Normally, the last trains that run the whole line leave East Kapolei (Kualakaʻi) and Kalihi Transit Center (Kahauiki) at about 10:00 PM. A few later trains run only part of the line, and the last ones finish at about 10:35 PM.",
   },
   {
     q: "What time does the first train or bus run in the morning?",
@@ -51,7 +51,7 @@ function LateNightGuidePage() {
               prefix: "About",
               value: "10:00",
               unit: "PM",
-              label: "Last trains that run the full line",
+              label: "Usual last trains that run the full line",
             },
           ]}
         />
@@ -62,10 +62,10 @@ function LateNightGuidePage() {
       related={["airport", "skyline", "ewa"]}
       intro={
         <p>
-          Skyline runs from about 4:00 AM to 10:30 PM, so overnight trips on Oʻahu depend on TheBus,
-          where Routes 2 and 40 keep running through the night, about once an hour after midnight.
-          Route 42 runs until about 1:20 AM and the W Line until about 1:30 AM, and most other
-          routes stop for the night, so it pays to know your last trip.
+          Skyline usually runs from about 4:00 AM to 10:30 PM, so overnight trips on Oʻahu depend on
+          TheBus, where Routes 2 and 40 keep running through the night, about once an hour after
+          midnight. Route 42 runs until about 1:20 AM and the W Line until about 1:30 AM, and most
+          other routes stop for the night, so it pays to know your last trip.
         </p>
       }
     >

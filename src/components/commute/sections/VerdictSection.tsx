@@ -1,3 +1,10 @@
+import {
+  nyeSkylineNoticeAt,
+  nyeSkylineScheduleGapAt,
+  NYE_SKYLINE_NOTICE,
+  NYE_SKYLINE_LIMITATION,
+  NYE_SKYLINE_LINK,
+} from "@/lib/skyline/new-year-service";
 import { activeRegion } from "@/lib/region";
 import { NightCard } from "@/components/commute/NightCard";
 import { VerdictDomain } from "@/components/commute/VerdictDomain";
@@ -126,7 +133,7 @@ export function VerdictSection(props: VerdictSectionProps) {
   } = props;
   return (
     <>
-      {!commitment && activeRegion().hasTransit && (
+      {!commitment && activeRegion().hasTransit && !nyeSkylineScheduleGapAt(now) && (
         <NightCard
           nowSeconds={nowSeconds}
           options={options}
@@ -169,22 +176,36 @@ export function VerdictSection(props: VerdictSectionProps) {
         uncheckedNote={uncheckedNote}
         comparison={
           activeRegion().hasTransit ? (
-            <TripChoiceCards
-              choices={tripChoices}
-              selectedKey={selectedChoice}
-              commitment={Boolean(commitment)}
-              formatMinutes={formatDriveMinutes}
-              onSelect={chooseTrip}
-              onRetry={onRetry}
-              access={
-                tripAccess && !accessAssumed
-                  ? {
-                      label: `${tripAccessLabel(tripAccess)}${accessAssumed ? " (assumed)" : ""}`,
-                      onChange: () => chooseTripAccess(null),
-                    }
-                  : null
-              }
-            />
+            <>
+              {!commitment && activeRegion().hasTransit && nyeSkylineNoticeAt(now) && (
+                <p
+                  role="status"
+                  className="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm leading-5 text-foreground"
+                >
+                  <strong>{NYE_SKYLINE_NOTICE}</strong> {NYE_SKYLINE_LIMITATION}{" "}
+                  <a href={NYE_SKYLINE_LINK} className="underline underline-offset-2">
+                    Official Skyline info
+                  </a>
+                  .
+                </p>
+              )}
+              <TripChoiceCards
+                choices={tripChoices}
+                selectedKey={selectedChoice}
+                commitment={Boolean(commitment)}
+                formatMinutes={formatDriveMinutes}
+                onSelect={chooseTrip}
+                onRetry={onRetry}
+                access={
+                  tripAccess && !accessAssumed
+                    ? {
+                        label: `${tripAccessLabel(tripAccess)}${accessAssumed ? " (assumed)" : ""}`,
+                        onChange: () => chooseTripAccess(null),
+                      }
+                    : null
+                }
+              />
+            </>
           ) : null
         }
       >

@@ -1,3 +1,10 @@
+import {
+  nyeSkylineNoticeAt,
+  nyeSkylineScheduleGapAt,
+  NYE_SKYLINE_NOTICE,
+  NYE_SKYLINE_LIMITATION,
+  NYE_SKYLINE_LINK,
+} from "@/lib/skyline/new-year-service";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
@@ -109,6 +116,8 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
   useEffect(() => setReady(true), []);
   const query = useSkylineNow(ready);
   const nowMs = useTick(20_000);
+  const holidayNotice = ready && nyeSkylineNoticeAt(new Date(nowMs));
+  const holidayGap = ready && nyeSkylineScheduleGapAt(new Date(nowMs));
   const data = query.data;
   const answer = data ? answerFor(data, nowMs, honoluluSeconds(new Date(nowMs))) : null;
   const refetch = query.refetch;
@@ -117,7 +126,7 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
     if (needsRefresh) void refetch();
   }, [needsRefresh, refetch]);
 
-  const shown = answer && !needsRefresh ? answer : null;
+  const shown = answer && !needsRefresh && !holidayGap ? answer : null;
   const failed = ready && !query.isLoading && !query.isFetching && !shown;
   // With no answer: if the card is already on screen keep its space (one calm line); if it is
   // still below the screen, collapse quietly. null = not decided yet.
@@ -128,7 +137,7 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
     const top = box.current?.getBoundingClientRect().top;
     setKeepSpace(top !== undefined && top < window.innerHeight);
   }, [failed]);
-  const reserve = !failed || keepSpace !== false;
+  const reserve = !holidayGap && (holidayNotice || !failed || keepSpace !== false);
 
   return (
     <section
@@ -144,13 +153,40 @@ export function SkylineNowCard({ refTag }: { refTag: string }) {
       </h2>
       <p className="text-base leading-7">
         <span className="font-bold">
-          {data ? hoursLine(data) : "Hours come from today's published timetable."}
+          {holidayNotice
+            ? NYE_SKYLINE_NOTICE
+            : data
+              ? hoursLine(data)
+              : "Hours come from today's published timetable."}
         </span>{" "}
         <a href="#know" className="font-medium text-primary underline underline-offset-4">
           More below
         </a>
       </p>
-      {shown ? (
+      {holidayNotice && (
+        <p className="text-base leading-7 text-muted-foreground">
+          {NYE_SKYLINE_LIMITATION}{" "}
+          <a href={NYE_SKYLINE_LINK} className="font-medium text-primary underline">
+            Official Skyline info
+          </a>
+          .
+        </p>
+      )}
+      {holidayGap ? (
+        <>
+          <p className="text-lg font-bold">
+            Extended service announced; exact extra departure times are not available here.
+          </p>
+          <a
+            href={`/?ref=${refTag}`}
+            onClick={markWelcomeSeen}
+            className="liquid-primary-action flex min-h-12 items-center justify-center gap-1 rounded-xl px-4 text-center text-base font-bold"
+          >
+            Check your own trip
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </a>
+        </>
+      ) : shown ? (
         <>
           <div>
             <Headline answer={shown} />

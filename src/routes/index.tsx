@@ -1,3 +1,4 @@
+import { nyeSkylineScheduleGapAt } from "@/lib/skyline/new-year-service";
 import { VerdictSection } from "@/components/commute/sections/VerdictSection";
 import { driveQueryKey } from "@/lib/drive-query-key";
 import { VerdictFollowUpSection } from "@/components/commute/sections/VerdictFollowUpSection";
@@ -1317,7 +1318,9 @@ function Index() {
     [planResult, nowSeconds],
   );
   // Which rows' searches failed or ran out of time (the rest came back fine).
-  const skylineUnchecked = optionsFailed || Boolean(planResult?.unchecked.skyline);
+  const holidayRailGap = activeRegion().hasTransit && nyeSkylineScheduleGapAt(now);
+  const skylineUnchecked =
+    holidayRailGap || optionsFailed || Boolean(planResult?.unchecked.skyline);
   const busUnchecked = optionsFailed || Boolean(planResult?.unchecked.bus);
   const { data: transitDiagnostic } = useQuery({
     queryKey: [
@@ -2711,7 +2714,7 @@ function Index() {
     nowSeconds,
     nowMs: now.getTime(),
     scheduleFetchedAt: optionsFetchedAt || null,
-    failed: optionsFailed,
+    failed: optionsFailed || (holidayRailGap && !transitPick?.option),
     targetArrivalSeconds: arriveByTarget,
     feedExpired: gtfsExpiry !== null && gtfsExpiry.daysRemaining < 0,
     liveBusFetchedAt: confirmedBusArrival ? (liveBus?.fetchedAt ?? null) : null,
@@ -2767,7 +2770,9 @@ function Index() {
     },
   });
 
-  const todayHours = railHours.find((row) => row.dow === honoluluIsoDow(now));
+  const todayHours = holidayRailGap
+    ? undefined
+    : railHours.find((row) => row.dow === honoluluIsoDow(now));
   const railServiceClosed = Boolean(
     todayHours &&
     (nowSeconds >= Number(todayHours.last_seconds) ||
@@ -2794,7 +2799,7 @@ function Index() {
     nowSeconds,
     nowMs: now.getTime(),
     scheduleFetchedAt: optionsFetchedAt || null,
-    failed: optionsFailed,
+    failed: optionsFailed || (holidayRailGap && !best),
     feedExpired: gtfsExpiry !== null && gtfsExpiry.daysRemaining < 0,
     liveBusFetchedAt: confirmedBusArrival ? (liveBus?.fetchedAt ?? null) : null,
   });
@@ -3621,9 +3626,10 @@ function Index() {
             : activeDecision.primary.text;
 
   const verdictConfidence: "high" | "moderate" | "low" =
-    activeDecision.confidence === "high" ||
-    activeDecision.confidence === "moderate" ||
-    activeDecision.confidence === "low"
+    !holidayRailGap &&
+    (activeDecision.confidence === "high" ||
+      activeDecision.confidence === "moderate" ||
+      activeDecision.confidence === "low")
       ? activeDecision.confidence
       : "low";
 
@@ -4848,6 +4854,7 @@ function Index() {
           planMode={planMode}
           railClosedForEvening={railClosedForEvening}
           railNotRunningYet={railNotRunningYet}
+          holidayRailGap={holidayRailGap}
           resources={resources}
           todayHours={todayHours}
           transitLabel={transitLabel}

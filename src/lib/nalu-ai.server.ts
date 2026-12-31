@@ -1,3 +1,9 @@
+import {
+  nyeSkylineNoticeAt,
+  nyeSkylineScheduleGapAt,
+  NYE_SKYLINE_NOTICE,
+  NYE_SKYLINE_LIMITATION,
+} from "@/lib/skyline/new-year-service";
 import { createOpenAI } from "@ai-sdk/openai";
 import { countCall, isFallbackOutcome, noteTomtomOutcome, quotaSpent, tomtomAvailable, tomtomRoutingAllowed } from "./drive/tomtom-guard";
 import { fetchMapboxRoute } from "./drive/mapbox-directions";
@@ -620,7 +626,10 @@ async function skylineServiceStatus(
 ): Promise<"service-active" | "service-ended" | "service-unknown"> {
   // Only today's timetable is on hand: a time on another day is not judged against it.
   if (afterSeconds < 0 || afterSeconds >= 86400) return "service-unknown";
-  const running = skylineServiceAt(await skylineTodayWindows(), afterSeconds);
+  const now = new Date();
+  const requested = new Date(now.getTime() + (afterSeconds - honoluluSeconds(now)) * 1000);
+  if (nyeSkylineScheduleGapAt(requested)) return "service-unknown";
+  const running = skylineServiceAt(await skylineTodayWindows(now), afterSeconds);
   return running === null ? "service-unknown" : running ? "service-active" : "service-ended";
 }
 
@@ -647,15 +656,20 @@ export async function bestRailBetween(fromPoint: Pt, toPoint: Pt, afterSeconds: 
     }
   }
 
+  const holidayNotice = nyeSkylineNoticeAt(new Date())
+    ? { holidayNotice: NYE_SKYLINE_NOTICE + " " + NYE_SKYLINE_LIMITATION }
+    : {};
   for (const candidate of candidates) {
     const plan = await railBetween(candidate.stopId, fromPoint, toPoint, afterSeconds);
-    if (plan?.trips?.length) return { ...plan, serviceStatus: await skylineServiceStatus(afterSeconds) };
+    if (plan?.trips?.length)
+      return { ...plan, ...holidayNotice, serviceStatus: await skylineServiceStatus(afterSeconds) };
   }
 
   return {
     originStation: nearestOrigin.name,
     destStation: dest.name,
     trips: [],
+    ...holidayNotice,
     serviceStatus: await skylineServiceStatus(afterSeconds),
   };
 }
@@ -708,7 +722,7 @@ export async function runAskNalu(
       "The provided 'origin' is only the rider's current/device starting point. If the rider explicitly names a different starting place in their request (for example, 'Pearlridge to Ala Moana'), the named place overrides the device origin for that trip. Resolve that explicit origin with findPlace and use its coordinates for both driving and Skyline. Never silently substitute the device origin for a place the rider explicitly named. Compare driving with Skyline access when relevant. Never assume the geographically nearest station is the correct rail access point: the access station must be on the correct direction of travel toward the destination. The skylineTrip tool performs this directional station selection using the trip's actual origin coordinates. " +
       "Use familiar local Oʻahu road names with route designations when available, such as Moanalua Freeway (HI-78) or Kamehameha Highway (HI-99). If the trip can start immediately, say 'Leave now' rather than 'Leave by Now' and do not append the current clock time unless the rider explicitly asks for it. For navigation steps, prefer natural major-road phrasing such as 'Take Moanalua Freeway (HI-78) east toward H-1' rather than a list of every turn or transition. Give leave-by times in Honolulu local time like 6:45 AM. Keep steps short. " +
       "Consumer output must never mention internal tools, database lookups, coordinate selection, debug reasoning, or implementation details. " +
-      "For Skyline, distinguish service-ended from no matching trip: if serviceStatus is service-unknown, don't claim service has or hasn't ended; say the timetable couldn't be checked. If serviceStatus is service-ended, say Skyline service has ended for now; if service is active but no trip is returned, say no matching trip was found for that direction/time. Never claim a route is unavailable solely because a tool returned no trips without explaining which case applies. " +
+      "If the Skyline tool provides holidayNotice, tell the rider; never invent departure times. For Skyline, distinguish service-ended from no matching trip: if serviceStatus is service-unknown, don't claim service has or hasn't ended; say the timetable couldn't be checked. If serviceStatus is service-ended, say Skyline service has ended for now; if service is active but no trip is returned, say no matching trip was found for that direction/time. Never claim a route is unavailable solely because a tool returned no trips without explaining which case applies. " +
       "Do not say 'no reported traffic delay', 'traffic is clear', or similar unless the data explicitly establishes that. No incident reported does not mean no congestion. If a route-relevant closure or lane closure is returned, do not also lead with '0 minutes of traffic delay' because that is confusing. Treat the TomTom drive ETA as the ETA for the route it actually returned: do not add invented detour minutes. If the incident is a closure/lane closure, say the current route is being affected and tell the rider to follow live rerouting; only say the closure may add time if the route ETA does not already account for it. Use the live drive ETA and delayMinutes when discussing traffic. If driveTime returns relevant traffic incidents, treat them as live route-specific evidence: mention the specific cause when it materially affects the trip, especially a stalled vehicle, crash, closure, lane closure, road works, or major delay. Do not mention incidents that are not relevant to the selected route. Do not invent an incident cause from delayMinutes alone. " +
       "If the destination is a business, mall, venue, or similar place and the requested arrival is late, add a concise reminder to confirm it is open. Do not invent hours. " +
       "Do not ask follow-up questions just because the request is broad. Make reasonable, transparent assumptions using the rider’s origin, current Honolulu time, and common Oʻahu destinations. " +
